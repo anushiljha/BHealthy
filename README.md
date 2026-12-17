@@ -6,9 +6,11 @@ bench. Meal ideas built from what's already in the pantry come later.
 
 ## Where it stands
 
-Planning. The look and the live-session screen are designed, and the first specs
-are written: the design tokens and the plan format. There's no app code yet, by
-design: each piece gets a spec before it gets built.
+Early building. The look and the live-session screen are designed, the design
+tokens and the plan format are written up, and the
+[rules engine](docs/specs/rules-engine.md), which picks the next workout and the
+next weight, is in `Packages/CoreEngine` with its tests. There are no screens
+yet: each piece gets a spec before it gets built.
 
 ## What the first version does
 
@@ -33,6 +35,18 @@ plan in the format the importer reads, described in the
 [program spec](docs/specs/program-spec.md);
 [`sample-plan.md`](samples/sample-plan.md) is the same plan to read. Real plans
 and workout logs stay on the phone and never enter this repo.
+
+## Running the checks
+
+Both run on every pull request. The rules engine needs Swift 6 and builds on
+macOS, Linux or Windows; the plan validator needs Python 3.12.
+
+```
+swift test --package-path Packages/CoreEngine
+
+pip install -r tools/requirements.txt
+python -m pytest tools
+```
 
 ## License
 

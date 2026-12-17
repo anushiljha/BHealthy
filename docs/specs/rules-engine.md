@@ -107,7 +107,8 @@ a phase:
 the plan says otherwise) have passed since your last session's day, the engine
 also hands back the question to ask: carry on with the next workout, or restart
 at the first. A session on Monday the 5th followed by one on Monday the 12th
-doesn't ask; Tuesday the 13th does. Nothing restarts without your answer.
+doesn't ask; Tuesday the 13th does. Nothing restarts without your answer, and
+there's no question when the first workout is next anyway.
 
 ## A slot's targets
 
