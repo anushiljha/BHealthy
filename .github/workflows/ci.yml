@@ -1,0 +1,31 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  plan-validator:
+    name: Plan validator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - run: python tools/validate_plan.py samples/sample-plan.json
+      - run: python -m pytest tools
+
+  core-engine:
+    name: Rules engine
+    runs-on: ubuntu-latest
+    container: swift:6.4.4-noble
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build --package-path Packages/CoreEngine -Xswiftc -warnings-as-errors
+      - run: swift test --package-path Packages/CoreEngine -Xswiftc -warnings-as-errors
