@@ -6,9 +6,9 @@ bench. Meal ideas built from what's already in the pantry come later.
 
 ## Where it stands
 
-Planning. The look and the live-session screen are designed; written specs come
-next. There's no app code yet, by design: each piece gets a spec before it gets
-built.
+Planning. The look and the live-session screen are designed, and the first specs
+are written: the design tokens and the plan format. There's no app code yet, by
+design: each piece gets a spec before it gets built.
 
 ## What the first version does
 
@@ -28,9 +28,11 @@ built.
 
 ## Sample plan
 
-[`samples/sample-plan.md`](samples/sample-plan.md) is an invented three-day plan
-in the format the importer will read. Real plans and workout logs stay on the
-phone and never enter this repo.
+[`samples/sample-plan.json`](samples/sample-plan.json) is an invented three-day
+plan in the format the importer reads, described in the
+[program spec](docs/specs/program-spec.md);
+[`sample-plan.md`](samples/sample-plan.md) is the same plan to read. Real plans
+and workout logs stay on the phone and never enter this repo.
 
 ## License
 

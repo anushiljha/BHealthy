@@ -1,0 +1,251 @@
+{
+  "$schema": "../docs/specs/program.schema.json",
+  "spec_version": "1.0",
+  "name": "Sample plan: three-day full body",
+  "notes": "An invented plan for trying out BHealthy's importer. It isn't written for anyone in particular, so pick weights you can lift with clean form.",
+  "units": "lb",
+
+  "phases": [
+    { "id": "full-body", "name": "Three-day full body", "rotation": ["a", "b", "c"] }
+  ],
+
+  "weeks": {
+    "length": 8,
+    "types": [
+      { "id": "ease-in", "name": "Easing in", "rir": 3, "rir_overrides_slots": true, "max_sets": 2 },
+      { "id": "normal", "name": "Normal week", "rir": [1, 2] }
+    ],
+    "default_type": "normal",
+    "calendar": [
+      { "weeks": 1, "type": "ease-in" }
+    ]
+  },
+
+  "progression": {
+    "method": "double_progression",
+    "deload": { "after_failed_sessions": 2, "percent": 10 }
+  },
+
+  "rest": { "within_round": [30, 45], "after_round": [60, 90] },
+
+  "gyms": [
+    { "id": "main", "name": "Main gym", "default": true },
+    {
+      "id": "backup",
+      "name": "Backup gym",
+      "notes": "Dumbbells and a bench.",
+      "substitutes": { "a": "backup", "b": "backup", "c": "backup" }
+    }
+  ],
+
+  "warmups": [
+    {
+      "id": "standard",
+      "name": "Warm-up",
+      "items": [
+        { "name": "Rower", "dose": "5 min", "cue": "Easy pace." },
+        { "name": "Cat-cow", "dose": "8 slow reps" },
+        { "name": "World's greatest stretch", "dose": "4 per side" },
+        { "name": "Glute bridge", "dose": "12" }
+      ],
+      "ramp_up": [
+        { "percent": 50, "reps": 8 },
+        { "percent": 75, "reps": 4 }
+      ]
+    }
+  ],
+
+  "workouts": [
+    {
+      "id": "a",
+      "name": "Workout A",
+      "minutes": 50,
+      "warmup": "standard",
+      "blocks": [
+        {
+          "rest": { "within_round": [60, 90], "after_round": 120 },
+          "slots": [
+            { "exercise": "barbell-back-squat", "sets": 3, "reps": [6, 8], "cue": "Brace before every rep.", "swaps": ["goblet-squat"] },
+            { "exercise": "lat-pulldown", "sets": 3, "reps": [10, 12], "cue": "Pull your elbows toward your back pockets.", "swaps": ["band-assisted-pull-up"] }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "db-bench-press", "sets": 3, "reps": [8, 12], "cue": "Wrists stacked over elbows.", "swaps": ["push-up"] },
+            { "exercise": "lying-leg-curl", "sets": 3, "reps": [10, 12], "cue": "Hips pressed into the pad.", "swaps": ["stability-ball-curl"] }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "cable-lateral-raise", "sets": 3, "reps": [12, 15], "cue": "Slow on the way down.", "swaps": ["db-lateral-raise"] },
+            { "exercise": "seated-calf-raise", "sets": 3, "reps": [12, 15], "cue": "Pause in the stretch." }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "straight-bar-pushdown", "sets": 3, "reps": [10, 15], "cue": "Upper arms stay still.", "swaps": ["bench-dip"] },
+            { "exercise": "machine-preacher-curl", "sets": 3, "reps": [10, 12], "cue": "Stop just short of lockout.", "swaps": ["ez-bar-curl"] }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "bird-dog", "sets": 2, "reps": 8, "cue": "Hips level, reach long." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Workout B",
+      "minutes": 50,
+      "warmup": "standard",
+      "blocks": [
+        {
+          "rest": { "within_round": [60, 90], "after_round": 120 },
+          "slots": [
+            { "exercise": "trap-bar-deadlift", "sets": 3, "reps": [5, 7], "cue": "Push the floor away.", "swaps": ["db-romanian-deadlift"] },
+            { "exercise": "wide-grip-cable-row", "sets": 3, "reps": [10, 12], "cue": "Lead with the elbows, pause at the ribs.", "swaps": ["machine-row"] }
+          ]
+        },
+        {
+          "rest": { "within_round": [60, 90], "after_round": 120 },
+          "slots": [
+            { "exercise": "barbell-overhead-press", "sets": 3, "reps": [6, 8], "cue": "Squeeze your glutes, bar over mid-foot.", "swaps": ["seated-db-press"] },
+            { "exercise": "db-walking-lunge", "sets": 3, "reps": 10, "cue": "Long steps, tall torso.", "swaps": ["reverse-lunge"] }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "pec-deck", "sets": 3, "reps": [12, 15], "cue": "Soft elbows, arms in a wide arc.", "swaps": ["cable-fly"] },
+            { "exercise": "back-extension", "sets": 3, "reps": [10, 12], "cue": "Hinge at the hips, stop at a straight line." }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "rear-delt-cable-fly", "sets": 3, "reps": 15, "cue": "Arms long, move only at the shoulder." },
+            { "exercise": "db-spider-curl", "sets": 3, "reps": [10, 12], "cue": "Chest on an incline bench." }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "hanging-knee-raise", "sets": 2, "reps": 10, "cue": "Curl the pelvis up, lower slowly.", "swaps": ["lying-leg-raise"] }
+          ]
+        }
+      ],
+      "finisher": "10 min of easy cycling."
+    },
+    {
+      "id": "c",
+      "name": "Workout C",
+      "minutes": 50,
+      "warmup": "standard",
+      "blocks": [
+        {
+          "slots": [
+            { "exercise": "db-step-up", "sets": 3, "reps": 8, "cue": "Drive through the top foot.", "swaps": ["split-squat"] },
+            { "exercise": "chin-up", "sets": 3, "reps": [5, 8], "cue": "Full hang at the bottom.", "swaps": ["underhand-lat-pulldown"] }
+          ]
+        },
+        {
+          "rest": { "within_round": [60, 90], "after_round": 120 },
+          "slots": [
+            { "exercise": "landmine-press", "sets": 3, "reps": [8, 10], "cue": "Press up and slightly forward.", "swaps": ["half-kneeling-db-press"] },
+            { "exercise": "cable-pull-through", "sets": 3, "reps": [12, 15], "cue": "Hips back, then snap them forward.", "swaps": ["kettlebell-swing"] }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "incline-db-y-raise", "sets": 3, "reps": 12, "cue": "Thumbs up, light weight." },
+            { "exercise": "leg-extension", "sets": 3, "reps": [12, 15], "cue": "Pause at the top." }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "close-grip-push-up", "sets": 3, "reps": [8, 15], "cue": "Elbows brush your ribs.", "swaps": ["bench-dip"] },
+            { "exercise": "reverse-grip-cable-curl", "sets": 3, "reps": [12, 15], "cue": "Wrists straight." }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "farmer-carry", "sets": 3, "meters": 30, "cue": "Tall posture, short steps." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "name": "Backup: dumbbells and a bench",
+      "notes": "A shorter version of any workout, for days the main gym is out of reach.",
+      "blocks": [
+        {
+          "slots": [
+            { "exercise": "goblet-squat", "sets": 3, "reps": [10, 12], "cue": "Elbows inside the knees." },
+            { "exercise": "db-pullover", "sets": 3, "reps": [10, 12], "cue": "Ribs down, slow into the stretch." }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "db-floor-press", "sets": 3, "reps": [8, 12], "cue": "Pause with your elbows on the floor." },
+            { "exercise": "single-leg-hip-thrust", "sets": 3, "reps": 10, "cue": "Shoulders on the bench, pause at the top." }
+          ]
+        },
+        {
+          "slots": [
+            { "exercise": "plank", "sets": 2, "seconds": [30, 45], "cue": "Squeeze your glutes." }
+          ]
+        }
+      ]
+    }
+  ],
+
+  "exercises": [
+    { "id": "barbell-back-squat", "name": "Barbell back squat", "load": "total" },
+    { "id": "goblet-squat", "name": "Goblet squat", "load": "total", "drop_sets": true },
+    { "id": "lat-pulldown", "name": "Lat pulldown", "load": "total", "drop_sets": true },
+    { "id": "band-assisted-pull-up", "name": "Band-assisted pull-up", "load": "bodyweight" },
+    { "id": "db-bench-press", "name": "Dumbbell bench press", "load": "per_hand", "drop_sets": true },
+    { "id": "push-up", "name": "Push-up", "load": "bodyweight" },
+    { "id": "lying-leg-curl", "name": "Lying leg curl", "load": "total", "drop_sets": true },
+    { "id": "stability-ball-curl", "name": "Stability ball leg curl", "load": "bodyweight" },
+    { "id": "cable-lateral-raise", "name": "Cable lateral raise", "load": "total", "drop_sets": true, "weight_step": 2.5 },
+    { "id": "db-lateral-raise", "name": "Dumbbell lateral raise", "load": "per_hand", "drop_sets": true },
+    { "id": "seated-calf-raise", "name": "Seated calf raise", "load": "total", "drop_sets": true },
+    { "id": "straight-bar-pushdown", "name": "Straight-bar cable pushdown", "load": "total", "drop_sets": true, "weight_step": 2.5 },
+    { "id": "bench-dip", "name": "Bench dip", "load": "bodyweight" },
+    { "id": "machine-preacher-curl", "name": "Machine preacher curl", "load": "total", "drop_sets": true },
+    { "id": "ez-bar-curl", "name": "EZ-bar curl", "load": "total" },
+    { "id": "bird-dog", "name": "Bird dog", "load": "bodyweight", "per_side": true },
+    { "id": "trap-bar-deadlift", "name": "Trap-bar deadlift", "load": "total" },
+    { "id": "db-romanian-deadlift", "name": "Dumbbell Romanian deadlift", "load": "per_hand", "drop_sets": true },
+    { "id": "wide-grip-cable-row", "name": "Wide-grip cable row", "load": "total", "drop_sets": true },
+    { "id": "machine-row", "name": "Machine row", "load": "total", "drop_sets": true },
+    { "id": "barbell-overhead-press", "name": "Standing barbell overhead press", "load": "total" },
+    { "id": "seated-db-press", "name": "Seated dumbbell press", "load": "per_hand", "drop_sets": true },
+    { "id": "db-walking-lunge", "name": "Dumbbell walking lunge", "load": "per_hand", "per_side": true, "drop_sets": true },
+    { "id": "reverse-lunge", "name": "Dumbbell reverse lunge", "load": "per_hand", "per_side": true, "drop_sets": true },
+    { "id": "pec-deck", "name": "Pec deck", "load": "total", "drop_sets": true },
+    { "id": "cable-fly", "name": "Cable fly", "load": "total", "drop_sets": true, "weight_step": 2.5 },
+    { "id": "back-extension", "name": "Back extension", "load": "bodyweight" },
+    { "id": "rear-delt-cable-fly", "name": "Rear-delt cable fly", "load": "total", "drop_sets": true, "weight_step": 2.5 },
+    { "id": "db-spider-curl", "name": "Dumbbell spider curl", "load": "per_hand", "drop_sets": true },
+    { "id": "hanging-knee-raise", "name": "Hanging knee raise", "load": "bodyweight" },
+    { "id": "lying-leg-raise", "name": "Lying leg raise", "load": "bodyweight" },
+    { "id": "db-step-up", "name": "Dumbbell step-up", "load": "per_hand", "per_side": true, "drop_sets": true },
+    { "id": "split-squat", "name": "Dumbbell split squat", "load": "per_hand", "per_side": true, "drop_sets": true },
+    { "id": "chin-up", "name": "Chin-up", "load": "bodyweight" },
+    { "id": "underhand-lat-pulldown", "name": "Underhand lat pulldown", "load": "total", "drop_sets": true },
+    { "id": "landmine-press", "name": "One-arm landmine press", "load": "total", "per_side": true },
+    { "id": "half-kneeling-db-press", "name": "Half-kneeling one-arm dumbbell press", "load": "per_hand", "per_side": true, "drop_sets": true },
+    { "id": "cable-pull-through", "name": "Cable pull-through", "load": "total", "drop_sets": true },
+    { "id": "kettlebell-swing", "name": "Kettlebell swing", "load": "total" },
+    { "id": "incline-db-y-raise", "name": "Incline dumbbell Y-raise", "load": "per_hand", "drop_sets": true },
+    { "id": "leg-extension", "name": "Leg extension", "load": "total", "drop_sets": true },
+    { "id": "close-grip-push-up", "name": "Close-grip push-up", "load": "bodyweight" },
+    { "id": "reverse-grip-cable-curl", "name": "Reverse-grip cable curl", "load": "total", "drop_sets": true, "weight_step": 2.5 },
+    { "id": "farmer-carry", "name": "Farmer carry", "load": "per_hand" },
+    { "id": "db-pullover", "name": "Dumbbell pullover", "load": "total", "drop_sets": true },
+    { "id": "db-floor-press", "name": "Dumbbell floor press", "load": "per_hand", "drop_sets": true },
+    { "id": "single-leg-hip-thrust", "name": "Single-leg hip thrust", "load": "bodyweight", "per_side": true },
+    { "id": "plank", "name": "Plank", "load": "bodyweight" }
+  ]
+}
