@@ -1,0 +1,42 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Xcode and Swift Package Manager build output
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+.build/
+.swiftpm/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Raw datasets are downloaded by scripts, never committed
+ml/data/
+
+# Secrets and signing files
+.env
+.env.*
+*.pem
+*.key
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+
+# Personal data: app exports and backups, databases, Health exports
+exports/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+export.zip
+apple_health_export/
