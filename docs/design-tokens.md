@@ -1,0 +1,223 @@
+# Design tokens
+
+Every color, size, curve and haptic the app uses, by name. Views read these names
+and never hardcode a value, so the look can change in one place. The values come
+from the locked live-session mockup (the inline braid), in light and dark mode.
+
+The mockup was drawn at 402 × 874, the iPhone 17 Pro's screen in points, so its
+pixel values are used here as points unchanged.
+
+Swift names such as `.snappy(duration: 0.24)` are the starting point for the
+design system module. Springs and haptics get tuned on the phone, since a drawing
+can't show how they feel; when a value changes there, it changes here too.
+
+## Color
+
+Each screen is built in layers: `page`, then `surface` for whatever is open, then
+`control` and `field` for the things you touch. Layers are told apart by color
+steps, not outlines.
+
+| Token | Used for | Light | Dark |
+| --- | --- | --- | --- |
+| `page` | Screen background | `#EEF0F3` | `#262421` |
+| `surface` | The open set band, the rest bar | `#FFFFFF` | `#302D29` |
+| `control` | Round header buttons, superset medallions | `#FFFFFF` | `#36322E` |
+| `field` | Fills inside a surface: the ± pill, unpicked RIR chips, rest-bar buttons, ring tracks | `#EEF0F3` | `#423D38` |
+| `fieldTyping` | Behind a number while it is typed | `#E4F0DA` | `#3E4A2C` |
+| `track` | Ribbon not reached yet, empty medallion rings, the outline of an unlogged bead | `#CBD1D8` | `#544D46` |
+| `tickMajor` | Ruler ticks that carry a label | `#A3A9B1` | `#857D72` |
+| `tickMinor` | Ruler ticks between labels | `#D3D8DE` | `#4E4842` |
+| `ink` | Main text; the main button's fill | `#0B0B0C` | `#F7F3EC` |
+| `inkSoft` | Secondary text: units, cues, last time, ruler labels | `#4F555D` | `#CFC7BA` |
+| `inkOnFill` | Text on the main button or on an accent fill | `#FFFFFF` | `#16140F` |
+| `accent` | Ribbon already done, logged beads, rings, the ruler marker, a picked RIR chip, the rest bar once it says Go | `#3F7D1F` | `#B8E86B` |
+| `accentText` | Accent-colored words: "up next", a beaten number | `#356B19` | `#B8E86B` |
+| `accentSoft` | The hold-to-finish fill | `#E2EED8` | `#B8E86B` at 22% |
+| `accentZone` | The target rep range on the ruler | `#3F7D1F` at 50% | `#B8E86B` at 55% |
+| `warn` | A failed set: its numbers and hollow bead | `#C2410C` | `#FFA574` |
+| `overlayOnAccent` | Buttons and the ring track on the Go bar | `#FFFFFF` at 18% | `#16140F` at 12% |
+
+Two fades use these colors rather than adding new ones: the bottom bar fades from
+`page` to clear over 14 pt, and the ruler's ends fade from `surface` to clear
+over 56 pt.
+
+The rest bar changes with the time left: `surface` with an `inkSoft` ring while
+resting, an `accent` ring once it is fine to go, and an `accent` fill with
+`inkOnFill` text once the rest is over.
+
+### Contrast
+
+Checked against WCAG AA: 4.5 : 1 for text, 3 : 1 for shapes that carry meaning.
+
+| Pair | Light | Dark |
+| --- | --- | --- |
+| `ink` on `page` | 17.2 | 14.0 |
+| `inkSoft` on `page` | 6.6 | 9.2 |
+| `inkSoft` on `field` | 6.6 | 6.4 |
+| `accentText` on `surface` | 6.4 | 9.7 |
+| `warn` on `page` | 4.5 | 8.0 |
+| `inkOnFill` on `accent` | 5.0 | 13.0 |
+| `accent` on `page` (shape) | 4.4 | 10.9 |
+| `track` on `surface` (shape) | 1.5 | 1.7 |
+| `tickMajor` on `surface` (shape) | 2.4 | 3.4 |
+
+Every text pair passes. `warn` on the light `page` passes with almost no margin,
+so it must not get lighter.
+
+`track` and the light `tickMajor` fall short of 3 : 1. Both are allowed because
+text beside them says the same thing: an unlogged set reads "last time" next to
+its bead, and every major tick has a number under it. If either ever stands
+alone, it needs a darker value.
+
+## Type
+
+One family, SF Pro Rounded, in both modes. Numbers use tabular (monospaced)
+digits so weights and timers don't shift as they change. Each size scales with
+Dynamic Type, relative to the iOS text style listed.
+
+Three weights only: heavy for anything you read first, bold for secondary
+labels, semibold for subtitles and cues.
+
+| Token | Size / line | Weight | Scales with | Used for |
+| --- | --- | --- | --- | --- |
+| `number` | 48 / 52 | heavy | largeTitle | Weight and reps being set |
+| `numberFraction` | 28 / 30 | heavy | title | The decimal part, smaller on purpose |
+| `numberTyping` | 40 / 52 | heavy | largeTitle | A number while it is typed, so the field fits |
+| `title` | 24 / 28 | heavy | title2 | Screen title |
+| `timer` | 21 / 24 | heavy | title3 | Rest countdown |
+| `headline` | 18 / 22 | heavy | headline | Exercise name in the open band, main button label |
+| `body` | 15 / 19 | heavy | subheadline | Exercise names beside medallions, set stamps, units, RIR chips |
+| `callout` | 14 / 18 | semibold to heavy | callout | Screen subtitle, the RIR question, text buttons |
+| `footnote` | 13 / 17 | semibold or heavy | footnote | The exercise cue, the result line |
+| `caption` | 12 / 16 | bold | caption | Rep ranges, last time, drop-set lines, the rest caption |
+| `tag` | 11 / 14 | heavy, 0.08 em tracking | caption2 | All-caps labels (A1, SET 3 OF 3), the ± pill |
+| `micro` | 10 / 12 | bold | caption2 | Ruler labels, the "last" notch |
+
+## Spacing
+
+A 4-point base, plus 2 for hairline gaps between stacked lines of text and 20 for
+the screen's side margins.
+
+| Token | Points | Used for |
+| --- | --- | --- |
+| `space.xxs` | 2 | Between a title and its subtitle |
+| `space.xs` | 4 | Inside small groups |
+| `space.s` | 8 | Between chips, between header items and the list |
+| `space.m` | 12 | Between header items, between rows of controls |
+| `space.l` | 16 | Inside buttons |
+| `space.inset` | 20 | Screen side margins |
+| `space.xl` | 24 | Between sections |
+| `space.xxl` | 32 | Between screen-level blocks |
+| `space.xxxl` | 48 | Empty-state breathing room |
+
+The mockup also uses 3, 6, 9, 10, 13, 14 and 28. Each rounds to the nearest step
+when the screen is built, and the high-fidelity screen task checks the result.
+
+## Corners
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `radius.field` | 12 | RIR chips, the highlight behind a typed number |
+| `radius.capsule` | half the height | Every button, pill and bar: the main button, header buttons, rest bar, ± pill, ruler marks |
+
+Corners use Apple's continuous ("squircle") curve, not a plain circular arc. A
+card radius gets set with the Today wireframes, the first screen with cards.
+
+## Elevation
+
+One shadow, `lift`, for things that float over the ribbon: the superset
+medallions and the rest bar.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `lift` | `#141E28` at 10%, 8 pt down, blur 20 | black at 38%, 8 pt down, blur 20 |
+
+SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
+`radius: 10` and gets checked on the phone.
+
+## Sizes
+
+| Token | Points | Notes |
+| --- | --- | --- |
+| `size.touch` | 44 | The smallest tap target, invisible padding included |
+| `size.mainButton` | 60 high | Full width, capsule |
+| `size.restBar` | 52 high | Capsule, sits 10 pt above the main button |
+| `size.ribbon` | 7 | Ribbon line width, round ends |
+| `size.ring` | 4 | Line width of every ring: medallions, rest timer, warm-up |
+| `size.bead` | 14, or 20 for the set being edited | |
+| `size.medallion` | 64 for the current and next superset, 52 after that | |
+| `size.ruler` | 48 high | 12 pt per weight step whatever the step, 24 pt per rep; marker 3 × 24 |
+
+Ruler labels sit every 5 lb for steps of 0.5 or 1 lb, every 10 lb for 2.5 lb
+steps, every 25 lb for 5 lb steps, and every 2 reps.
+
+## Motion
+
+Named animations, each with what it does when Reduce Motion is on. The three
+springs (`snappy`, `gentle`, `celebrate`) cover most moments; the rest are
+specific to one element.
+
+| Token | What moves | Animation | With Reduce Motion |
+| --- | --- | --- | --- |
+| `snappy` | The ruler slides to a new value; the selection moves between weight and reps | `.snappy(duration: 0.24)` | Jumps, no slide |
+| `gentle` | A band's content appears; the rest bar changes color | `.smooth(duration: 0.3)`, content rising 6 pt | Crossfade, no rise |
+| `celebrate` | The rest bar pops as it turns Go | `.bouncy(duration: 0.55, extraBounce: 0.2)`, peaking at 104.5% | Color change only |
+| `emerge` | The rest bar rises out of the main button | `.spring(duration: 0.44, bounce: 0.3)`, from 66 pt lower at 50% × 60% size | Crossfade, 0.2 s |
+| `sink` | The rest bar sinks back into the main button | `.easeIn(duration: 0.38)`, the reverse of `emerge` | Crossfade, 0.2 s |
+| `squashLog` | The main button dips as a set is logged | Keyframes: 97% at 30%, back by 0.42 s | None; the haptic carries it |
+| `squashGulp` | The main button swallows the sinking rest bar | Keyframes: 103% wide × 93% tall at 35%, 0.5 s, starting 0.26 s in | None |
+| `drawIn` | The ribbon draws itself in when the session opens | Ease-out, 0.45 s per row, each row 0.07 s after the last | Shown whole |
+| `breathe` | A pulse around the current or up-next bead | 2.4 s loop: a ring grows to 2.2× while fading from 55% to clear | A still ring |
+| `countdown` | Timer digits as they change | `.contentTransition(.numericText(countsDown: true))` | Plain swap |
+| `drain` | The rest ring empties | Linear, one step a second | Unchanged: it is information |
+| `hold` | Hold-to-finish fills | Linear over 1.2 s; on early release it eases back in 0.2 s | Unchanged: it shows the hold |
+| `scrollToSet` | The list scrolls to the set you tapped | Smooth scroll, the set 150 pt from the top | Jumps |
+
+## Haptics
+
+A haptic marks something that happened to your training, never a plain tap. All
+of them go through one haptics module.
+
+| Moment | Feel | Starting point |
+| --- | --- | --- |
+| Set logged | One light, crisp tap | `.impact(flexibility: .rigid, intensity: 0.7)` |
+| Weight or reps moves one step on the ruler | A faint tick per step, like a dial's detent | `.selection` |
+| Weight step changed with the ± pill | A faint tick | `.selection` |
+| Superset done | Two light taps, in place of the set-logged tap | Core Haptics: two taps 0.1 s apart at half strength |
+| Rest over: the bar turns Go | A firm double tap | Core Haptics: two taps 0.12 s apart at full strength |
+| Workout saved: the hold completes | Success | `.success` |
+
+A failed set gets the same tap as any other: the screen marks it calmly in
+orange, and the phone doesn't scold.
+
+No haptic for scrolling, moving between screens, opening a set, RIR chips,
++15 s, Skip, or typing.
+
+Later phases add the rest of the vocabulary: a short celebration with the mascot
+for a personal record, rising and falling patterns for walk-run intervals, a soft
+tick for a checked pantry item, and a soft thud when a log line can't be read.
+
+## How these were chosen
+
+The mockup used 22 color values; they became 17 tokens. The main button's fill
+is the same color as the text (`ink`); the text on the main button, on a picked
+chip and on the Go bar is one token (`inkOnFill`); the Go bar's fill is `accent`.
+Separate names for the same color would drift apart. The mockup's blue keyboard
+focus ring is dropped, since iOS draws its own.
+
+There is no separate "good" or "critical" color. `accent` already means progress
+and `warn` means a failed set; nothing in the first version deletes anything, so
+a critical red waits until a screen needs one.
+
+Layers are separated by color steps and one shadow. An earlier plan to use thin
+ink outlines was dropped because the locked mockup doesn't use them and reads
+cleanly without.
+
+Type stays one family, SF Pro Rounded, picked during the mockups over SF Pro and
+over a separate display face. Three near-duplicate sizes were merged, too small
+to see: 16 into 15, 11.5 into 12, and 9 into 10. Ruler labels lose the mockup's
+80% fade and use `inkSoft` at full strength: faded, they sat right at the 4.5 : 1
+line.
+
+Corners are a field radius and the capsule, rather than the planned 6, 12 and
+20: the live session has no 6 or 20 corners, and a token nothing uses is a guess.
