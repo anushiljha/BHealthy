@@ -167,25 +167,19 @@ def check_references(plan: dict[str, Any], report: Report) -> None:
             in_rotation.add(workout_id)
 
     # Week types and the calendar.
+    # A week type the calendar doesn't use is fine: it's kept for weeks picked by hand.
     weeks = plan["weeks"]
-    used_week_types = {weeks["default_type"]}
     if weeks["default_type"] not in week_type_ids:
         report.error("$.weeks.default_type", f"{weeks['default_type']!r} is not a week type id")
     covered: dict[int, int] = {}
     for c_index, entry in enumerate(weeks.get("calendar", [])):
         where = f"$.weeks.calendar[{c_index}]"
-        used_week_types.add(entry["type"])
         if entry["type"] not in week_type_ids:
             report.error(f"{where}.type", f"{entry['type']!r} is not a week type id")
         for week in sorted(_week_set(entry["weeks"])):
             if week in covered:
                 report.error(f"{where}.weeks", f"week {week} is already in calendar[{covered[week]}]")
             covered.setdefault(week, c_index)
-    for t_index, week_type in enumerate(weeks["types"]):
-        if "max_sets" in week_type and "sets_fraction" in week_type:
-            report.error(f"$.weeks.types[{t_index}]", "use max_sets or sets_fraction, not both")
-        if week_type["id"] not in used_week_types:
-            report.warn(f"$.weeks.types[{t_index}]", f"week type {week_type['id']!r} is never used")
 
     # Gyms.
     defaults = [g["id"] for g in plan["gyms"] if g.get("default", False)]

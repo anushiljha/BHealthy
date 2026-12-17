@@ -128,23 +128,22 @@ the range and turns green at the bottom.
 ## Effort, week by week
 
 `weeks.types` lists the kinds of week a plan uses. Each has a target `rir` and
-may cap or scale the sets:
+may cap the sets:
 
 | Field | Meaning |
 | --- | --- |
 | `rir` | Target RIR for every set whose slot sets none |
 | `rir_overrides_slots` | `true` makes this RIR replace the slots' own too, as in an easing-in or lighter week |
 | `max_sets` | Caps every slot at this many sets |
-| `sets_fraction` | Scales every slot's sets, rounded half up, never below 1: at 0.5, 3 sets become 2, 4 become 2, 2 become 1 |
 
-A week type uses `max_sets` or `sets_fraction`, not both. On a pair of sets such
-as `[2, 3]`, both ends are capped or scaled.
+On a pair of sets such as `[2, 3]`, `max_sets` caps both ends.
 
 `weeks.default_type` names the type for every ordinary week, and
 `weeks.calendar` lists only the weeks that differ, such as
 `{ "weeks": 1, "type": "ease-in" }`. Weeks are counted from the first logged
 session. `weeks.length` is how long the plan runs, for showing "week 3 of 8"; the
-plan carries on after it.
+plan carries on after it. A week type the calendar doesn't use is kept for weeks
+you pick yourself, such as a lighter week when your joints ache.
 
 The target RIR for a set is the first of these that applies:
 
@@ -218,8 +217,8 @@ python -m pytest tools
 The validator runs the schema, then checks that every id a file points at exists,
 that ids are unique, that no pair has its min above its max, that exactly one gym
 is the default, that substitutes name rotation workouts, that calendar weeks don't
-overlap, and the drop-set rules above. It warns about exercises, warm-ups, week
-types and workouts nothing uses. It refuses files over 1 MB, a key written twice
+overlap, and the drop-set rules above. It warns about exercises, warm-ups and
+workouts nothing uses. It refuses files over 1 MB, a key written twice
 in one object, and `NaN` or `Infinity`.
 
 A plan file can start with `"$schema": "../docs/specs/program.schema.json"` (a
@@ -253,7 +252,8 @@ reads them with one decoder setting. camelCase was the other option.
 
 **Week types plus a calendar of exceptions,** rather than an entry for every week
 (a long plan would repeat the same entry week after week) or easing-in and lighter weeks
-built into the app.
+built into the app. A lighter week keeps its sets and lowers the effort; halving
+the sets was dropped, since no plan wanted it.
 
 **Swaps per slot, best first.** A plan's alternatives for the same exercise can
 differ by day. Swapping in the app comes later, but the data is here now, so

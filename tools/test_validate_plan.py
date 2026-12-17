@@ -113,6 +113,13 @@ def test_overlapping_calendar_fails(plan: dict[str, Any]) -> None:
     assert any("week 1 is already in calendar[0]" in e for e in errors_for(plan))
 
 
+def test_week_type_kept_for_weeks_picked_by_hand(plan: dict[str, Any]) -> None:
+    plan["weeks"]["types"].append({"id": "lighter", "name": "Lighter week", "rir": [3, 4], "rir_overrides_slots": True, "max_sets": 2})
+    report = validate_plan.validate(plan, SCHEMA)
+    assert report.errors == []
+    assert report.warnings == []
+
+
 def test_drop_sets_on_bodyweight_fail(plan: dict[str, Any]) -> None:
     plank = next(e for e in plan["exercises"] if e["id"] == "plank")
     plank["drop_sets"] = True
