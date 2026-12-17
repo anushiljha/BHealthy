@@ -17,7 +17,7 @@ built.
   shown as the target to beat
 - Handles supersets and drop sets
 - Starts a rest timer when a set is logged
-- Works offline
+- Works offline: no account, no ads, no analytics
 
 ## Later
 
