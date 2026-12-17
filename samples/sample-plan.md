@@ -1,7 +1,8 @@
 # Sample plan: three-day full body
 
 An invented plan for trying out BHealthy's importer. It isn't written for anyone
-in particular, so pick weights you can lift with clean form.
+in particular, so pick weights you can lift with clean form. The importer reads
+the same plan from [`sample-plan.json`](sample-plan.json).
 
 ## At a glance
 
