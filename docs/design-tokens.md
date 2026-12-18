@@ -71,27 +71,36 @@ alone, it needs a darker value.
 
 ## Type
 
-One family, SF Pro Rounded, in both modes. Numbers use tabular (monospaced)
-digits so weights and timers don't shift as they change. Each size scales with
+One family, Funnel, in both modes, as two faces: Funnel Display for `headline`
+and every size above it, and Funnel Sans, drawn for small text, for `body` and
+every size below. Both are free under the SIL Open Font License and ship inside
+the app with their license file, about 50 KB together.
+
+Funnel's digits are all one width, so weights and timers don't shift as they
+change; views still ask for tabular (monospaced) digits. Each size scales with
 Dynamic Type, relative to the iOS text style listed.
 
-Three weights only: heavy for anything you read first, bold for secondary
-labels, semibold for subtitles and cues.
+Three weights only: heavy (800, the family's heaviest) for anything you read
+first, bold (700) for secondary labels, semibold (600) for subtitles and cues.
 
-| Token | Size / line | Weight | Scales with | Used for |
-| --- | --- | --- | --- | --- |
-| `number` | 48 / 52 | heavy | largeTitle | Weight and reps being set |
-| `numberFraction` | 28 / 30 | heavy | title | The decimal part, smaller on purpose |
-| `numberTyping` | 40 / 52 | heavy | largeTitle | A number while it is typed, so the field fits |
-| `title` | 24 / 28 | heavy | title2 | Screen title |
-| `timer` | 21 / 24 | heavy | title3 | Rest countdown |
-| `headline` | 18 / 22 | heavy | headline | Exercise name in the open band, main button label |
-| `body` | 15 / 19 | heavy | subheadline | Exercise names beside medallions, set stamps, units, RIR chips |
-| `callout` | 14 / 18 | semibold to heavy | callout | Screen subtitle, the RIR question, text buttons |
-| `footnote` | 13 / 17 | semibold or heavy | footnote | The exercise cue, the result line |
-| `caption` | 12 / 16 | bold | caption | Rep ranges, last time, drop-set lines, the rest caption |
-| `tag` | 11 / 14 | heavy, 0.08 em tracking | caption2 | All-caps labels (A1, SET 3 OF 3), the ± pill |
-| `micro` | 10 / 12 | bold | caption2 | Ruler labels, the "last" notch |
+| Token | Face | Size / line | Weight | Scales with | Used for |
+| --- | --- | --- | --- | --- | --- |
+| `number` | Display | 48 / 52 | heavy | largeTitle | Weight and reps being set |
+| `numberFraction` | Display | 28 / 30 | heavy | title | The decimal part, smaller on purpose |
+| `numberTyping` | Display | 40 / 52 | heavy | largeTitle | A number while it is typed, so the field fits |
+| `title` | Display | 24 / 28 | heavy | title2 | Screen title |
+| `timer` | Display | 21 / 24 | heavy | title3 | Rest countdown |
+| `headline` | Display | 18 / 22 | heavy | headline | Exercise name in the open band, main button label |
+| `body` | Sans | 15 / 19 | heavy | subheadline | Exercise names beside medallions, set stamps, units, RIR chips |
+| `callout` | Sans | 14 / 18 | semibold to heavy | callout | Screen subtitle, the RIR question, text buttons |
+| `footnote` | Sans | 13 / 17 | semibold or heavy | footnote | The exercise cue, the result line |
+| `caption` | Sans | 12 / 16 | bold | caption | Rep ranges, last time, drop-set lines, the rest caption |
+| `tag` | Sans | 11 / 14 | heavy, 0.08 em tracking | caption2 | All-caps labels (A1, SET 3 OF 3), the ± pill |
+| `micro` | Sans | 10 / 12 | bold | caption2 | Ruler labels, the "last" notch |
+
+In SwiftUI each token is `Font.custom(_:size:relativeTo:)`. The line heights came
+from the rounded system face; the high-fidelity screen task checks them against
+Funnel's own letter heights and adjusts them here.
 
 ## Spacing
 
@@ -213,8 +222,20 @@ Layers are separated by color steps and one shadow. An earlier plan to use thin
 ink outlines was dropped because the locked mockup doesn't use them and reads
 cleanly without.
 
-Type stays one family, SF Pro Rounded, picked during the mockups over SF Pro and
-over a separate display face. Three near-duplicate sizes were merged, too small
+Type started as SF Pro Rounded, picked during the mockups over SF Pro. Once the
+screens were drawn it read as too plain, so six faces were tried on the locked
+live session and Today: SF Pro Rounded, Gabarito, Rubik, Mona Sans, Funnel Display
+and Recursive. Gabarito, Rubik and Mona Sans felt heavy and plain. Funnel and
+Recursive went to a final round, each at every size and split by size. The Funnel
+pair won: its quirky display letters give the big numbers character, Funnel Sans
+keeps 11 to 13 point labels clear mid-set, and it adds about 50 KB where Recursive
+adds about 290 KB. A system face under a custom one was turned down, since two
+designers' letters side by side look pasted together. Left out before drawing:
+Bricolage Grotesque (so common lately that it reads as a template), Fredoka and
+Parkinsans (their digits change width), Familjen Grotesk (no heavy weight) and
+Unbounded (numbers about 40% wider, more than the weight field can hold).
+
+Three near-duplicate sizes were merged, too small
 to see: 16 into 15, 11.5 into 12, and 9 into 10. Ruler labels lose the mockup's
 80% fade and use `inkSoft` at full strength: faded, they sat right at the 4.5 : 1
 line.
