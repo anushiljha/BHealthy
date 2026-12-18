@@ -2,7 +2,8 @@
 
 Every color, size, curve and haptic the app uses, by name. Views read these names
 and never hardcode a value, so the look can change in one place. The values come
-from the locked live-session mockup (the inline braid), in light and dark mode.
+from the locked live-session mockup (the inline braid) and the Today and
+exercise-history wireframes, in light and dark mode.
 
 The mockup was drawn at 402 × 874, the iPhone 17 Pro's screen in points, so its
 pixel values are used here as points unchanged.
@@ -20,7 +21,7 @@ steps, not outlines.
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
 | `page` | Screen background | `#EEF0F3` | `#262421` |
-| `surface` | The open set band, the rest bar | `#FFFFFF` | `#302D29` |
+| `surface` | The open set band, the rest bar, cards | `#FFFFFF` | `#302D29` |
 | `control` | Round header buttons, superset medallions | `#FFFFFF` | `#36322E` |
 | `field` | Fills inside a surface: the ± pill, unpicked RIR chips, rest-bar buttons, ring tracks | `#EEF0F3` | `#423D38` |
 | `fieldTyping` | Behind a number while it is typed | `#E4F0DA` | `#3E4A2C` |
@@ -32,10 +33,13 @@ steps, not outlines.
 | `inkOnFill` | Text on the main button or on an accent fill | `#FFFFFF` | `#16140F` |
 | `accent` | Ribbon already done, logged beads, rings, the ruler marker, a picked RIR chip, the rest bar once it says Go | `#3F7D1F` | `#B8E86B` |
 | `accentText` | Accent-colored words: "up next", a beaten number | `#356B19` | `#B8E86B` |
-| `accentSoft` | The hold-to-finish fill | `#E2EED8` | `#B8E86B` at 22% |
+| `accentSoft` | The hold-to-finish fill, the lighter-week card, chips that show a gain | `#E2EED8` | `#B8E86B` at 22% |
 | `accentZone` | The target rep range on the ruler | `#3F7D1F` at 50% | `#B8E86B` at 55% |
 | `warn` | A failed set: its numbers and hollow bead | `#C2410C` | `#FFA574` |
 | `overlayOnAccent` | Buttons and the ring track on the Go bar | `#FFFFFF` at 18% | `#16140F` at 12% |
+| `overlayOnInk` | The medallion's fill on a main button | `#FFFFFF` at 12% | `#16140F` at 10% |
+| `ringOnInk` | The medallion's ring track on a main button | `#FFFFFF` at 25% | `#16140F` at 22% |
+| `accentWash` | The area under the history staircase | `#EAF3E3` | `#B8E86B` at 13% |
 
 Two fades use these colors rather than adding new ones: the bottom bar fades from
 `page` to clear over 14 pt, and the ruler's ends fade from `surface` to clear
@@ -57,7 +61,10 @@ Checked against WCAG AA: 4.5 : 1 for text, 3 : 1 for shapes that carry meaning.
 | `accentText` on `surface` | 6.4 | 9.7 |
 | `warn` on `page` | 4.5 | 8.0 |
 | `inkOnFill` on `accent` | 5.0 | 13.0 |
+| `inkOnFill` on `ink` (main button, chart callout) | 19.7 | 16.6 |
+| `accentText` on `accentSoft` (gain chips) | 5.3 | 5.5 |
 | `accent` on `page` (shape) | 4.4 | 10.9 |
+| `accent` on `accentWash` (staircase line, beads) | 4.4 | 6.9 |
 | `track` on `surface` (shape) | 1.5 | 1.7 |
 | `tickMajor` on `surface` (shape) | 2.4 | 3.4 |
 
@@ -118,10 +125,14 @@ when the screen is built, and the high-fidelity screen task checks the result.
 | Token | Value | Used for |
 | --- | --- | --- |
 | `radius.field` | 12 | RIR chips, the highlight behind a typed number |
-| `radius.capsule` | half the height | Every button, pill and bar: the main button, header buttons, rest bar, ± pill, ruler marks |
+| `radius.card` | 24 | Cards: Today's workout card and body-weight row, the history chart and Recent list |
+| `radius.button` | 22 | Every button with a label: main, secondary, toggle and small (see Buttons) |
+| `radius.capsule` | half the height | Pills and bars: round header buttons, the target chip, the tab bar, rest bar, ± pill, ruler marks |
 
-Corners use Apple's continuous ("squircle") curve, not a plain circular arc. A
-card radius gets set with the Today wireframes, the first screen with cards.
+Corners use Apple's continuous ("squircle") curve, not a plain circular arc. The
+card radius came with the Today wireframes, the first screens with cards, and so
+did the move of labelled buttons off the capsule. The live session's main button
+follows in its high-fidelity pass.
 
 ## Elevation
 
@@ -140,13 +151,33 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | Token | Points | Notes |
 | --- | --- | --- |
 | `size.touch` | 44 | The smallest tap target, invisible padding included |
-| `size.mainButton` | 60 high | Full width, capsule |
+| `size.mainButton` | 60 high | Full width, `radius.button` |
 | `size.restBar` | 52 high | Capsule, sits 10 pt above the main button |
 | `size.ribbon` | 7 | Ribbon line width, round ends |
 | `size.ring` | 4 | Line width of every ring: medallions, rest timer, warm-up |
 | `size.bead` | 14, or 20 for the set being edited | |
 | `size.medallion` | 64 for the current and next superset, 52 after that | |
 | `size.ruler` | 48 high | 12 pt per weight step whatever the step, 24 pt per rep; marker 3 × 24 |
+| `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
+| `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
+
+## Buttons
+
+A labelled button is a rounded rectangle (`radius.button`) that carries a small
+medallion at its leading edge, like the superset medallions on the braid. The
+label sits left-aligned after it.
+
+| Kind | Height | Fill | Medallion | Used for |
+| --- | --- | --- | --- | --- |
+| Main | 60 | `ink`, label `inkOnFill` | `overlayOnInk` with a `ringOnInk` track that sweeps in `inkOnFill`; shows the workout's letter; an arrow ends the button | Start a workout, start over |
+| Secondary | 52 | `field` | `surface` with a `track` ring that sweeps in `accent`; a letter or an icon | Carry on, see a finished session |
+| Toggle | 52 | none | As secondary; while on it fills with `accent`, its icon turns `inkOnFill` and the label `accentText` | The lighter week |
+| Small | 44 | `field`, label `accentText` | 36, a plus | Log body weight |
+
+Pressing squashes the button (`jellyPress`); letting go wobbles it back
+(`jellyRelease`) while the ring sweeps once (`ringSweep`) and the main button's
+arrow nudges forward (`arrowNudge`). The motion is visual only: haptics still
+follow the list below, so a plain tap stays silent.
 
 Ruler labels sit every 5 lb for steps of 0.5 or 1 lb, every 10 lb for 2.5 lb
 steps, every 25 lb for 5 lb steps, and every 2 reps.
@@ -172,6 +203,12 @@ specific to one element.
 | `drain` | The rest ring empties | Linear, one step a second | Unchanged: it is information |
 | `hold` | Hold-to-finish fills | Linear over 1.2 s; on early release it eases back in 0.2 s | Unchanged: it shows the hold |
 | `scrollToSet` | The list scrolls to the set you tapped | Smooth scroll, the set 150 pt from the top | Jumps |
+| `jellyPress` | A button, chip or history bead while it is held | Squashes to 104% wide × 92% tall in 0.1 s; beads to 108% × 88% | No squash |
+| `jellyRelease` | The same on letting go | Keyframes over 0.6 s: 97% × 105% at 30%, 101.5% × 98.5% at 55%, then rest | None |
+| `ringSweep` | A button's medallion ring after a tap | Draws a full circle in about 0.4 s, holds, clears at 0.55 s | None |
+| `arrowNudge` | The main button's arrow after a tap | 7 pt forward and back over 0.45 s, a little overshoot | None |
+| `climbDraw` | The history staircase as the screen opens | The line draws in over 1.2 s, ease-out; the fill rises 20 pt and fades in over 0.8 s | Shown whole |
+| `calloutPop` | The session callout on the history chart | From 85% size and clear, 0.3 s with a little overshoot | Appears in place |
 
 ## Haptics
 
@@ -221,3 +258,9 @@ line.
 
 Corners are a field radius and the capsule, rather than the planned 6, 12 and
 20: the live session has no 6 or 20 corners, and a token nothing uses is a guess.
+
+The Today and history wireframes added the card radius and the buttons. Three
+button styles were tried side by side: a key that sinks onto a green ledge, a
+medallion button, and a soft square that squashes like jelly. The medallion looked
+best and ties every button to the braid; the jelly's press was folded into it so a
+tap feels alive. The key and the plain jelly were turned down.
