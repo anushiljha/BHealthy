@@ -36,8 +36,17 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      # Xcode builds the app's packages with their warnings hidden, so the
+      # design system is also built alone for the iPhone, warnings as errors.
       - name: Design tokens
-        run: swift test --package-path Packages/DesignSystem
+        run: swift test --package-path Packages/DesignSystem -Xswiftc -warnings-as-errors
+      - name: Design system for iPhone
+        working-directory: Packages/DesignSystem
+        run: >-
+          xcodebuild build -quiet
+          -scheme DesignSystem
+          -destination "generic/platform=iOS Simulator"
+          SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
       - name: Database
         run: swift test --package-path Packages/Persistence
       - name: App

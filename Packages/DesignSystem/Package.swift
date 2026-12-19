@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.0
 
 import PackageDescription
 
@@ -11,22 +11,14 @@ let package = Package(
     ],
     targets: [
         // Plain values, with nothing Apple-only, so they build and test anywhere.
-        .target(
-            name: "DesignTokens",
-            swiftSettings: [.treatAllWarnings(as: .error)]
-        ),
+        .target(name: "DesignTokens"),
         // The SwiftUI side: colors, fonts, motion, haptics, icons and buttons.
         .target(
             name: "DesignSystem",
             dependencies: ["DesignTokens"],
-            resources: [.copy("Fonts")],
-            swiftSettings: [.treatAllWarnings(as: .error)]
+            resources: [.copy("Fonts")]
         ),
-        .testTarget(
-            name: "DesignTokensTests",
-            dependencies: ["DesignTokens"],
-            swiftSettings: [.treatAllWarnings(as: .error)]
-        ),
+        .testTarget(name: "DesignTokensTests", dependencies: ["DesignTokens"]),
     ],
     swiftLanguageModes: [.v6]
 )

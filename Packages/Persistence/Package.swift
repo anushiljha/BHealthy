@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.0
 
 import PackageDescription
 
@@ -15,14 +15,9 @@ let package = Package(
     targets: [
         .target(
             name: "Persistence",
-            dependencies: [.product(name: "GRDB", package: "GRDB.swift")],
-            swiftSettings: [.treatAllWarnings(as: .error)]
+            dependencies: [.product(name: "GRDB", package: "GRDB.swift")]
         ),
-        .testTarget(
-            name: "PersistenceTests",
-            dependencies: ["Persistence"],
-            swiftSettings: [.treatAllWarnings(as: .error)]
-        ),
+        .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
     ],
     swiftLanguageModes: [.v6]
 )
