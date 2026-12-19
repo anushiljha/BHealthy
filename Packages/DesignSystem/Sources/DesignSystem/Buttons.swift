@@ -43,6 +43,7 @@ public struct MedallionButtonStyle: ButtonStyle {
 
 extension Button {
     /// A medallion button of the given kind.
+    @MainActor
     public func medallion(_ kind: ButtonKind, _ content: MedallionContent) -> some View {
         buttonStyle(MedallionButtonStyle(kind, medallion: content))
     }
