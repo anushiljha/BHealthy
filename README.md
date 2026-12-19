@@ -9,10 +9,12 @@ bench. Meal ideas built from what's already in the pantry come later.
 Early building. The first version is specified in [v0.1](docs/specs/v0.1.md),
 its screens are designed, the design tokens and the plan format are written up,
 and the [rules engine](docs/specs/rules-engine.md), which picks the next workout
-and the next weight, is in `Packages/CoreEngine` with its tests. The iPhone app
-is a skeleton: the design system in `Packages/DesignSystem` and the database
-in `Packages/Persistence`, whose tables are drawn in [the schema](docs/SCHEMA.md),
-shown on one placeholder screen until Today is built. Each piece gets a spec before it gets built.
+and the next weight, is in `Packages/CoreEngine` with its tests, beside the plan
+check that every imported file passes. The iPhone app has its three tabs and
+imports a plan from Files into the database in `Packages/Persistence`, whose
+tables are drawn in [the schema](docs/SCHEMA.md); the workout screens come next.
+The design system in `Packages/DesignSystem` has its own page under You, in
+debug builds. Each piece gets a spec before it gets built.
 
 ## What the first version does
 
@@ -72,6 +74,9 @@ xcodebuild build -project ios/BHealthy.xcodeproj -scheme BHealthy \
    `DEVELOPMENT_TEAM = <your team ID>`, and undo Xcode's change with
    `git checkout ios/BHealthy.xcodeproj`. The file stays out of git.
 4. Pick your iPhone as the destination and run.
+5. Send your plan file to the phone (Drive, email or AirDrop), save it to Files,
+   and tap **Import your plan** on Today. **Try the sample plan** loads the one
+   in `samples/`.
 
 The project's source folder is synchronized: a Swift file added under
 `ios/BHealthy/` is part of the app without editing the project.

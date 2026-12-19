@@ -1,0 +1,66 @@
+import DesignSystem
+import DesignTokens
+import SwiftUI
+
+extension View {
+    /// A `surface` card with the card radius, the app's one container.
+    func card() -> some View {
+        padding(Space.l)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+
+    /// The page every tab sits on, with the side insets.
+    func pageInsets() -> some View {
+        padding(.horizontal, Space.inset)
+            .padding(.vertical, Space.xl)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Where the mascot will stand. Until the art exists, an empty circle, so
+/// each empty state already has its place for it.
+struct MascotSlot: View {
+    var body: some View {
+        Circle()
+            .fill(.field)
+            .frame(width: Sizes.mascotSlot, height: Sizes.mascotSlot)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The pairing every empty state uses: the mascot slot and a duotone icon.
+struct EmptyStateArt: View {
+    let icon: Icon
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: Space.m) {
+            MascotSlot()
+            icon.image(.duotone)
+                .resizable()
+                .frame(width: Sizes.emptyStateIcon, height: Sizes.emptyStateIcon)
+                .foregroundStyle(.accentText)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A small capitals label over a card's title, such as PLAN.
+struct CardTag: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(text.uppercased())
+            .typeStyle(TypeScale.tag)
+            .foregroundStyle(.inkSoft)
+    }
+}
+
+/// "1 phase", "4 workouts".
+func counted(_ count: Int, _ singular: String, _ plural: String) -> String {
+    "\(count) \(count == 1 ? singular : plural)"
+}

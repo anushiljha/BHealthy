@@ -48,6 +48,8 @@ public enum Sizes {
     /// A button medallion's ring width.
     public static let buttonRing = 3.0
     public static let mascotRest = 56.0
+    /// The mascot in an empty state, beside its duotone icon.
+    public static let mascotSlot = 96.0
     public static let historyBead = 18.0
     public static let historyBeadFinal = 24.0
     public static let historyBeadRing = 2.5
@@ -55,4 +57,6 @@ public enum Sizes {
     public static let icon = 20.0
     /// A large icon in an empty state.
     public static let emptyStateIcon = 64.0
+    /// An icon in the tab bar.
+    public static let tabIcon = 24.0
 }
