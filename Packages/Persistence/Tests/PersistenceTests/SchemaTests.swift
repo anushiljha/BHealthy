@@ -219,10 +219,14 @@ struct SchemaTests {
     @Test func theDatabaseIsConsistent() throws {
         let slot = try insertSlot(session: try insertSession())
         try insertSet(slot: slot, number: 1)
-        try queue.read { db in
-            #expect(try Row.fetchAll(db, sql: "PRAGMA foreign_key_check").isEmpty)
-            #expect(try String.fetchOne(db, sql: "PRAGMA integrity_check") == "ok")
+        let (orphans, integrity) = try queue.read { db in
+            (
+                try Row.fetchAll(db, sql: "PRAGMA foreign_key_check").count,
+                try String.fetchOne(db, sql: "PRAGMA integrity_check")
+            )
         }
+        #expect(orphans == 0)
+        #expect(integrity == "ok")
     }
 
     // MARK: Helpers
