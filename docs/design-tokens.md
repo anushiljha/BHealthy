@@ -40,6 +40,10 @@ steps, not outlines.
 | `overlayOnInk` | The medallion's fill on a main button | `#FFFFFF` at 12% | `#16140F` at 10% |
 | `ringOnInk` | The medallion's ring track on a main button | `#FFFFFF` at 25% | `#16140F` at 22% |
 | `accentWash` | The area under the history staircase | `#EAF3E3` | `#B8E86B` at 13% |
+| `island` | The top of a logged set's island on the braid, and its drop islets | `#C6E0AE` | `#9CC75A` |
+| `islandCliff` | The island's side and drip, darker than its top | `#3F7D1F` | `#5A7A2C` |
+| `islandWarn` | The top of a failed set's island | `#F6D3BF` | `#E8946A` |
+| `islandWarnCliff` | A failed set's island side | `#C2410C` | `#9A5230` |
 
 Two fades use these colors rather than adding new ones: the bottom bar fades from
 `page` to clear over 14 pt, and the ruler's ends fade from `surface` to clear
@@ -76,6 +80,10 @@ text beside them says the same thing: an unlogged set reads "last time" next to
 its bead, and every major tick has a number under it. If either ever stands
 alone, it needs a darker value.
 
+The island tops sit close to `page` in light mode on purpose; the darker side
+(`islandCliff` is `accent`, 4.4 : 1) draws the edge, and the numbers beside each
+island say what its color does.
+
 ## Type
 
 One family, Funnel, in both modes, as two faces: Funnel Display for `headline`
@@ -97,17 +105,23 @@ first, bold (700) for secondary labels, semibold (600) for subtitles and cues.
 | `numberTyping` | Display | 40 / 52 | heavy | largeTitle | A number while it is typed, so the field fits |
 | `title` | Display | 24 / 28 | heavy | title2 | Screen title |
 | `timer` | Display | 21 / 24 | heavy | title3 | Rest countdown |
-| `headline` | Display | 18 / 22 | heavy | headline | Exercise name in the open band, main button label |
+| `headline` | Display | 18 / 23 | heavy | headline | Exercise name in the open band, main button label |
 | `body` | Sans | 15 / 19 | heavy | subheadline | Exercise names beside medallions, set stamps, units, RIR chips |
 | `callout` | Sans | 14 / 18 | semibold to heavy | callout | Screen subtitle, the RIR question, text buttons |
 | `footnote` | Sans | 13 / 17 | semibold or heavy | footnote | The exercise cue, the result line |
 | `caption` | Sans | 12 / 16 | bold | caption | Rep ranges, last time, drop-set lines, the rest caption |
 | `tag` | Sans | 11 / 14 | heavy, 0.08 em tracking | caption2 | All-caps labels (A1, SET 3 OF 3), the ± pill |
-| `micro` | Sans | 10 / 12 | bold | caption2 | Ruler labels, the "last" notch |
+| `micro` | Sans | 10 / 13 | bold | caption2 | Ruler labels, the "last" notch |
 
 In SwiftUI each token is `Font.custom(_:size:relativeTo:)`. The line heights came
-from the rounded system face; the high-fidelity screen task checks them against
-Funnel's own letter heights and adjusts them here.
+from the rounded system face and were checked against Funnel's own metrics in the
+live session's high-fidelity pass. Both faces have a natural line of 1.25 × the
+size (ascender 1.0, descender 0.25), a cap height of 0.675 and an x-height of 0.5.
+Text that can wrap or has descenders gets at least the natural line, so
+`headline` went from 22 to 23 and `micro` from 12 to 13. The display sizes stay
+tighter than natural (48 / 52, not 60) because they set one line of digits or
+capitals, which reach only the cap height and leave the ascender's top third
+empty.
 
 ## Spacing
 
@@ -126,14 +140,16 @@ the screen's side margins.
 | `space.xxl` | 32 | Between screen-level blocks |
 | `space.xxxl` | 48 | Empty-state breathing room |
 
-The mockup also uses 3, 6, 9, 10, 13, 14 and 28. Each rounds to the nearest step
-when the screen is built, and the high-fidelity screen task checks the result.
+The first mockups also used 3, 6, 9, 10, 13 and 14. The high-fidelity live session
+moves them to the nearest step (3 to 4, 6 and 9 to 8, 10, 13 and 14 to 12). The
+bottom bar's 28 is the home indicator's area, which the safe area supplies, so it
+is not a token.
 
 ## Corners
 
 | Token | Value | Used for |
 | --- | --- | --- |
-| `radius.field` | 12 | RIR chips, the highlight behind a typed number |
+| `radius.field` | 12 | RIR chips, the highlight behind a typed number, the mascot's speech bubble |
 | `radius.card` | 24 | Cards: Today's workout card and body-weight row, the history chart and Recent list |
 | `radius.button` | 22 | Every button with a label: main, secondary, toggle and small (see Buttons) |
 | `radius.capsule` | half the height | Pills and bars: round header buttons, the target chip, the tab bar, rest bar, ± pill, ruler marks |
@@ -141,12 +157,12 @@ when the screen is built, and the high-fidelity screen task checks the result.
 Corners use Apple's continuous ("squircle") curve, not a plain circular arc. The
 card radius came with the Today wireframes, the first screens with cards, and so
 did the move of labelled buttons off the capsule. The live session's main button
-follows in its high-fidelity pass.
+moved to it in its high-fidelity pass.
 
 ## Elevation
 
 One shadow, `lift`, for things that float over the ribbon: the superset
-medallions and the rest bar.
+medallions, the rest bar and the mascot's speech bubble.
 
 | Token | Light | Dark |
 | --- | --- | --- |
@@ -168,6 +184,8 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.medallion` | 64 for the current and next superset, 52 after that | |
 | `size.ruler` | 48 high | 12 pt per weight step whatever the step, 24 pt per rep; marker 3 × 24 |
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
+| `size.island` | 42 wide at last time's volume, kept between 30 and 50 | Area follows the set's volume; drop islets 55% of their own size, at least 12. See the live-session spec |
+| `size.mascotRest` | 56 | The mascot beside the rest bar |
 | `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
 
 ## Buttons
@@ -178,7 +196,7 @@ label sits left-aligned after it.
 
 | Kind | Height | Fill | Medallion | Used for |
 | --- | --- | --- | --- | --- |
-| Main | 60 | `ink`, label `inkOnFill` | `overlayOnInk` with a `ringOnInk` track that sweeps in `inkOnFill`; shows the workout's letter; an arrow ends the button | Start a workout, start over |
+| Main | 60 | `ink`, label `inkOnFill` | `overlayOnInk` with a `ringOnInk` track that sweeps in `inkOnFill`; shows the workout's letter; an arrow ends the button | Start a workout, start over, log a set, move to the next set |
 | Secondary | 52 | `field` | `surface` with a `track` ring that sweeps in `accent`; a letter or an icon | Carry on, see a finished session |
 | Toggle | 52 | none | As secondary; while on it fills with `accent`, its icon turns `inkOnFill` and the label `accentText` | The lighter week |
 | Small | 44 | `field`, label `accentText` | 36, a plus | Log body weight |
@@ -217,6 +235,8 @@ specific to one element.
 | `ringSweep` | A button's medallion ring after a tap | Draws a full circle in about 0.4 s, holds, clears at 0.55 s | None |
 | `arrowNudge` | The main button's arrow after a tap | 7 pt forward and back over 0.45 s, a little overshoot | None |
 | `climbDraw` | The history staircase as the screen opens | The line draws in over 1.2 s, ease-out; the fill rises 20 pt and fades in over 0.8 s | Shown whole |
+| `islandRise` | A set's island once it is logged | Rises 8 pt from 55% size, `.bouncy(duration: 0.55)` | Appears in place |
+| `mascotDemo` | The mascot acting out the next exercise during rest | A 1.8 s loop, ease-in-out, pausing at each end of the movement | A still pose |
 | `calloutPop` | The session callout on the history chart | From 85% size and clear, 0.3 s with a little overshoot | Appears in place |
 
 ## Haptics
