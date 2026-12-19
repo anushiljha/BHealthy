@@ -6,11 +6,11 @@ bench. Meal ideas built from what's already in the pantry come later.
 
 ## Where it stands
 
-Early building. The look and the live-session screen are designed, the design
-tokens and the plan format are written up, and the
-[rules engine](docs/specs/rules-engine.md), which picks the next workout and the
-next weight, is in `Packages/CoreEngine` with its tests. There are no screens
-yet: each piece gets a spec before it gets built.
+Early building. The first version is specified in [v0.1](docs/specs/v0.1.md),
+its screens are designed, the design tokens and the plan format are written up,
+and the [rules engine](docs/specs/rules-engine.md), which picks the next workout
+and the next weight, is in `Packages/CoreEngine` with its tests. There are no
+screens yet: each piece gets a spec before it gets built.
 
 ## What the first version does
 
@@ -18,8 +18,9 @@ yet: each piece gets a spec before it gets built.
 - Logs weight, reps and reps in reserve for every set, with last session's numbers
   shown as the target to beat
 - Handles supersets and drop sets
-- Starts a rest timer when a set is logged
-- Works offline: no account, no ads, no analytics
+- Starts a rest timer when a set is logged, with a notification when rest ends
+- Shows each exercise's climb at a glance
+- Works offline: no account, no ads, no analytics, plus a backup file you keep
 
 ## Later
 
