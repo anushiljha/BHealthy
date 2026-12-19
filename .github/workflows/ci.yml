@@ -29,3 +29,21 @@ jobs:
       - uses: actions/checkout@v7
       - run: swift build --package-path Packages/CoreEngine -Xswiftc -warnings-as-errors
       - run: swift test --package-path Packages/CoreEngine -Xswiftc -warnings-as-errors
+
+  ios-app:
+    name: iPhone app
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Design tokens
+        run: swift test --package-path Packages/DesignSystem
+      - name: Database
+        run: swift test --package-path Packages/Persistence
+      - name: App
+        run: >-
+          xcodebuild build -quiet
+          -project ios/BHealthy.xcodeproj
+          -scheme BHealthy
+          -destination "generic/platform=iOS Simulator"
+          CODE_SIGNING_ALLOWED=NO

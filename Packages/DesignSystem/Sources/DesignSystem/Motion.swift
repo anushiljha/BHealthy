@@ -1,0 +1,71 @@
+#if canImport(UIKit)
+import SwiftUI
+
+/// The named animations from the Motion table in docs/design-tokens.md. Each
+/// screen asks `Motion.allowed(_:reduceMotion:)` so Reduce Motion falls back
+/// as the table says.
+public enum Motion {
+    /// The ruler slides to a new value; the selection moves.
+    public static var snappy: Animation { .snappy(duration: 0.24) }
+    /// A band's content appears; the rest bar changes color.
+    public static var gentle: Animation { .smooth(duration: 0.3) }
+    /// The rest bar pops as it turns Go.
+    public static var celebrate: Animation { .bouncy(duration: 0.55, extraBounce: 0.2) }
+    /// The rest bar rises out of the main button.
+    public static var emerge: Animation { .spring(duration: 0.44, bounce: 0.3) }
+    /// The rest bar sinks back into the main button.
+    public static var sink: Animation { .easeIn(duration: 0.38) }
+    /// A set's island rises into place once it's logged.
+    public static var islandRise: Animation { .bouncy(duration: 0.55) }
+    /// A button squashes while it's held.
+    public static var jellyPress: Animation { .easeOut(duration: 0.1) }
+    /// What most animations become with Reduce Motion on.
+    public static var crossfade: Animation { .easeInOut(duration: 0.2) }
+
+    /// The animation to run, or nil to jump straight to the end, when Reduce
+    /// Motion is on.
+    public static func allowed(_ animation: Animation, reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : animation
+    }
+
+    /// How far a held button squashes: wider and shorter.
+    public static let jellyPressScale = CGSize(width: 1.04, height: 0.92)
+    /// History beads squash further.
+    public static let jellyPressScaleBead = CGSize(width: 1.08, height: 0.88)
+}
+
+/// The jelly press: squash while held, wobble back on release
+/// (`jellyPress`, then `jellyRelease`). Visual only; it plays no haptic.
+struct JellyEffect: ViewModifier {
+    let isPressed: Bool
+    var pressedScale = Motion.jellyPressScale
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var releases = 0
+
+    func body(content: Content) -> some View {
+        let squash = isPressed && !reduceMotion
+        content
+            .scaleEffect(x: squash ? pressedScale.width : 1, y: squash ? pressedScale.height : 1)
+            .animation(Motion.jellyPress, value: isPressed)
+            .keyframeAnimator(initialValue: CGSize(width: 1, height: 1), trigger: releases) { view, scale in
+                view.scaleEffect(x: scale.width, y: scale.height)
+            } keyframes: { _ in
+                // Over 0.6 s: 97% × 105% at 30%, 101.5% × 98.5% at 55%, then rest.
+                KeyframeTrack(\.width) {
+                    CubicKeyframe(0.97, duration: 0.18)
+                    CubicKeyframe(1.015, duration: 0.15)
+                    CubicKeyframe(1, duration: 0.27)
+                }
+                KeyframeTrack(\.height) {
+                    CubicKeyframe(1.05, duration: 0.18)
+                    CubicKeyframe(0.985, duration: 0.15)
+                    CubicKeyframe(1, duration: 0.27)
+                }
+            }
+            .onChange(of: isPressed) { _, pressedNow in
+                if !pressedNow && !reduceMotion { releases += 1 }
+            }
+    }
+}
+#endif

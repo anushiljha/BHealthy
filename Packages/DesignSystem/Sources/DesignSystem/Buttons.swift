@@ -1,0 +1,192 @@
+#if canImport(UIKit)
+import DesignTokens
+import SwiftUI
+
+/// The four kinds of labelled button, from Buttons in docs/design-tokens.md.
+public enum ButtonKind: Sendable, Equatable {
+    /// `ink` fill, 60 high: start a workout, log a set, move on.
+    case main
+    /// `field` fill, 52 high: carry on, see a finished session.
+    case secondary
+    /// No fill, 52 high; its medallion fills with `accent` while on.
+    case toggle(isOn: Bool)
+    /// `field` fill, 44 high, label in `accentText`: log body weight.
+    case small
+}
+
+/// What sits in a button's medallion.
+public enum MedallionContent: Sendable, Equatable {
+    /// A workout's or exercise's letter, such as "A" or "A1".
+    case letter(String)
+    case icon(Icon)
+}
+
+/// A labelled button: a rounded rectangle with a medallion at its leading edge.
+/// It squashes while held and wobbles back on release while its ring sweeps;
+/// the main button's arrow nudges forward. The motion is visual only.
+public struct MedallionButtonStyle: ButtonStyle {
+    let kind: ButtonKind
+    let medallion: MedallionContent
+
+    public init(_ kind: ButtonKind, medallion: MedallionContent) {
+        self.kind = kind
+        self.medallion = medallion
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        MedallionButtonBody(
+            kind: kind, medallion: medallion,
+            label: configuration.label, isPressed: configuration.isPressed
+        )
+    }
+}
+
+extension Button {
+    /// A medallion button of the given kind.
+    public func medallion(_ kind: ButtonKind, _ content: MedallionContent) -> some View {
+        buttonStyle(MedallionButtonStyle(kind, medallion: content))
+    }
+}
+
+private struct MedallionButtonBody<Label: View>: View {
+    let kind: ButtonKind
+    let medallion: MedallionContent
+    let label: Label
+    let isPressed: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var taps = 0
+
+    var body: some View {
+        HStack(spacing: Space.m) {
+            MedallionView(content: medallion, colors: colors, size: medallionSize, sweepTrigger: taps)
+            label
+                .typeStyle(kind == .main ? TypeScale.headline : TypeScale.body)
+                .foregroundStyle(colors.label)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if kind == .main {
+                Icon.next.image()
+                    .resizable()
+                    .frame(width: Sizes.icon, height: Sizes.icon)
+                    .foregroundStyle(colors.label)
+                    .keyframeAnimator(initialValue: CGFloat.zero, trigger: taps) { arrow, x in
+                        arrow.offset(x: x)
+                    } keyframes: { _ in
+                        // 7 pt forward and back over 0.45 s, with a little overshoot.
+                        KeyframeTrack {
+                            SpringKeyframe(7, duration: 0.18, spring: .snappy)
+                            SpringKeyframe(0, duration: 0.27, spring: .bouncy)
+                        }
+                    }
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.leading, (height - medallionSize) / 2)
+        .padding(.trailing, Space.l)
+        .frame(height: height)
+        .frame(maxWidth: kind == .small ? nil : .infinity)
+        .background(colors.fill, in: shape)
+        .contentShape(shape)
+        .modifier(JellyEffect(isPressed: isPressed))
+        .onChange(of: isPressed) { _, pressedNow in
+            if !pressedNow && !reduceMotion { taps += 1 }
+        }
+    }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Radius.button, style: .continuous)
+    }
+
+    private var height: CGFloat {
+        switch kind {
+        case .main: Sizes.mainButton
+        case .secondary, .toggle: Sizes.secondaryButton
+        case .small: Sizes.smallButton
+        }
+    }
+
+    private var medallionSize: CGFloat {
+        kind == .small ? Sizes.smallButtonMedallion : Sizes.buttonMedallion
+    }
+
+    private var colors: ButtonColors {
+        switch kind {
+        case .main:
+            ButtonColors(fill: .ink, label: .inkOnFill, medallionFill: .overlayOnInk,
+                         medallionContent: .inkOnFill, ringTrack: .ringOnInk, ringSweep: .inkOnFill)
+        case .secondary:
+            ButtonColors(fill: .field, label: .ink, medallionFill: .surface,
+                         medallionContent: .ink, ringTrack: .track, ringSweep: .accent)
+        case .toggle(let isOn):
+            ButtonColors(fill: .clear, label: isOn ? .accentText : .ink,
+                         medallionFill: isOn ? .accent : .surface,
+                         medallionContent: isOn ? .inkOnFill : .ink,
+                         ringTrack: isOn ? .accent : .track, ringSweep: .accent)
+        case .small:
+            ButtonColors(fill: .field, label: .accentText, medallionFill: .surface,
+                         medallionContent: .accentText, ringTrack: .track, ringSweep: .accent)
+        }
+    }
+}
+
+struct ButtonColors {
+    let fill: Color
+    let label: Color
+    let medallionFill: Color
+    let medallionContent: Color
+    let ringTrack: Color
+    let ringSweep: Color
+}
+
+/// The small medallion at a button's leading edge: a filled circle with a ring
+/// track, and a ring that sweeps once after a tap (`ringSweep`).
+struct MedallionView: View {
+    let content: MedallionContent
+    let colors: ButtonColors
+    let size: CGFloat
+    let sweepTrigger: Int
+
+    var body: some View {
+        ZStack {
+            Circle().fill(colors.medallionFill)
+            Circle().strokeBorder(colors.ringTrack, lineWidth: Sizes.buttonRing)
+            Color.clear
+                .keyframeAnimator(initialValue: CGFloat.zero, trigger: sweepTrigger) { _, progress in
+                    Circle()
+                        .inset(by: Sizes.buttonRing / 2)
+                        .trim(from: 0, to: progress)
+                        .stroke(colors.ringSweep, style: StrokeStyle(lineWidth: Sizes.buttonRing, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                } keyframes: { _ in
+                    // Draws a full circle in 0.4 s, holds, and clears at 0.55 s.
+                    KeyframeTrack {
+                        CubicKeyframe(1, duration: 0.4)
+                        LinearKeyframe(1, duration: 0.15)
+                        MoveKeyframe(0)
+                    }
+                }
+            contentView
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var contentView: some View {
+        switch content {
+        case .letter(let letter):
+            Text(letter)
+                .typeStyle(TypeScale.body)
+                .foregroundStyle(colors.medallionContent)
+                .minimumScaleFactor(0.7)
+        case .icon(let icon):
+            icon.image()
+                .resizable()
+                .frame(width: Sizes.icon, height: Sizes.icon)
+                .foregroundStyle(colors.medallionContent)
+        }
+    }
+}
+#endif

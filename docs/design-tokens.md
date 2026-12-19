@@ -89,7 +89,8 @@ island say what its color does.
 One family, Funnel, in both modes, as two faces: Funnel Display for `headline`
 and every size above it, and Funnel Sans, drawn for small text, for `body` and
 every size below. Both are free under the SIL Open Font License and ship inside
-the app with their license file, about 50 KB together.
+the app with their license file, as four static cuts of the variable fonts
+(Display at heavy; Sans at semibold, bold and heavy), about 140 KB together.
 
 Funnel's digits are all one width, so weights and timers don't shift as they
 change; views still ask for tabular (monospaced) digits. Each size scales with
@@ -187,6 +188,8 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.island` | 42 wide at last time's volume, kept between 30 and 50 | Area follows the set's volume; drop islets 55% of their own size, at least 12. See the live-session spec |
 | `size.mascotRest` | 56 | The mascot beside the rest bar |
 | `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
+| `size.icon` | 20 | An icon in a button medallion, a row or a header |
+| `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's mascot slot |
 
 ## Buttons
 

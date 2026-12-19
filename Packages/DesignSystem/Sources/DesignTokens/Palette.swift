@@ -1,0 +1,84 @@
+/// Light or dark mode.
+public enum Appearance: Sendable, CaseIterable {
+    case light
+    case dark
+}
+
+/// Every color the app uses, by role. The values are the Color table in
+/// docs/design-tokens.md; when one changes there, it changes here.
+public enum ColorToken: String, Sendable, CaseIterable {
+    case page
+    case surface
+    case control
+    case field
+    case fieldTyping
+    case track
+    case tickMajor
+    case tickMinor
+    case ink
+    case inkSoft
+    case inkOnFill
+    case accent
+    case accentText
+    case accentSoft
+    case accentZone
+    case warn
+    case overlayOnAccent
+    case overlayOnInk
+    case ringOnInk
+    case accentWash
+    case island
+    case islandCliff
+    case islandWarn
+    case islandWarnCliff
+
+    public func value(in appearance: Appearance) -> RGBA {
+        let (light, dark) = pair
+        return appearance == .light ? light : dark
+    }
+
+    private var pair: (RGBA, RGBA) {
+        switch self {
+        case .page: (RGBA(hex: 0xEEF0F3), RGBA(hex: 0x262421))
+        case .surface: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0x302D29))
+        case .control: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0x36322E))
+        case .field: (RGBA(hex: 0xEEF0F3), RGBA(hex: 0x423D38))
+        case .fieldTyping: (RGBA(hex: 0xE4F0DA), RGBA(hex: 0x3E4A2C))
+        case .track: (RGBA(hex: 0xCBD1D8), RGBA(hex: 0x544D46))
+        case .tickMajor: (RGBA(hex: 0xA3A9B1), RGBA(hex: 0x857D72))
+        case .tickMinor: (RGBA(hex: 0xD3D8DE), RGBA(hex: 0x4E4842))
+        case .ink: (RGBA(hex: 0x0B0B0C), RGBA(hex: 0xF7F3EC))
+        case .inkSoft: (RGBA(hex: 0x4F555D), RGBA(hex: 0xCFC7BA))
+        case .inkOnFill: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0x16140F))
+        case .accent: (RGBA(hex: 0x3F7D1F), RGBA(hex: 0xB8E86B))
+        case .accentText: (RGBA(hex: 0x356B19), RGBA(hex: 0xB8E86B))
+        case .accentSoft: (RGBA(hex: 0xE2EED8), RGBA(hex: 0xB8E86B, alpha: 0.22))
+        case .accentZone: (RGBA(hex: 0x3F7D1F, alpha: 0.5), RGBA(hex: 0xB8E86B, alpha: 0.55))
+        case .warn: (RGBA(hex: 0xC2410C), RGBA(hex: 0xFFA574))
+        case .overlayOnAccent: (RGBA(hex: 0xFFFFFF, alpha: 0.18), RGBA(hex: 0x16140F, alpha: 0.12))
+        case .overlayOnInk: (RGBA(hex: 0xFFFFFF, alpha: 0.12), RGBA(hex: 0x16140F, alpha: 0.10))
+        case .ringOnInk: (RGBA(hex: 0xFFFFFF, alpha: 0.25), RGBA(hex: 0x16140F, alpha: 0.22))
+        case .accentWash: (RGBA(hex: 0xEAF3E3), RGBA(hex: 0xB8E86B, alpha: 0.13))
+        case .island: (RGBA(hex: 0xC6E0AE), RGBA(hex: 0x9CC75A))
+        case .islandCliff: (RGBA(hex: 0x3F7D1F), RGBA(hex: 0x5A7A2C))
+        case .islandWarn: (RGBA(hex: 0xF6D3BF), RGBA(hex: 0xE8946A))
+        case .islandWarnCliff: (RGBA(hex: 0xC2410C), RGBA(hex: 0x9A5230))
+        }
+    }
+}
+
+/// The one shadow, `lift`, for things that float over the ribbon.
+public struct ShadowToken: Sendable, Equatable {
+    public let color: RGBA
+    /// How far down the shadow falls, in points.
+    public let offsetY: Double
+    /// SwiftUI's shadow radius: about half a design tool's blur.
+    public let radius: Double
+
+    public static func lift(in appearance: Appearance) -> ShadowToken {
+        switch appearance {
+        case .light: ShadowToken(color: RGBA(hex: 0x141E28, alpha: 0.10), offsetY: 8, radius: 10)
+        case .dark: ShadowToken(color: RGBA(hex: 0x000000, alpha: 0.38), offsetY: 8, radius: 10)
+        }
+    }
+}

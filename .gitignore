@@ -8,8 +8,13 @@ DerivedData/
 build/
 xcuserdata/
 *.xcuserstate
+# Your signing team, and package pins Xcode writes on the Mac
+ios/Config/Local.xcconfig
+ios/BHealthy.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
 .build/
 .swiftpm/
+# Written into a package by the Windows toolchain when it builds resources
+Packages/*/Info.plist
 
 # Python
 __pycache__/

@@ -1,0 +1,17 @@
+/// The moments that get a haptic. A haptic marks something that happened to
+/// your training, never a plain tap; a failed set gets the same tap as any
+/// other.
+public enum HapticMoment: String, Sendable, CaseIterable {
+    /// One light, crisp tap.
+    case setLogged
+    /// A faint tick per step on the ruler.
+    case rulerStep
+    /// A faint tick when the ± pill changes the weight step.
+    case stepChanged
+    /// Two light taps, in place of the set-logged tap.
+    case supersetDone
+    /// A firm double tap as the rest bar turns Go.
+    case restOver
+    /// Success, as the hold to finish completes.
+    case workoutSaved
+}
