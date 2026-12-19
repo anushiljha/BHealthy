@@ -11,11 +11,13 @@
 		B4E1A000000000000000001A /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = B4E1A0000000000000000016 /* DesignSystem */; };
 		B4E1A000000000000000001B /* DesignTokens in Frameworks */ = {isa = PBXBuildFile; productRef = B4E1A0000000000000000017 /* DesignTokens */; };
 		B4E1A000000000000000001C /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = B4E1A0000000000000000018 /* Persistence */; };
+		B4E1A000000000000000001D /* sample-plan.json in Resources */ = {isa = PBXBuildFile; fileRef = B4E1A000000000000000001E /* sample-plan.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		B4E1A0000000000000000004 /* BHealthy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BHealthy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4E1A0000000000000000007 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		B4E1A000000000000000001E /* sample-plan.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "sample-plan.json"; path = "../samples/sample-plan.json"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -46,6 +48,7 @@
 			children = (
 				B4E1A0000000000000000005 /* BHealthy */,
 				B4E1A0000000000000000006 /* Config */,
+				B4E1A000000000000000001E /* sample-plan.json */,
 				B4E1A0000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -139,6 +142,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B4E1A000000000000000001D /* sample-plan.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

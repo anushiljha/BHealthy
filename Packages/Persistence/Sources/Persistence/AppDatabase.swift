@@ -1,14 +1,43 @@
+import Foundation
 import GRDB
 
 /// The app's database: one SQLite file, changed only through numbered
 /// migrations. Only this package talks to it.
 public struct AppDatabase: Sendable {
-    private let writer: any DatabaseWriter
+    let writer: any DatabaseWriter
 
     /// Opens a database and runs any migrations it hasn't run yet.
     public init(_ writer: any DatabaseWriter) throws {
         self.writer = writer
         try Self.migrator.migrate(writer)
+    }
+
+    /// The app's own database file, in Application Support.
+    public static func openAppFile() throws -> AppDatabase {
+        let support = try FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        )
+        return try open(in: support.appendingPathComponent("Database", isDirectory: true))
+    }
+
+    /// The database file in `folder`, made if it isn't there yet.
+    ///
+    /// SQLite keeps two more files beside it while it runs, so the folder,
+    /// not the file, carries the protection: everything made in it can be
+    /// read once the phone has been unlocked after a restart, which a later
+    /// Lock Screen timer needs.
+    public static func open(in folder: URL) throws -> AppDatabase {
+        let fileManager = FileManager.default
+        try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+        #if os(iOS)
+        try fileManager.setAttributes(
+            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            ofItemAtPath: folder.path
+        )
+        #endif
+        // A pool lets screens read while a set is being written.
+        let pool = try DatabasePool(path: folder.appendingPathComponent("BHealthy.sqlite").path)
+        return try AppDatabase(pool)
     }
 
     /// An empty database in memory, for tests and previews.

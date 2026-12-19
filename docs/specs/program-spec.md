@@ -12,6 +12,7 @@ This is version 1.0. It covers lifting only, which is all v0.1 needs.
 | `docs/specs/program.schema.json` | The JSON Schema: the shape of a plan file, with every field's limits |
 | `tools/validate_plan.py` | Runs the schema, then the checks a schema can't express |
 | `tools/test_validate_plan.py` | Tests: the sample passes, and each kind of mistake fails |
+| `Packages/CoreEngine/Sources/CoreEngine/PlanCheck/` | The same checks in the app, reading the same schema |
 | `samples/sample-plan.json` | The sample plan in this format; `sample-plan.md` is the same plan to read |
 
 ## A plan file at a glance
@@ -219,14 +220,19 @@ that ids are unique, that no pair has its min above its max, that exactly one gy
 is the default, that substitutes name rotation workouts, that calendar weeks don't
 overlap, and the drop-set rules above. It warns about exercises, warm-ups and
 workouts nothing uses. It refuses files over 1 MB, a key written twice
-in one object, and `NaN` or `Infinity`.
+in one object, `NaN` or `Infinity`, and a whole number written with a point
+(`3.0` where `3` belongs), which JSON Schema would let through.
 
 A plan file can start with `"$schema": "../docs/specs/program.schema.json"` (a
 path to the schema from the file). Editors such as VS Code then check the file as
 you type; the app ignores the line.
 
-The app's importer will run the same checks before writing anything, inside one
-transaction, so a bad file changes nothing.
+The app runs the same checks (`PlanCheck` in `Packages/CoreEngine`) before it
+writes anything, and saves a file that passes in one transaction, so a bad file
+changes nothing. It reads this schema itself, from a copy in `ProgramSchema.swift`
+that a test keeps identical: after changing the schema, paste it there too. The
+two sets of tests cover the same mistakes, so a file that passes on the PC passes
+on the phone.
 
 ## How this format was chosen
 
