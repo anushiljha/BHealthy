@@ -10,9 +10,9 @@ Early building. The first version is specified in [v0.1](docs/specs/v0.1.md),
 its screens are designed, the design tokens and the plan format are written up,
 and the [rules engine](docs/specs/rules-engine.md), which picks the next workout
 and the next weight, is in `Packages/CoreEngine` with its tests. The iPhone app
-is a skeleton: the design system in `Packages/DesignSystem` and an empty
-database in `Packages/Persistence`, shown on one placeholder screen until Today
-is built. Each piece gets a spec before it gets built.
+is a skeleton: the design system in `Packages/DesignSystem` and the database
+in `Packages/Persistence`, whose tables are drawn in [the schema](docs/SCHEMA.md),
+shown on one placeholder screen until Today is built. Each piece gets a spec before it gets built.
 
 ## What the first version does
 

@@ -1,0 +1,317 @@
+# Database schema
+
+Everything the app keeps lives in one SQLite file: the plans you imported, every
+session with its sets and drops, body weight and your settings. Only
+`Packages/Persistence` opens it (see [decision record 2](adr/0002-sqlite-with-grdb.md)).
+The tables are written by hand in SQL, in numbered migrations that are never
+edited once shipped. This page describes migration 1, in
+`Packages/Persistence/Sources/Persistence/Migrations/Migration1.swift`.
+
+## The tables at a glance
+
+```mermaid
+erDiagram
+    plan_version ||--o{ session : "logged under"
+    plan_version ||--o{ exercise : "last had"
+    session ||--|{ session_exercise : "lays out"
+    exercise ||--o{ session_exercise : "done as"
+    session_exercise ||--o{ logged_set : "logs"
+    logged_set ||--o{ set_drop : "trails"
+    exercise ||--o{ weight_step : "steps at a gym"
+
+    plan_version {
+        INTEGER id PK
+        TEXT imported_at
+        TEXT document "the plan file, JSON"
+        TEXT name "generated from document"
+        TEXT spec_version "generated from document"
+    }
+    exercise {
+        TEXT id PK "slug, such as back-squat"
+        TEXT name
+        TEXT load "per_hand, total, assistance, bodyweight"
+        INTEGER last_plan_version_id FK
+    }
+    session {
+        INTEGER id PK
+        INTEGER plan_version_id FK
+        TEXT day "YYYY-MM-DD"
+        TEXT phase
+        TEXT rotation_workout
+        TEXT workout
+        TEXT gym
+        TEXT week_type
+        INTEGER picked_week "0 or 1"
+        TEXT started_at
+        TEXT finished_at "NULL while open"
+        TEXT deleted_at "set in Recently deleted"
+    }
+    session_exercise {
+        INTEGER id PK
+        INTEGER session_id FK
+        INTEGER block "0 is superset A"
+        INTEGER slot "1 in block 0 is A2"
+        TEXT exercise_id FK
+        TEXT target_kind
+        INTEGER target_low
+        INTEGER target_high
+        INTEGER target_single
+        INTEGER planned_sets_low
+        INTEGER planned_sets_high
+    }
+    logged_set {
+        INTEGER id PK
+        INTEGER session_exercise_id FK
+        INTEGER number
+        REAL weight "pounds"
+        INTEGER count "reps, seconds, meters or steps"
+        INTEGER rir "NULL if not picked"
+        TEXT note
+        TEXT logged_at
+    }
+    set_drop {
+        INTEGER set_id PK, FK
+        INTEGER number PK
+        REAL weight
+        INTEGER count
+    }
+    weight_step {
+        TEXT exercise_id PK, FK
+        TEXT gym PK
+        REAL step
+    }
+    body_weight {
+        TEXT day PK
+        REAL pounds
+        TEXT logged_at
+    }
+    settings {
+        INTEGER id PK "always 1"
+        TEXT phase
+        TEXT gym
+        TEXT gym_day
+        TEXT picked_week_type
+        INTEGER picked_week_left
+        TEXT last_backup_at
+    }
+```
+
+`body_weight` and `settings` stand alone: nothing points at them and they point
+at nothing.
+
+## Conventions
+
+- **Every table is `STRICT`.** SQLite normally stores whatever it's given; a
+  strict table refuses text in a number column, so a bug can't quietly write
+  `"eight"` as a rep count.
+- **Foreign keys are on**, which GRDB does for every connection. A row can't
+  point at something that doesn't exist, and nothing with history can be
+  deleted from under it.
+- **Days** are text in the form `2026-12-18`, in your time zone, as the rules
+  engine counts them. `CHECK (date(day) IS day)` refuses anything that isn't a
+  real calendar day, such as February 30 or `2026-2-3`.
+- **Times** are text in UTC, as GRDB writes dates: `2026-12-18 14:05:00.000`.
+  They record when something happened; the rules never read them.
+- **Weights** are pounds, as `REAL`. The steps (0.5, 1, 2.5 and 5 lb) are exact
+  in binary, so a weight read back equals the weight written.
+- **Yes or no** is an `INTEGER` that must be 0 or 1.
+- **Plan ids** such as `back-squat`, `a` or `lighter` are the slugs from the plan
+  file. The importer checks them in full; the `exercise` table also refuses
+  anything but lowercase letters, digits and dashes.
+- **The file says what it is:** `PRAGMA application_id` is `0x42484C59`, "BHLY",
+  so a restore can tell a BHealthy backup from any other SQLite file before
+  opening a table.
+
+## The tables
+
+### `plan_version`
+
+One row per plan file imported, oldest first; the newest row is the plan in use.
+`document` holds the file exactly as imported, and `name` and `spec_version` are
+generated columns read out of it, so they can't disagree with it. Keeping every
+version means a past session is always drawn with the plan it was logged under
+(question 146).
+
+### `exercise`
+
+Every exercise any imported plan has had, by its plan id. Importing a plan
+inserts its new exercises and updates the name, load and
+`last_plan_version_id` of the ones it keeps. An exercise the new plan drops keeps
+its row and its history; its `last_plan_version_id` is then older than the
+newest version, which is how the Train tab knows to list it under "No longer in
+the plan". Exercises are never deleted: their history points at them.
+
+### `session`
+
+One workout as you did it. `phase`, `rotation_workout`, `workout`, `gym`,
+`week_type` and `picked_week` are what the rules engine reads, copied in when the
+session starts; they are ids inside the session's plan version's document.
+
+- **Open sessions.** `finished_at` is empty until Finish. The unique index
+  `session_open` allows one open session at a time: it indexes the expression
+  `finished_at IS NULL` over open rows only, so every open row has the same key,
+  and a second one is refused.
+- **Recently deleted** (question 147). Delete session sets `deleted_at` instead of
+  removing the row. Only a finished session can be deleted. Every read of history
+  skips deleted sessions; restoring one clears `deleted_at`; after 30 days the
+  app removes it for good, which takes its sets with it.
+
+### `session_exercise`
+
+One row per slot of the session's workout, written when the session starts, so
+an open session knows how many sets it has planned ("5 of 14 sets logged") and a
+past one can be drawn as a braid. `block` and `slot` say where it sits: block 0
+is superset A, and slot 1 in it is A2.
+
+The slot's target and planned sets that day are copied in, as the rules engine
+asks: a later plan never rewrites what happened. `target_single` keeps whether
+the plan wrote one number, such as 15, because one number has its own fail and
+top marks (fails below 12, tops at 13); a check makes sure a single target's low
+and high are the same.
+
+A slot you skipped keeps its row with no sets. The engine already passes over an
+exercise with no sets when it looks for "last time".
+
+### `logged_set`
+
+One row per set, written the moment it's logged. `number` counts from 1 within
+the slot, and a slot can't have two set 3s. `count` holds reps, or seconds,
+meters or steps when that's the target; drops don't add to it. `rir` is empty
+until you pick a chip, and 3 stands for "3 or more". `note` is empty or has text,
+never an empty string (question 144). `logged_at` is the moment you tapped Log
+(question 145), which lets a later analysis measure the rest you really took.
+
+Whether a set failed isn't stored: it follows from `count` and the slot's target,
+so storing it could only disagree with them.
+
+### `set_drop`
+
+The lighter weights done straight after a set, as part of it, numbered from 1.
+Keyed by the set and its number, since nothing points at a drop.
+
+### `weight_step`
+
+Your weight step for an exercise at a gym, written when you change it with the
+step pill. With no row, the step is the plan's `weight_step`. Keyed by the
+exercise and the gym, so each pair has at most one.
+
+### `body_weight`
+
+One entry per day, keyed by the day: logging again that day replaces the entry
+(an upsert). `logged_at` keeps the time of day, since morning and evening weights
+differ.
+
+### `settings`
+
+Exactly one row, `id = 1`, made by the migration; a check refuses any other id.
+Its columns are typed and checked like any table's:
+
+| Column | Holds |
+| --- | --- |
+| `phase` | The phase you're in; empty means the plan's first |
+| `gym`, `gym_day` | The gym picked on Today and the day it was picked. On another day, or when empty, it's the plan's default gym |
+| `picked_week_type`, `picked_week_left` | A week type picked by hand, such as a lighter week, and the sessions it has left, as the rules engine counts them |
+| `last_backup_at` | When the last backup was exported, for "Last backup 9 days ago" |
+
+The pairs are checked together: a gym needs its day, and a picked week needs its
+count.
+
+## Keys and query paths
+
+Every table has a primary key. A table that other rows point at gets an
+`INTEGER PRIMARY KEY`, which SQLite stores as the row's own id; a table nothing
+points at is keyed by what makes a row unique (`set_drop`, `weight_step`,
+`body_weight`) and stored `WITHOUT ROWID`, so the key is the table.
+
+Indexes go where a screen's query goes, and nowhere else, since each one costs a
+little on every write:
+
+| Query | Used by | Index |
+| --- | --- | --- |
+| Sessions, newest first, skipping deleted ones | The Train tab's Sessions, the rotation's last session | `session_by_day`, on `day` for rows where `deleted_at IS NULL` |
+| The open session | Today's Resume, the live session | `session_open` |
+| An exercise's sessions | Exercise history, "last time", the Train tab's weights | `session_exercise_by_exercise`, on `exercise_id` |
+| A session's slots, a slot's sets, a set's drops | Drawing any braid, loading history for the engine | The unique keys `(session_id, block, slot)`, `(session_exercise_id, number)` and `set_drop`'s primary key, which double as indexes |
+
+`session.plan_version_id`, `exercise.last_plan_version_id` and
+`weight_step.exercise_id` get no index of their own: no screen looks them up that
+way, and plan versions and exercises are never deleted, which is when SQLite
+would otherwise scan for rows pointing at them. A test checks with
+`EXPLAIN QUERY PLAN` that each query above uses its index.
+
+## Changing the schema
+
+- A change is a new migration, registered after the last one in
+  `AppDatabase.migrator`, with its own tests. A shipped migration is never edited:
+  your phone has already run it, and would never run the edited copy.
+- SQLite can add a column in place but not change one; that takes a new table,
+  a copy and a rename, inside the migration's transaction.
+- `docs/SCHEMA.md` changes in the same pull request.
+
+## Reading a backup
+
+A backup is a copy of this file, so it opens in Python for analysis. Strict
+tables need SQLite 3.37 or newer, which every current Python includes.
+
+```python
+import sqlite3
+import pandas as pd
+
+con = sqlite3.connect("BHealthy-backup-2027-01-05.sqlite")
+sets = pd.read_sql(
+    """
+    SELECT s.day, e.exercise_id, e.target_low, e.target_high,
+           l.number, l.weight, l.count, l.rir, l.logged_at
+    FROM logged_set AS l
+    JOIN session_exercise AS e ON e.id = l.session_exercise_id
+    JOIN session AS s ON s.id = e.session_id
+    WHERE s.deleted_at IS NULL
+    ORDER BY s.day, e.block, e.slot, l.number
+    """,
+    con,
+)
+```
+
+## How it's checked
+
+`Packages/Persistence/Tests` runs migration 1 on a database in memory and checks
+each rule above: the tables and the file's id, one settings row, one open session,
+only finished sessions deleted, real calendar days, single targets, no duplicate
+set numbers, typed columns, foreign keys that refuse orphans and protect history,
+deleting a session taking its sets and drops with it, one body weight a day, and
+each query path's index. These tests need Apple's SQLite build of GRDB, so they
+run in the macOS CI job.
+
+## How these were chosen
+
+**The plan is kept whole, as its JSON document.** It is read whole, by the rules
+engine, which already decodes that format. Spreading it over a dozen tables
+(phases, workouts, blocks, slots, gyms, week types and so on) was the other
+option: more joins to put the same value back together, and a second copy of the
+program spec's structure to keep in step with the first. What history points at,
+the exercises, does get its own table, so every set has a real foreign key.
+
+**Targets are copied into each session.** With every plan version kept, a target
+could in principle be read back out of the old document, but it also depends on
+the week's set cap, and a history query would have to parse JSON to filter on
+it. The copy is a fact about that day, not a duplicate that can drift.
+
+**Derived values aren't stored.** A failed set, a set's volume, a session's
+minutes and the plan week all follow from stored columns, so storing them would
+only make room for disagreement.
+
+**Settings are one typed row**, not a key-value table. Key-value is flexible, but
+every value is text and nothing can be checked; a single row gets types, checks
+and the paired rules above.
+
+**Recently deleted is a column**, not a second table. Moving rows to a
+`deleted_session` table would mean a copy of every child table too. A column
+costs one condition in each history query, and the `session_by_day` index holds
+only the sessions that aren't deleted.
+
+**Weights are `REAL` pounds.** Integer tenths of a pound were the other option,
+safer against rounding in general, but every step the app uses is exact in
+binary, and the engine and pandas both want pounds.
+
+**Days are text.** An integer day count would be smaller, but text sorts the same
+way, reads at a glance in a backup, and works with SQLite's date functions.
