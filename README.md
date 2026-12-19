@@ -9,8 +9,10 @@ bench. Meal ideas built from what's already in the pantry come later.
 Early building. The first version is specified in [v0.1](docs/specs/v0.1.md),
 its screens are designed, the design tokens and the plan format are written up,
 and the [rules engine](docs/specs/rules-engine.md), which picks the next workout
-and the next weight, is in `Packages/CoreEngine` with its tests. There are no
-screens yet: each piece gets a spec before it gets built.
+and the next weight, is in `Packages/CoreEngine` with its tests. The iPhone app
+is a skeleton: the design system in `Packages/DesignSystem` and an empty
+database in `Packages/Persistence`, shown on one placeholder screen until Today
+is built. Each piece gets a spec before it gets built.
 
 ## What the first version does
 
@@ -39,15 +41,48 @@ and workout logs stay on the phone and never enter this repo.
 
 ## Running the checks
 
-Both run on every pull request. The rules engine needs Swift 6 and builds on
-macOS, Linux or Windows; the plan validator needs Python 3.12.
+All of them run on every pull request. The rules engine and the design tokens
+need Swift 6 and build on macOS, Linux or Windows; the plan validator needs
+Python 3.12. The database package and the app build on a Mac with Xcode 26 or
+later.
 
 ```
 swift test --package-path Packages/CoreEngine
+swift test --package-path Packages/DesignSystem
 
 pip install -r tools/requirements.txt
 python -m pytest tools
 ```
+
+On a Mac:
+
+```
+swift test --package-path Packages/Persistence
+xcodebuild build -project ios/BHealthy.xcodeproj -scheme BHealthy \
+  -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO
+```
+
+## Running the app on an iPhone
+
+1. Sign in to Xcode with your Apple account (Settings, then Accounts).
+2. Open `ios/BHealthy.xcodeproj`. Under the BHealthy target's Signing &
+   Capabilities, pick your team, then copy the `DEVELOPMENT_TEAM` value Xcode
+   wrote into `ios/BHealthy.xcodeproj/project.pbxproj`.
+3. Put it in a new file, `ios/Config/Local.xcconfig`, as
+   `DEVELOPMENT_TEAM = <your team ID>`, and undo Xcode's change with
+   `git checkout ios/BHealthy.xcodeproj`. The file stays out of git.
+4. Pick your iPhone as the destination and run.
+
+The project's source folder is synchronized: a Swift file added under
+`ios/BHealthy/` is part of the app without editing the project.
+
+## Fonts and icons
+
+[Funnel Display and Funnel Sans](https://github.com/Dicotype/Funnel) ship under
+the SIL Open Font License, as static cuts of the variable fonts; the license is
+in `Packages/DesignSystem/Sources/DesignSystem/Fonts/`. Icons are from
+[Phosphor](https://phosphoricons.com) under the MIT license, kept in
+`ios/BHealthy/Licenses/`.
 
 ## License
 

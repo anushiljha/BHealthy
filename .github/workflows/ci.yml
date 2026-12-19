@@ -29,3 +29,30 @@ jobs:
       - uses: actions/checkout@v7
       - run: swift build --package-path Packages/CoreEngine -Xswiftc -warnings-as-errors
       - run: swift test --package-path Packages/CoreEngine -Xswiftc -warnings-as-errors
+
+  ios-app:
+    name: iPhone app
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # Xcode builds the app's packages with their warnings hidden, so the
+      # design system is also built alone for the iPhone, warnings as errors.
+      - name: Design tokens
+        run: swift test --package-path Packages/DesignSystem -Xswiftc -warnings-as-errors
+      - name: Design system for iPhone
+        working-directory: Packages/DesignSystem
+        run: >-
+          xcodebuild build -quiet
+          -scheme DesignSystem
+          -destination "generic/platform=iOS Simulator"
+          SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+      - name: Database
+        run: swift test --package-path Packages/Persistence
+      - name: App
+        run: >-
+          xcodebuild build -quiet
+          -project ios/BHealthy.xcodeproj
+          -scheme BHealthy
+          -destination "generic/platform=iOS Simulator"
+          CODE_SIGNING_ALLOWED=NO

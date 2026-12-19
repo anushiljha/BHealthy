@@ -1,0 +1,63 @@
+#if canImport(UIKit)
+import DesignTokens
+import SwiftUI
+import UIKit
+
+extension Color {
+    /// A color token that follows light and dark mode.
+    public init(token: ColorToken) {
+        self.init(uiColor: UIColor { traits in
+            let rgba = token.value(in: traits.userInterfaceStyle == .dark ? .dark : .light)
+            return UIColor(red: rgba.red, green: rgba.green, blue: rgba.blue, alpha: rgba.alpha)
+        })
+    }
+}
+
+extension ShapeStyle where Self == Color {
+    public static var page: Color { Color(token: .page) }
+    public static var surface: Color { Color(token: .surface) }
+    public static var control: Color { Color(token: .control) }
+    public static var field: Color { Color(token: .field) }
+    public static var fieldTyping: Color { Color(token: .fieldTyping) }
+    public static var track: Color { Color(token: .track) }
+    public static var tickMajor: Color { Color(token: .tickMajor) }
+    public static var tickMinor: Color { Color(token: .tickMinor) }
+    public static var ink: Color { Color(token: .ink) }
+    public static var inkSoft: Color { Color(token: .inkSoft) }
+    public static var inkOnFill: Color { Color(token: .inkOnFill) }
+    public static var accent: Color { Color(token: .accent) }
+    public static var accentText: Color { Color(token: .accentText) }
+    public static var accentSoft: Color { Color(token: .accentSoft) }
+    public static var accentZone: Color { Color(token: .accentZone) }
+    public static var warn: Color { Color(token: .warn) }
+    public static var overlayOnAccent: Color { Color(token: .overlayOnAccent) }
+    public static var overlayOnInk: Color { Color(token: .overlayOnInk) }
+    public static var ringOnInk: Color { Color(token: .ringOnInk) }
+    public static var accentWash: Color { Color(token: .accentWash) }
+    public static var island: Color { Color(token: .island) }
+    public static var islandCliff: Color { Color(token: .islandCliff) }
+    public static var islandWarn: Color { Color(token: .islandWarn) }
+    public static var islandWarnCliff: Color { Color(token: .islandWarnCliff) }
+}
+
+extension View {
+    /// The `lift` shadow, for things that float over the ribbon.
+    public func lift() -> some View {
+        modifier(LiftShadow())
+    }
+}
+
+private struct LiftShadow: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let shadow = ShadowToken.lift(in: colorScheme == .dark ? .dark : .light)
+        let color = shadow.color
+        return content.shadow(
+            color: Color(red: color.red, green: color.green, blue: color.blue, opacity: color.alpha),
+            radius: shadow.radius,
+            y: shadow.offsetY
+        )
+    }
+}
+#endif
