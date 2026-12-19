@@ -209,6 +209,29 @@ follow the list below, so a plain tap stays silent.
 Ruler labels sit every 5 lb for steps of 0.5 or 1 lb, every 10 lb for 2.5 lb
 steps, every 25 lb for 5 lb steps, and every 2 reps.
 
+## Icons
+
+One set: [Phosphor](https://phosphoricons.com) (MIT license). A single set keeps
+stroke width, corners and drawing style the same on every screen; mixed sets are
+a quick tell of an app assembled from parts. Variety comes from Phosphor's own
+weights:
+
+| Weight | Used for |
+| --- | --- |
+| Regular | Icons in buttons, rows and headers |
+| Fill | The selected tab, and a toggle while it's on |
+| Duotone | Larger icons in empty states, beside the mascot slot |
+
+Only the icons the app uses are added, as SVGs in the asset catalog drawn as
+template images, with Phosphor's license notice. Views reach them through one
+`Icon` type in the design system, never by file name, and color them with tokens:
+`ink`, `inkSoft`, or `accentText` when selected. Apple's own controls, such as
+the keyboard and the share sheet, keep their system icons. Hero art for
+milestones comes with the mascot, drawn by hand.
+
+SF Symbols was the alternative: built in and free, but it makes the app look like
+every other iPhone app.
+
 ## Motion
 
 Named animations, each with what it does when Reduce Motion is on. The three
