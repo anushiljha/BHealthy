@@ -18,9 +18,12 @@ public struct AppDatabase: Sendable {
 
     /// The migrations, in the order they run. Each runs once per database, and
     /// a migration that has shipped is never edited: a change is a new one.
-    /// The tables arrive with the schema (docs/SCHEMA.md).
     static var migrator: DatabaseMigrator {
-        DatabaseMigrator()
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration(Migration1.identifier) { db in
+            try db.execute(sql: Migration1.sql)
+        }
+        return migrator
     }
 
     /// The migrations this database has run, in order.
