@@ -51,6 +51,24 @@ public enum Sizes {
     public static let rulerTickWidth = 2.0
     /// The ruler's fixed marker is 3 wide and as tall as a labelled tick.
     public static let rulerMarkerWidth = 3.0
+    /// Points per rep on the reps ruler.
+    public static let rulerStepReps = 24.0
+    /// The target zone's line over the ticks, and last time's notch above it.
+    public static let rulerZone = 3.0
+    public static let rulerNotch = 8.0
+    /// A set's row on the braid, and the taller row of a set with drops.
+    public static let setRow = 56.0
+    public static let setRowWithDrops = 82.0
+    /// How far a set's island sits from the ribbon's middle, either side.
+    public static let islandOffset = 53.0
+    /// The ring in the session header that counts the warm-up, and the one
+    /// on the rest bar that drains.
+    public static let warmupRing = 40.0
+    public static let restRing = 36.0
+    /// The bottom bar fades from `page` to clear over this height.
+    public static let bottomFade = 14.0
+    /// Where the ribbon runs down the open band's leading edge.
+    public static let bandRail = 22.0
     /// A two-way switch, such as the gym switch, and the inset of its sliding pill.
     public static let switchHeight = 44.0
     public static let switchInset = 4.0

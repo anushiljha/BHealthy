@@ -185,10 +185,17 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.medallion` | 64 for the current and next superset, 52 after that | |
 | `size.ruler` | 48 high | 12 pt per weight step whatever the step, 24 pt per rep; marker 3 × 24 |
 | `size.rulerStep`, `size.rulerTick*` | 12 per step; ticks 24 high with a label, 12 between, 2 wide | The marker (`size.rulerMarkerWidth`, 3) is as tall as a labelled tick |
+| `size.rulerStepReps` | 24 per rep | The count ruler: reps, or 5 s, 10 m or 10 steps a step |
+| `size.rulerZone`, `size.rulerNotch` | Line 3 high; notch 8 wide | Over the ticks: the target range as an `accentZone` line, and last time's value as an `inkSoft` notch |
 | `size.switchHeight` | 44 high, pill inset 4 | A `field` track and a `control` pill that glides: the gym switch, and Train's Exercises and Sessions switch |
 | `size.previewRow`, `size.previewMedallion`, `size.previewRibbon` | 44 a row, 32, 5 | Today's preview braid: a row per superset, its medallion ringed 3 pt, and the ribbon through them |
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
-| `size.island` | 42 wide at last time's volume, kept between 30 and 50 | Area follows the set's volume; drop islets 55% of their own size, at least 12. See the live-session spec |
+| `size.island` | 42 wide at last time's volume, kept between 30 and 50 | Area follows the set's volume; drop islets 55% of their own size, at least 12. See the live-session spec. The drawing's own values (drip, flag, islet spacing) sit beside it in `Island` |
+| `size.setRow` | 56 a set, 82 with drops | A set's row on the braid; the island's middle is 26 from its top |
+| `size.islandOffset` | 53 | The island's middle, either side of the ribbon |
+| `size.bandRail` | 22 | Where the ribbon runs down the open band's leading edge |
+| `size.warmupRing`, `size.restRing` | 40, 36 | The warm-up ring in the session header; the draining ring on the rest bar |
+| `size.bottomFade` | 14 | The bottom bar's fade over the braid |
 | `size.mascotRest` | 56 | The mascot beside the rest bar |
 | `size.mascotSlot` | 96 | The mascot in an empty state, beside its duotone icon. An empty circle in `field` until the art exists |
 | `size.mascotNote` | 64 | The mascot beside Today's two-line note |

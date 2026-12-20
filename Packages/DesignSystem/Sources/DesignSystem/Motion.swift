@@ -15,12 +15,28 @@ public enum Motion {
     public static var emerge: Animation { .spring(duration: 0.44, bounce: 0.3) }
     /// The rest bar sinks back into the main button.
     public static var sink: Animation { .easeIn(duration: 0.38) }
+    /// Where `emerge` starts and `sink` ends: 66 pt lower, at 60% of the size.
+    public static let emergeOffset = 66.0
+    public static let emergeScale = 0.6
     /// A set's island rises into place once it's logged.
     public static var islandRise: Animation { .bouncy(duration: 0.55) }
     /// A button squashes while it's held.
     public static var jellyPress: Animation { .easeOut(duration: 0.1) }
     /// What most animations become with Reduce Motion on.
     public static var crossfade: Animation { .easeInOut(duration: 0.2) }
+    /// Hold-to-finish fills over this long, and acts when it's full.
+    public static let holdDuration = 1.2
+    /// Hold-to-finish fills at a steady pace.
+    public static var hold: Animation { .linear(duration: holdDuration) }
+    /// Let go early, the fill eases back.
+    public static var holdRelease: Animation { .easeOut(duration: 0.2) }
+    /// The pulse around the up-next island: a ring growing to 2.2× while it
+    /// fades from 55% to clear, every 2.4 s.
+    public static var breathe: Animation { .easeOut(duration: 2.4).repeatForever(autoreverses: false) }
+    public static let breatheScale = 2.2
+    public static let breatheOpacity = 0.55
+    /// The scroll to the set you tapped.
+    public static var scrollToSet: Animation { .smooth(duration: 0.35) }
 
     /// The animation to run, or nil to jump straight to the end, when Reduce
     /// Motion is on.
