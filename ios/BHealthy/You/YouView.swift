@@ -1,23 +1,30 @@
+import CoreEngine
 import DesignSystem
 import DesignTokens
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// The plan and the app. Backup joins it in a later step.
+/// The plan and its phase, backup and restore, and the app.
 struct YouView: View {
-    @Environment(PlanStore.self) private var store
+    @Environment(PlanStore.self) private var plans
+    @Environment(TodayStore.self) private var today
+    @Environment(BackupStore.self) private var backup
+    @State private var isPickingPhase = false
 
     var body: some View {
+        @Bindable var backup = backup
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     Text("You")
                         .typeStyle(TypeScale.title)
                         .accessibilityAddTraits(.isHeader)
-                    if let plan = store.stored {
-                        planCard(plan.name, imported: plan.importedAt)
+                    if let plan = plans.stored, let program = plans.program {
+                        planCard(plan.name, imported: plan.importedAt, program: program)
                     } else {
                         NoPlanCard()
                     }
+                    backupCard
                     aboutCard
                 }
                 .pageInsets()
@@ -25,9 +32,33 @@ struct YouView: View {
             .background(.page)
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
+        .sheet(isPresented: $isPickingPhase) {
+            if let program = plans.program {
+                PhaseSheet(program: program, current: today.phase(in: program)) { phase in
+                    isPickingPhase = false
+                    Task { await today.setPhase(phase) }
+                }
+            }
+        }
+        .sheet(item: $backup.review) { review in
+            RestoreReviewSheet(review: review) {
+                Task {
+                    if await backup.restore(review) {
+                        // Everything changed underneath: read it all again.
+                        await plans.load()
+                        await today.refresh()
+                    }
+                }
+            }
+        }
+        .sheet(item: $backup.refusal) { refusal in
+            RestoreRefusalSheet(refusal: refusal)
+        }
     }
 
-    private func planCard(_ name: String, imported: Date) -> some View {
+    // MARK: Plan
+
+    private func planCard(_ name: String, imported: Date, program: Program) -> some View {
         VStack(alignment: .leading, spacing: Space.l) {
             VStack(alignment: .leading, spacing: Space.xs) {
                 CardTag("Plan")
@@ -37,37 +68,124 @@ struct YouView: View {
                     .typeStyle(TypeScale.callout)
                     .foregroundStyle(.inkSoft)
             }
+            phaseRow(program)
             Button("Import a new version") {
-                store.isPickingFile = true
+                plans.isPickingFile = true
             }
             .medallion(.secondary, .icon(.importPlan))
         }
         .card()
     }
 
+    /// The phase you're in. With more than one, tapping opens the switch.
+    @ViewBuilder
+    private func phaseRow(_ program: Program) -> some View {
+        let phase = today.phase(in: program)
+        let label = HStack(spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text("Phase")
+                    .typeStyle(TypeScale.footnote)
+                    .foregroundStyle(.inkSoft)
+                Text(phase.name)
+                    .typeStyle(TypeScale.body)
+                    .foregroundStyle(.ink)
+            }
+            Spacer(minLength: Space.s)
+            if program.phases.count > 1 {
+                Text("Change")
+                    .typeStyle(TypeScale.body)
+                    .foregroundStyle(.accentText)
+            }
+        }
+        .frame(minHeight: Sizes.touch)
+        .contentShape(Rectangle())
+
+        if program.phases.count > 1 {
+            Button { isPickingPhase = true } label: { label }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the phases in your plan")
+        } else {
+            label
+                .accessibilityElement(children: .combine)
+        }
+    }
+
+    // MARK: Backup
+
+    private var backupCard: some View {
+        @Bindable var backup = backup
+        return VStack(alignment: .leading, spacing: Space.l) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                CardTag("Backup")
+                Text(lastBackupLine)
+                    .typeStyle(TypeScale.headline)
+                Text("Every session and weigh-in in one file, to keep in Files or Drive or send by AirDrop.")
+                    .typeStyle(TypeScale.callout)
+                    .foregroundStyle(.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(spacing: Space.s) {
+                Button("Export backup") {
+                    Task { await backup.exportBackup() }
+                }
+                .medallion(.secondary, .icon(.exportBackup))
+                Button("Restore from backup") {
+                    backup.isPickingFile = true
+                }
+                .medallion(.secondary, .icon(.restoreBackup))
+            }
+            .disabled(backup.isBusy)
+            if let problem = backup.problem {
+                Text(problem)
+                    .typeStyle(TypeScale.footnote)
+                    .foregroundStyle(.warn)
+            }
+        }
+        .card()
+        // Any file can be picked: the check, not the file's name, decides.
+        .fileImporter(isPresented: $backup.isPickingFile, allowedContentTypes: [.data]) { result in
+            if case .success(let url) = result {
+                Task { await backup.check(fileAt: url) }
+            }
+        }
+    }
+
+    /// "Last backup today", "Last backup Dec 8", or "No backup yet".
+    private var lastBackupLine: String {
+        guard let date = backup.lastBackupAt else { return "No backup yet" }
+        return "Last backup \(Day.on(date).spoken(from: today.today))"
+    }
+
+    // MARK: About
+
     private var aboutCard: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             CardTag("About")
             Text("BHealthy \(Self.version)")
                 .typeStyle(TypeScale.body)
+            NavigationLink {
+                LicensesView()
+            } label: {
+                linkRow("Licenses", icon: .about)
+            }
             #if DEBUG
             NavigationLink {
                 DesignGalleryView()
             } label: {
-                debugLink("Design system", icon: .about)
+                linkRow("Design system", icon: .about)
             }
             NavigationLink {
                 TodayStatesGallery()
             } label: {
-                debugLink("Today's states", icon: .today)
+                linkRow("Today's states", icon: .today)
             }
             #endif
         }
         .card()
     }
 
-    /// A row in About that opens a page for checking the design on the phone.
-    private func debugLink(_ title: String, icon: Icon) -> some View {
+    /// A row in About that opens a page.
+    private func linkRow(_ title: String, icon: Icon) -> some View {
         HStack(spacing: Space.s) {
             icon.image()
                 .resizable()

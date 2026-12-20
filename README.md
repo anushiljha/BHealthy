@@ -81,13 +81,14 @@ xcodebuild build -project ios/BHealthy.xcodeproj -scheme BHealthy \
 The project's source folder is synchronized: a Swift file added under
 `ios/BHealthy/` is part of the app without editing the project.
 
-## Fonts and icons
+## Fonts, icons and the database library
 
 [Funnel Display and Funnel Sans](https://github.com/Dicotype/Funnel) ship under
 the SIL Open Font License, as static cuts of the variable fonts; the license is
 in `Packages/DesignSystem/Sources/DesignSystem/Fonts/`. Icons are from
-[Phosphor](https://phosphoricons.com) under the MIT license, kept in
-`ios/BHealthy/Licenses/`.
+[Phosphor](https://phosphoricons.com) and the database runs on
+[GRDB](https://github.com/groue/GRDB.swift), both under the MIT license, kept in
+`ios/BHealthy/Licenses/`. The app shows all three under You → About → Licenses.
 
 ## License
 

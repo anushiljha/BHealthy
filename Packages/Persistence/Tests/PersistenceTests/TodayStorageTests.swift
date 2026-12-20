@@ -158,6 +158,11 @@ struct TodayStorageTests {
         #expect(try await database.settings().gym(on: friday) == nil)
     }
 
+    @Test func aPhaseChangedByHandIsKept() async throws {
+        try await database.setPhase("second-phase")
+        #expect(try await database.settings().phase == "second-phase")
+    }
+
     @Test func aPickedWeekIsKeptAndEnded() async throws {
         let pick = WeekPick(type: "lighter", sessionsLeft: 3)
         try await database.setPickedWeek(pick)

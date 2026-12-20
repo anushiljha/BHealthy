@@ -208,10 +208,10 @@ Its columns are typed and checked like any table's:
 
 | Column | Holds |
 | --- | --- |
-| `phase` | The phase you're in; empty means the plan's first |
+| `phase` | The phase you're in, changed by hand on the You tab; empty means the plan's first |
 | `gym`, `gym_day` | The gym picked on Today and the day it was picked. On another day, or when empty, it's the plan's default gym |
 | `picked_week_type`, `picked_week_left` | A week type picked by hand, such as a lighter week, and the sessions it has left, as the rules engine counts them |
-| `last_backup_at` | When the last backup was exported, for "Last backup 9 days ago" |
+| `last_backup_at` | When the last backup left the phone, for "Last backup 9 days ago". In a backup file, when that backup was made |
 
 The pairs are checked together: a gym needs its day, and a picked week needs its
 count.

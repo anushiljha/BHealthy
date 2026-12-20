@@ -34,6 +34,13 @@ extension AppDatabase {
         }
     }
 
+    /// Moves you to the phase with id `phase`, changed by hand on the You tab.
+    public func setPhase(_ phase: String) async throws {
+        try await writer.write { db in
+            try db.execute(sql: "UPDATE settings SET phase = ? WHERE id = 1", arguments: [phase])
+        }
+    }
+
     /// Starts a picked week, changes its sessions left, or ends it with nil.
     public func setPickedWeek(_ pick: WeekPick?) async throws {
         try await writer.write { db in
