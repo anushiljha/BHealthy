@@ -110,7 +110,7 @@ struct TodayStorageTests {
         }
 
         #expect(try await database.settleOpenSession(before: try day("2026-12-18")))
-        let row = try await database.writer.read { db in
+        let row = try database.writer.read { db in
             try Row.fetchOne(db, sql: "SELECT day, finished_at FROM session WHERE id = 1")
         }
         let saved = try #require(row)
