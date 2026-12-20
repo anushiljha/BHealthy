@@ -6,6 +6,7 @@ import SwiftUI
 struct BHealthyApp: App {
     @State private var plans: PlanStore
     @State private var today: TodayStore
+    @State private var backup: BackupStore
 
     init() {
         FontRegistry.registerFonts()
@@ -14,6 +15,7 @@ struct BHealthyApp: App {
         let database = try? AppDatabase.openAppFile()
         _plans = State(initialValue: PlanStore(database: database))
         _today = State(initialValue: TodayStore(database: database))
+        _backup = State(initialValue: BackupStore(database: database))
     }
 
     var body: some Scene {
@@ -21,7 +23,11 @@ struct BHealthyApp: App {
             RootView()
                 .environment(plans)
                 .environment(today)
-                .task { await plans.load() }
+                .environment(backup)
+                .task {
+                    await plans.load()
+                    await backup.load()
+                }
         }
     }
 }

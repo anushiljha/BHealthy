@@ -12,6 +12,14 @@ public enum FontRegistry {
         _ = registered
     }
 
+    /// The fonts' license, the SIL Open Font License, for the About page.
+    public static var license: String {
+        guard let url = Bundle.module.url(forResource: "OFL", withExtension: "txt", subdirectory: "Fonts"),
+              let text = try? String(contentsOf: url, encoding: .utf8)
+        else { return "" }
+        return text
+    }
+
     private static let registered: Void = {
         for name in TypeScale.fontNames {
             guard let url = Bundle.module.url(forResource: name, withExtension: "ttf", subdirectory: "Fonts") else {

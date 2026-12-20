@@ -117,6 +117,14 @@ struct TodayWords {
         return parts.joined(separator: " · ")
     }
 
+    /// "Last backup 9 days ago", or "No backup yet"; the card adds Back up now.
+    func backupLine(_ reminder: BackupReminder) -> String {
+        switch reminder {
+        case .lastBackup(let days): "Last backup \(days) days ago"
+        case .never: "No backup yet"
+        }
+    }
+
     /// "Workout A · 5 of 14 sets logged" is split: the name is the title.
     func openLine(_ session: LoggedSession) -> String {
         "\(session.loggedSetCount) of \(counted(session.plannedSetCount, "set", "sets")) logged"

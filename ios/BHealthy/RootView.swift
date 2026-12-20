@@ -9,9 +9,19 @@ struct RootView: View {
     }
 
     @Environment(PlanStore.self) private var store
+    @Environment(BackupStore.self) private var backup
     @State private var tab = TabName.today
 
     var body: some View {
+        // At the root, so Today's Back up now and the You tab share one sheet.
+        content
+            .shareSheet(for: backup.export?.url) { sent in
+                backup.finishExport(sent: sent)
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch store.status {
         case .loading:
             Color.page.ignoresSafeArea()

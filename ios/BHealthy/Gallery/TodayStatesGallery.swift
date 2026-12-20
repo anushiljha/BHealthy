@@ -22,7 +22,10 @@ struct TodayStatesGallery: View {
                             let words = TodayWords(program: program, today: example.today)
                             let note = words.note(for: example.card, lastSession: example.lastSession)
                             MascotNote(first: note.0, second: note.1)
-                            WorkoutCard(card: example.card, words: words, gym: example.gym, minutesToday: 52)
+                            WorkoutCard(
+                                card: example.card, words: words, gym: example.gym, minutesToday: 52,
+                                backupReminder: .lastBackup(daysAgo: 9)
+                            )
                         }
                     }
                 } else {

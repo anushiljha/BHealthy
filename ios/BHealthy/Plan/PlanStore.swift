@@ -57,9 +57,13 @@ final class PlanStore {
             return
         }
         do {
+            // Read again after a restore, which can bring a different plan, or none.
             if let stored = try await database.currentPlan() {
                 program = try Program.decode(from: Data(stored.document.utf8))
                 self.stored = stored
+            } else {
+                program = nil
+                stored = nil
             }
             status = .ready
         } catch {

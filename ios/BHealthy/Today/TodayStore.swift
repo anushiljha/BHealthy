@@ -88,6 +88,14 @@ final class TodayStore {
         }
     }
 
+    /// Moves to `phase`, picked by hand on the You tab.
+    func setPhase(_ phase: Phase) async {
+        let id = phase.id
+        await save { database in
+            try await database.setPhase(id)
+        }
+    }
+
     func endPickedWeek() async {
         await save { database in
             try await database.setPickedWeek(nil)

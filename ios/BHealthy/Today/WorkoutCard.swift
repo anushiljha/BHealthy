@@ -17,6 +17,9 @@ struct WorkoutCard: View {
     var answer: (RestartAnswer) -> Void = { _ in }
     var startPickedWeek: (WeekType) -> Void = { _ in }
     var endPickedWeek: () -> Void = {}
+    /// Shown on the done card when a backup is overdue.
+    var backupReminder: BackupReminder?
+    var backUp: () -> Void = {}
 
     private var program: Program { words.program }
 
@@ -146,6 +149,23 @@ struct WorkoutCard: View {
                 }
             }
         }
+        if let backupReminder {
+            backupLine(backupReminder)
+        }
+    }
+
+    /// "Last backup 9 days ago · Back up now", the whole line one button.
+    private func backupLine(_ reminder: BackupReminder) -> some View {
+        let lead = Text("\(words.backupLine(reminder)) · ").foregroundStyle(.inkSoft)
+        let action = Text("Back up now").foregroundStyle(.accentText)
+        return Button(action: backUp) {
+            Text("\(lead)\(action)")
+                .typeStyle(TypeScale.callout)
+                .frame(maxWidth: .infinity, minHeight: Sizes.touch, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.top, Space.m)
     }
 
     @ViewBuilder

@@ -8,6 +8,7 @@ import SwiftUI
 struct TodayView: View {
     @Environment(PlanStore.self) private var plans
     @Environment(TodayStore.self) private var store
+    @Environment(BackupStore.self) private var backup
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isLoggingWeight = false
@@ -76,7 +77,13 @@ struct TodayView: View {
                 let phase = store.phase(in: program)
                 Task { await store.startPickedWeek(type, in: phase) }
             },
-            endPickedWeek: { Task { await store.endPickedWeek() } }
+            endPickedWeek: { Task { await store.endPickedWeek() } },
+            backupReminder: BackupReminder.due(
+                lastBackup: backup.lastBackupAt.map { Day.on($0) },
+                firstSession: store.snapshot?.finished.first?.logged.day,
+                today: store.today
+            ),
+            backUp: { Task { await backup.exportBackup() } }
         )
         BodyWeightRow(latest: store.snapshot?.latestBodyWeight, today: store.today) {
             isLoggingWeight = true
