@@ -62,12 +62,17 @@ struct BackupTests {
     @Test func exportWritesOneOrdinaryFileMarkedAsBHealthys() async throws {
         let url = try await exported(days: ["2026-12-18"])
         let copy = try DatabaseQueue(path: url.path)
-        try await copy.read { db in
-            #expect(try Int.fetchOne(db, sql: "PRAGMA application_id") == AppDatabase.applicationID)
-            #expect(try String.fetchOne(db, sql: "PRAGMA journal_mode") == "delete")
-            #expect(try Int.fetchOne(db, sql: "SELECT count(*) FROM logged_set") == 1)
+        let (applicationID, journalMode, sets) = try await copy.read { db in
+            (
+                try Int.fetchOne(db, sql: "PRAGMA application_id"),
+                try String.fetchOne(db, sql: "PRAGMA journal_mode"),
+                try Int.fetchOne(db, sql: "SELECT count(*) FROM logged_set")
+            )
         }
         try copy.close()
+        #expect(applicationID == AppDatabase.applicationID)
+        #expect(journalMode == "delete")
+        #expect(sets == 1)
         let leftovers = try FileManager.default.contentsOfDirectory(atPath: folder.path)
         #expect(leftovers == [url.lastPathComponent])
     }
@@ -143,7 +148,7 @@ struct BackupTests {
     @Test func aBackupFromANewerAppIsRefused() async throws {
         let url = try await exported(days: ["2026-12-18"])
         let copy = try DatabaseQueue(path: url.path)
-        try copy.write { db in
+        try await copy.write { db in
             try db.execute(sql: "INSERT INTO grdb_migrations VALUES ('v99')")
         }
         try copy.close()
@@ -155,7 +160,7 @@ struct BackupTests {
         var config = Configuration()
         config.foreignKeysEnabled = false
         let copy = try DatabaseQueue(path: url.path, configuration: config)
-        try copy.write { db in
+        try await copy.write { db in
             try db.execute(sql: "DELETE FROM session_exercise")
         }
         try copy.close()
