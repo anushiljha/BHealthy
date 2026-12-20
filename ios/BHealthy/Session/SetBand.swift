@@ -52,7 +52,9 @@ struct SetBand: View {
 
     private func header(_ slot: SessionSlot) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            (Text(slot.tag + " · ").foregroundStyle(.accentText) + Text(slot.exercise.name).foregroundStyle(.ink))
+            let tag = Text("\(slot.tag) · ").foregroundStyle(.accentText)
+            let name = Text(slot.exercise.name).foregroundStyle(.ink)
+            Text("\(tag)\(name)")
                 .typeStyle(TypeScale.headline)
                 .lineLimit(2)
             Spacer(minLength: Space.s)
@@ -476,7 +478,9 @@ struct SetBand: View {
             .foregroundStyle(.ink)
         guard let result else { return numbers }
         let line = words.resultLine(result, slot: slot)
-        return numbers + Text(" · ").foregroundStyle(.inkSoft) + Text(line.text).foregroundStyle(line.color)
+        let separator = Text(" · ").foregroundStyle(.inkSoft)
+        let outcome = Text(line.text).foregroundStyle(line.color)
+        return Text("\(numbers)\(separator)\(outcome)")
     }
 
     private func rirChip(_ value: Int, picked: Bool) -> some View {
