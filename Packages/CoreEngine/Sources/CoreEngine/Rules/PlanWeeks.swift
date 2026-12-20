@@ -28,7 +28,7 @@ public struct WeekPick: Hashable, Sendable {
 }
 
 /// Which plan week a day falls in, and the week type in force.
-public struct PlanWeek: Sendable {
+public struct PlanWeek: Sendable, Equatable {
     public let number: Int
     public let type: WeekType
     /// True when the type was picked by hand rather than set by the plan.

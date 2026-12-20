@@ -54,19 +54,29 @@ struct YouView: View {
             NavigationLink {
                 DesignGalleryView()
             } label: {
-                HStack(spacing: Space.s) {
-                    Icon.about.image()
-                        .resizable()
-                        .frame(width: Sizes.icon, height: Sizes.icon)
-                    Text("Design system")
-                        .typeStyle(TypeScale.body)
-                }
-                .frame(minHeight: Sizes.touch)
-                .foregroundStyle(.accentText)
+                debugLink("Design system", icon: .about)
+            }
+            NavigationLink {
+                TodayStatesGallery()
+            } label: {
+                debugLink("Today's states", icon: .today)
             }
             #endif
         }
         .card()
+    }
+
+    /// A row in About that opens a page for checking the design on the phone.
+    private func debugLink(_ title: String, icon: Icon) -> some View {
+        HStack(spacing: Space.s) {
+            icon.image()
+                .resizable()
+                .frame(width: Sizes.icon, height: Sizes.icon)
+            Text(title)
+                .typeStyle(TypeScale.body)
+        }
+        .frame(minHeight: Sizes.touch)
+        .foregroundStyle(.accentText)
     }
 
     /// "0.1 (1)", from the app's own Info.plist.

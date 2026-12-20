@@ -1,0 +1,62 @@
+import CoreEngine
+import Foundation
+import GRDB
+
+/// One day's body weight.
+public struct BodyWeightEntry: Sendable, Equatable {
+    public let day: Day
+    public let pounds: Double
+    public let loggedAt: Date
+}
+
+extension AppDatabase {
+    /// The newest entry, which the ruler opens at.
+    public func latestBodyWeight() async throws -> BodyWeightEntry? {
+        try await writer.read { db in try Self.latestBodyWeight(db) }
+    }
+
+    /// Logs `pounds` for `day`. One entry per day: logging again replaces it.
+    public func logBodyWeight(_ pounds: Double, on day: Day, at date: Date) async throws {
+        try await writer.write { db in
+            try db.execute(sql: """
+                INSERT INTO body_weight (day, pounds, logged_at) VALUES (?, ?, ?)
+                ON CONFLICT (day) DO UPDATE SET pounds = excluded.pounds, logged_at = excluded.logged_at
+                """, arguments: [day.description, pounds, date])
+        }
+    }
+
+    static func latestBodyWeight(_ db: Database) throws -> BodyWeightEntry? {
+        guard let row = try Row.fetchOne(
+            db, sql: "SELECT day, pounds, logged_at FROM body_weight ORDER BY day DESC LIMIT 1"
+        ) else { return nil }
+        let dayText: String = row["day"]
+        guard let day = Day(isoText: dayText) else {
+            throw DatabaseError(message: "A body-weight entry has the day \(dayText), which isn't a date.")
+        }
+        return BodyWeightEntry(day: day, pounds: row["pounds"], loggedAt: row["logged_at"])
+    }
+}
+
+/// Everything Today reads, in one read so the pieces agree with each other.
+public struct TodaySnapshot: Sendable, Equatable {
+    public let settings: AppSettings
+    public let finished: [StoredSession]
+    public let open: StoredSession?
+    /// By gym, then exercise.
+    public let weightSteps: [String: [String: Double]]
+    public let latestBodyWeight: BodyWeightEntry?
+}
+
+extension AppDatabase {
+    public func todaySnapshot() async throws -> TodaySnapshot {
+        try await writer.read { db in
+            TodaySnapshot(
+                settings: try Self.settings(db),
+                finished: try Self.finishedSessions(db),
+                open: try Self.openSession(db),
+                weightSteps: try Self.weightSteps(db),
+                latestBodyWeight: try Self.latestBodyWeight(db)
+            )
+        }
+    }
+}

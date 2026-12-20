@@ -1,6 +1,6 @@
 /// A session as the app logged it. The engine reads a list of these, oldest
 /// first, in the order they were logged.
-public struct LoggedSession: Sendable {
+public struct LoggedSession: Sendable, Equatable {
     public var day: Day
     /// The phase it belonged to.
     public var phase: String

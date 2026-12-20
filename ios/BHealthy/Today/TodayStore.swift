@@ -1,0 +1,117 @@
+import CoreEngine
+import Foundation
+import Observation
+import Persistence
+
+/// What Today shows and the choices made on it: the gym, the lighter week,
+/// the restart answer and body weight. The card itself comes from the rules
+/// engine each time it's drawn, from the latest snapshot of the database.
+@Observable
+final class TodayStore {
+    private(set) var snapshot: TodaySnapshot?
+    private(set) var today = Day.on(.now)
+    /// Why the last read or save failed, in a sentence.
+    private(set) var problem: String?
+    /// The restart answer holds for the day it was given; asking again after
+    /// a relaunch costs one tap and stores nothing.
+    private var restartAnswer: (day: Day, answer: RestartAnswer)?
+
+    private let database: AppDatabase?
+
+    init(database: AppDatabase?) {
+        self.database = database
+    }
+
+    /// Reads everything again. A session left open on an earlier day is
+    /// settled first, as the v0.1 spec says.
+    func refresh() async {
+        today = Day.on(.now)
+        guard let database else { return }
+        do {
+            try await database.settleOpenSession(before: today)
+            snapshot = try await database.todaySnapshot()
+            problem = nil
+        } catch {
+            problem = "Today couldn't read your sessions: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: What the plan and the settings pick
+
+    func phase(in program: Program) -> Phase {
+        snapshot?.settings.phase.flatMap { program.phase($0) } ?? program.phases[0]
+    }
+
+    func gym(in program: Program) -> Gym {
+        snapshot?.settings.gym(on: today).flatMap { program.gym($0) } ?? program.defaultGym ?? program.gyms[0]
+    }
+
+    func card(for program: Program) -> TodayCard {
+        let gym = self.gym(in: program)
+        let answer = restartAnswer.flatMap { $0.day == today ? $0.answer : nil }
+        let input = TodayInput(
+            phase: phase(in: program),
+            gym: gym,
+            history: snapshot?.finished.map(\.logged) ?? [],
+            openSession: snapshot?.open?.logged,
+            today: today,
+            pick: snapshot?.settings.pickedWeek,
+            restartAnswer: answer,
+            steps: snapshot?.weightSteps[gym.id] ?? [:]
+        )
+        return RulesEngine(program: program).today(input)
+    }
+
+    /// The last finished session, for the mascot's note.
+    var lastSession: StoredSession? {
+        snapshot?.finished.last { $0.logged.counts }
+    }
+
+    /// How long today's finished session ran, in whole minutes.
+    var minutesToday: Int? {
+        guard let last = lastSession, last.logged.day == today, let finished = last.finishedAt else { return nil }
+        return max(1, Int((finished.timeIntervalSince(last.startedAt) / 60).rounded()))
+    }
+
+    // MARK: Choices
+
+    func pickGym(_ gym: Gym) async {
+        // The default gym is stored as no pick, so tomorrow starts there anyway.
+        await save { database in
+            try await database.setGym(gym.isDefault ? nil : gym.id, on: self.today)
+        }
+    }
+
+    func startPickedWeek(_ type: WeekType, in phase: Phase) async {
+        await save { database in
+            try await database.setPickedWeek(.start(type.id, in: phase))
+        }
+    }
+
+    func endPickedWeek() async {
+        await save { database in
+            try await database.setPickedWeek(nil)
+        }
+    }
+
+    func answerRestart(_ answer: RestartAnswer) {
+        restartAnswer = (today, answer)
+    }
+
+    func logBodyWeight(_ pounds: Double) async {
+        await save { database in
+            try await database.logBodyWeight(pounds, on: self.today, at: .now)
+        }
+    }
+
+    private func save(_ change: (AppDatabase) async throws -> Void) async {
+        guard let database else { return }
+        do {
+            try await change(database)
+            snapshot = try await database.todaySnapshot()
+            problem = nil
+        } catch {
+            problem = "That didn't save: \(error.localizedDescription)"
+        }
+    }
+}

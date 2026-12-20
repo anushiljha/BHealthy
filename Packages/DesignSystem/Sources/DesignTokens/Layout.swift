@@ -43,6 +43,22 @@ public enum Sizes {
     public static let medallion = 64.0
     public static let medallionLater = 52.0
     public static let ruler = 48.0
+    /// Points per step on the ruler, whatever the step.
+    public static let rulerStep = 12.0
+    /// A ruler tick that carries a label, a tick between labels, and their width.
+    public static let rulerTickMajor = 24.0
+    public static let rulerTickMinor = 12.0
+    public static let rulerTickWidth = 2.0
+    /// The ruler's fixed marker is 3 wide and as tall as a labelled tick.
+    public static let rulerMarkerWidth = 3.0
+    /// A two-way switch, such as the gym switch, and the inset of its sliding pill.
+    public static let switchHeight = 44.0
+    public static let switchInset = 4.0
+    /// The preview braid on Today: a row per superset, its medallion, and the
+    /// ribbon through them.
+    public static let previewRow = 44.0
+    public static let previewMedallion = 32.0
+    public static let previewRibbon = 5.0
     public static let buttonMedallion = 40.0
     public static let smallButtonMedallion = 36.0
     /// A button medallion's ring width.
@@ -50,6 +66,8 @@ public enum Sizes {
     public static let mascotRest = 56.0
     /// The mascot in an empty state, beside its duotone icon.
     public static let mascotSlot = 96.0
+    /// The mascot beside Today's two-line note.
+    public static let mascotNote = 64.0
     public static let historyBead = 18.0
     public static let historyBeadFinal = 24.0
     public static let historyBeadRing = 2.5
