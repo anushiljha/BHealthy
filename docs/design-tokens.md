@@ -187,9 +187,11 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
 | `size.island` | 42 wide at last time's volume, kept between 30 and 50 | Area follows the set's volume; drop islets 55% of their own size, at least 12. See the live-session spec |
 | `size.mascotRest` | 56 | The mascot beside the rest bar |
+| `size.mascotSlot` | 96 | The mascot in an empty state, beside its duotone icon. An empty circle in `field` until the art exists |
 | `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
 | `size.icon` | 20 | An icon in a button medallion, a row or a header |
 | `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's mascot slot |
+| `size.tabIcon` | 24 | An icon in the tab bar: regular, or fill for the selected tab |
 
 ## Buttons
 

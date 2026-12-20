@@ -88,6 +88,11 @@ def test_number_out_of_range_fails(plan: dict[str, Any]) -> None:
     assert any("whole number from 1 to 10" in e for e in errors_for(plan))
 
 
+def test_whole_number_must_be_written_as_one(plan: dict[str, Any]) -> None:
+    first_slot(plan)["sets"] = 3.0
+    assert any("whole number from 1 to 10" in e for e in errors_for(plan))
+
+
 def test_bad_id_fails(plan: dict[str, Any]) -> None:
     plan["exercises"][0]["id"] = "Barbell Back Squat"
     assert errors_for(plan)

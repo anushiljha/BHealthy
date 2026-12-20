@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, validators
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "docs" / "specs" / "program.schema.json"
 
@@ -36,6 +36,13 @@ PAIR_KEYS = {
 }
 
 TARGET_KEYS = ("reps", "seconds", "meters", "steps")
+
+# JSON Schema counts 3.0 as an integer. The app reads whole numbers only when
+# they are written as one, so this validator agrees with it: 3 passes, 3.0 doesn't.
+_TYPE_CHECKER = Draft202012Validator.TYPE_CHECKER.redefine(
+    "integer", lambda _checker, instance: isinstance(instance, int) and not isinstance(instance, bool)
+)
+PlanValidator = validators.extend(Draft202012Validator, type_checker=_TYPE_CHECKER)
 
 
 class PlanReadError(Exception):
@@ -107,7 +114,7 @@ def _describe(error: Any) -> str:
 
 
 def check_schema(plan: dict[str, Any], schema: dict[str, Any], report: Report) -> None:
-    validator = Draft202012Validator(schema)
+    validator = PlanValidator(schema)
     for error in sorted(validator.iter_errors(plan), key=lambda e: list(e.absolute_path)):
         report.error(error.json_path, _describe(error))
 

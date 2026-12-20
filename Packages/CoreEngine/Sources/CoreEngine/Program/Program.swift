@@ -2,8 +2,8 @@ import Foundation
 
 /// A training plan in the program spec format (docs/specs/program-spec.md).
 ///
-/// These types only read a plan. Checking it is the validator's job, before a
-/// file ever reaches the app, so they trust what they are given.
+/// These types only read a plan. Checking it is `PlanCheck`'s job, before a
+/// plan is ever saved, so they trust what they are given.
 public struct Program: Decodable, Sendable {
     public let specVersion: String
     public let name: String
