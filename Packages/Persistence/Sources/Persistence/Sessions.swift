@@ -25,8 +25,9 @@ extension AppDatabase {
     }
 
     /// Settles a session still open from a day before `today`: it's saved as
-    /// finished at the time of its last set, on the day it started, or dropped
-    /// when nothing was logged in it. Returns whether anything changed.
+    /// finished at the time of its last set, on the day it started, counting
+    /// down a picked week as Finish does, or dropped when nothing was logged
+    /// in it. Returns whether anything changed.
     @discardableResult
     public func settleOpenSession(before today: Day) async throws -> Bool {
         try await writer.write { db in
@@ -43,6 +44,7 @@ extension AppDatabase {
                 """, arguments: [id])
             if let lastSet {
                 try db.execute(sql: "UPDATE session SET finished_at = ? WHERE id = ?", arguments: [lastSet, id])
+                try Self.countDownPickedWeek(db, after: id)
             } else {
                 // Its exercises go with it (ON DELETE CASCADE).
                 try db.execute(sql: "DELETE FROM session WHERE id = ?", arguments: [id])
@@ -146,7 +148,7 @@ extension AppDatabase {
 
     /// The target copied into a session row; a one-number target keeps its
     /// own fail and top marks.
-    private static func target(_ row: Row) throws -> Target {
+    static func target(_ row: Row) throws -> Target {
         let kindText: String = row["target_kind"]
         guard let kind = TargetKind(rawValue: kindText) else {
             throw DatabaseError(message: "A session exercise has the target kind \(kindText).")

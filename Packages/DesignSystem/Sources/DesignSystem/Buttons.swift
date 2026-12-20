@@ -27,15 +27,19 @@ public enum MedallionContent: Sendable, Equatable {
 public struct MedallionButtonStyle: ButtonStyle {
     let kind: ButtonKind
     let medallion: MedallionContent
+    let trailing: Icon?
 
-    public init(_ kind: ButtonKind, medallion: MedallionContent) {
+    /// - Parameter trailing: the icon that ends the button; a main button
+    ///   ends in an arrow unless it names another, such as a check to log a set.
+    public init(_ kind: ButtonKind, medallion: MedallionContent, trailing: Icon? = nil) {
         self.kind = kind
         self.medallion = medallion
+        self.trailing = trailing ?? (kind == .main ? .next : nil)
     }
 
     public func makeBody(configuration: Configuration) -> some View {
         MedallionButtonBody(
-            kind: kind, medallion: medallion,
+            kind: kind, medallion: medallion, trailing: trailing,
             label: configuration.label, isPressed: configuration.isPressed
         )
     }
@@ -44,14 +48,15 @@ public struct MedallionButtonStyle: ButtonStyle {
 extension Button {
     /// A medallion button of the given kind.
     @MainActor
-    public func medallion(_ kind: ButtonKind, _ content: MedallionContent) -> some View {
-        buttonStyle(MedallionButtonStyle(kind, medallion: content))
+    public func medallion(_ kind: ButtonKind, _ content: MedallionContent, trailing: Icon? = nil) -> some View {
+        buttonStyle(MedallionButtonStyle(kind, medallion: content, trailing: trailing))
     }
 }
 
 private struct MedallionButtonBody<Label: View>: View {
     let kind: ButtonKind
     let medallion: MedallionContent
+    let trailing: Icon?
     let label: Label
     let isPressed: Bool
 
@@ -67,12 +72,12 @@ private struct MedallionButtonBody<Label: View>: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if kind == .main {
-                Icon.next.image()
+            if let trailing {
+                trailing.image()
                     .resizable()
                     .frame(width: Sizes.icon, height: Sizes.icon)
                     .foregroundStyle(colors.label)
-                    .keyframeAnimator(initialValue: CGFloat.zero, trigger: taps) { arrow, x in
+                    .keyframeAnimator(initialValue: CGFloat.zero, trigger: trailing == .next ? taps : 0) { arrow, x in
                         arrow.offset(x: x)
                     } keyframes: { _ in
                         // 7 pt forward and back over 0.45 s, with a little overshoot.

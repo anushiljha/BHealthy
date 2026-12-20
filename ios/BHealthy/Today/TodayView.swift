@@ -11,7 +11,7 @@ struct TodayView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isLoggingWeight = false
-    @State private var isShowingSessionSoon = false
+    @State private var session: SessionStore?
 
     var body: some View {
         ScrollView {
@@ -45,8 +45,10 @@ struct TodayView: View {
                 Task { await store.logBodyWeight(pounds) }
             }
         }
-        .sheet(isPresented: $isShowingSessionSoon) {
-            SessionComingSoon()
+        .fullScreenCover(item: $session, onDismiss: {
+            Task { await store.refresh() }
+        }) { session in
+            SessionView(store: session)
         }
     }
 
@@ -62,7 +64,11 @@ struct TodayView: View {
             gym: store.gym(in: program),
             minutesToday: store.minutesToday,
             pickGym: { gym in Task { await store.pickGym(gym) } },
-            start: { isShowingSessionSoon = true },
+            start: {
+                Task {
+                    session = await store.openSession(for: card, program: program, planVersionID: plans.stored?.id)
+                }
+            },
             answer: { answer in
                 withAnimation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion)) { store.answerRestart(answer) }
             },
@@ -101,27 +107,5 @@ struct MascotNote: View {
             }
             .accessibilityElement(children: .combine)
         }
-    }
-}
-
-/// What Start and Resume open until the live session is built, the next step.
-private struct SessionComingSoon: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.l) {
-            EmptyStateArt(icon: .train)
-            Text("Logging sets comes next")
-                .typeStyle(TypeScale.title)
-                .foregroundStyle(.ink)
-            Text("The live session is the next piece to land. Until then, Today keeps track of what's up.")
-                .typeStyle(TypeScale.body)
-                .foregroundStyle(.inkSoft)
-            Button("Back to Today") { dismiss() }
-                .medallion(.secondary, .icon(.back))
-        }
-        .padding(Space.inset)
-        .presentationDetents([.medium])
-        .presentationBackground(.surface)
     }
 }

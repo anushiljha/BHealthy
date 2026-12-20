@@ -98,6 +98,52 @@ final class TodayStore {
         restartAnswer = (today, answer)
     }
 
+    // MARK: The session
+
+    /// Opens the session for `card`: Start saves a new one with every slot
+    /// the workout lays out, so Today can count against its planned sets;
+    /// Resume opens the one already going.
+    func openSession(for card: TodayCard, program: Program, planVersionID: Int64?) async -> SessionStore? {
+        guard let database else { return nil }
+        do {
+            if case .ready(let next) = card {
+                guard let planVersionID, let workout = program.workout(next.workout) else { return nil }
+                let engine = RulesEngine(program: program)
+                var slots: [PlannedSlot] = []
+                for (blockIndex, block) in workout.blocks.enumerated() {
+                    for (slotIndex, slot) in block.slots.enumerated() {
+                        slots.append(PlannedSlot(
+                            block: blockIndex,
+                            slot: slotIndex,
+                            exercise: slot.exercise,
+                            target: slot.target,
+                            plannedSets: engine.plan(for: slot, week: next.week).sets
+                        ))
+                    }
+                }
+                _ = try await database.startSession(SessionStart(
+                    planVersionID: planVersionID,
+                    day: today,
+                    phase: phase(in: program).id,
+                    rotationWorkout: next.rotationWorkout,
+                    workout: next.workout,
+                    gym: gym(in: program).id,
+                    weekType: next.week.type.id,
+                    pickedWeek: next.week.isPicked,
+                    slots: slots,
+                    startedAt: .now
+                ))
+            }
+            let session = try await SessionStore.load(database: database, program: program)
+            snapshot = try await database.todaySnapshot()
+            problem = nil
+            return session
+        } catch {
+            problem = "The session didn't open: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
     func logBodyWeight(_ pounds: Double) async {
         await save { database in
             try await database.logBodyWeight(pounds, on: self.today, at: .now)
