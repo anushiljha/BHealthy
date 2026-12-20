@@ -106,8 +106,8 @@ public struct HoldButton: View {
 
     private var colors: (fill: Color, progress: Color) {
         switch kind {
-        case .compact: (.field, .accentSoft)
-        case .main: (.ink, .accent)
+        case .compact: (Color.field, Color.accentSoft)
+        case .main: (Color.ink, Color.accent)
         }
     }
 

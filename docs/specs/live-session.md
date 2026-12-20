@@ -35,7 +35,7 @@ happened, so the braid reads as a map of the session before any number is read.
 | Set | Island | Beside it |
 | --- | --- | --- |
 | Logged | `island` top over an `islandCliff` side, with a small drip below, like a floating island | `weight × reps`, then `RIR n · result` |
-| Beat last time | As logged, plus a small `accent` flag | The result in `accentText`, such as `+1` |
+| Beat last time: not failed, and heavier than last time's same set (less help on an assist machine), or as heavy for more reps | As logged, plus a small `accent` flag | The result in `accentText`, such as `+1` |
 | Failed | `islandWarn` top over an `islandWarnCliff` side | Numbers and result in `warn`, such as `below 8` |
 | With drops | As logged, with one islet per drop trailing toward the ribbon | A third line: `↳ 160×7 · 140×6` |
 | Not done yet | A dashed `tickMajor` outline filled with `page` | Last time's numbers in `inkSoft`, and `last time` |
@@ -54,7 +54,10 @@ session and the set's position. The same set always draws the same island, on
 every screen and after every relaunch.
 
 A newly logged set's island rises into place (`islandRise`). Tapping any island,
-or the 44 pt area around it, opens that set's band.
+or the 44 pt area around it, opens that set's band. A slot's sets are logged in
+order, so tapping a set further on opens that slot's next one.
+
+A superset alternates sides by exercise; an exercise on its own alternates by set.
 
 ## The open band
 
@@ -70,13 +73,23 @@ or the 44 pt area around it, opens that set's band.
 - `Last time 185 × 8` and the result so far: `+5 lb on last time`,
   `Ties last time`, `Top of range · add weight next time`, or
   `Below 8 · failed set` in `warn`.
-- **Add drop**, only where the exercise allows drop sets.
+- **Add drop**, only where the exercise allows drop sets. A drop opens at last
+  time's same drop, else about 20% lighter (at least one step, more help on an
+  assist machine) with the set's count. Each drop's weight and reps are set the
+  same way, and a drop can be removed.
 
+A set opens at the weight the rules engine gives (the suggestion for the first
+set, then the set before) and at last time's count for the same set, else the
+count of the set before, else the bottom of the target. An exercise done for the
+first time opens at 0 with "First time: work up to a weight that fits".
 ### After logging
 
 The band keeps the exercise's tag and name, then `Set 3 logged · 185 × 9 ·` and
 the result, and asks "Reps left in the tank?" with four chips: 0, 1, 2, 3+.
-Picking one is optional and can be changed until the session is saved.
+Picking one is optional and can be changed until the session is saved; picking
+the same chip again clears it. Tapping the logged line opens the numbers again
+to fix them, with **Save set 3** on the main button and **Remove this set** for a
+set logged by mistake; the slot's later sets move up a number.
 
 ## The main button
 
@@ -89,9 +102,10 @@ edge showing the exercise's tag, and an icon at the end. It squashes on press
 | A set is open | `A1` | `Log set 3 · Back squat` | Check | Logs the set, starts the rest |
 | The set is logged, its partner isn't | `A2` | `Next · A2 Lat pulldown` | Arrow | Opens A2's next set and scrolls to it |
 | Both sets of the round are logged | `B` | `On to superset B` | Arrow | Opens the next superset's first set |
+| Every set is logged | Check | `Hold to finish` | None | Saves the session after the same 1.2 s hold as Finish |
 
-Labels use the exercise's short name and never wrap; a long name ends in an
-ellipsis. Skipping rest and adding time stay on the rest bar, so the main button
+Labels use the exercise's name and never wrap; a long name ends in an ellipsis.
+Plans have no short names yet. Skipping rest and adding time stay on the rest bar, so the main button
 always means "the next thing in the workout".
 
 ## Rest
@@ -106,8 +120,10 @@ exercise's tag, the countdown, a caption, **+15 s** and **Skip**:
 | OK to go | Between the lower and upper ends | `accent` ring | `OK to go · A2 Lat pulldown` |
 | Go | Past the upper end; the timer counts up | `accent` fill, `inkOnFill` text, `celebrate` pop | `Go · A2 Lat pulldown` |
 
-The countdown reaches zero at the upper end of the window. Skip, or logging the
-next set, sinks the bar back into the main button (`sink`, `squashGulp`).
+The countdown reaches zero at the upper end of the window. **+15 s** moves both
+ends of the window. Skip, or logging the next set, sinks the bar back into the
+main button (`sink`, `squashGulp`). The next set's island starts to breathe
+"up next" once the rest reaches the window's lower end.
 
 ### The mascot during rest
 

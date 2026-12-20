@@ -272,7 +272,8 @@ private struct SetRow: View {
             width: islandWidth(slot, logged: logged),
             seed: Island.seed(session: store.live.id, block: position.block, slot: position.slot, set: position.set),
             islets: islets(slot, logged: logged),
-            trailsTrailing: isLeft
+            trailsTrailing: isLeft,
+            risesOnAppear: store.justLogged == position
         )
     }
 

@@ -43,17 +43,24 @@ public struct IslandView: View {
     private let seed: Int
     private let islets: [Islet]
     private let trailsTrailing: Bool
+    private let risesOnAppear: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rises = 0
     @State private var breathing = false
 
-    public init(state: IslandState, width: Double, seed: Int, islets: [Islet] = [], trailsTrailing: Bool = true) {
+    /// - Parameter risesOnAppear: plays `islandRise` when the island comes
+    ///   into view, for a set just logged in its band.
+    public init(
+        state: IslandState, width: Double, seed: Int, islets: [Islet] = [],
+        trailsTrailing: Bool = true, risesOnAppear: Bool = false
+    ) {
         self.state = state
         self.width = width
         self.seed = seed
         self.islets = islets
         self.trailsTrailing = trailsTrailing
+        self.risesOnAppear = risesOnAppear
     }
 
     public var body: some View {
@@ -118,6 +125,9 @@ public struct IslandView: View {
         }
         .onChange(of: state.isLogged) { wasLogged, isLogged in
             if isLogged && !wasLogged && !reduceMotion { rises += 1 }
+        }
+        .onAppear {
+            if risesOnAppear && state.isLogged && !reduceMotion { rises += 1 }
         }
         .accessibilityHidden(true)
     }

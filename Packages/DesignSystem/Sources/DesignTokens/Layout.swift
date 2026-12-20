@@ -61,8 +61,6 @@ public enum Sizes {
     public static let setRowWithDrops = 82.0
     /// How far a set's island sits from the ribbon's middle, either side.
     public static let islandOffset = 53.0
-    /// The gap between an island's edge and the numbers beside it.
-    public static let islandGap = 14.0
     /// The ring in the session header that counts the warm-up, and the one
     /// on the rest bar that drains.
     public static let warmupRing = 40.0

@@ -93,6 +93,8 @@ final class SessionStore: Identifiable {
     private(set) var problem: String?
     /// Bumped to ask the braid to scroll to the open set.
     private(set) var scrollRequest = 0
+    /// The set logged last, whose island rises when its row first shows.
+    private(set) var justLogged: SetPosition?
 
     private let database: AppDatabase
     private let history: [LoggedSession]
@@ -284,6 +286,7 @@ final class SessionStore: Identifiable {
             try await $0.logSet(inSlot: slot.live.id, weight: draft.weight, count: draft.count, drops: draft.drops, at: .now)
         }
         guard isLogged(position) else { return }
+        justLogged = position
         mode = .logged
         Haptics.play(roundDone(position) ? .supersetDone : .setLogged)
         startRest(after: position)
