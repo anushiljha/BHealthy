@@ -184,10 +184,14 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.bead` | 14, or 20 for the set being edited | |
 | `size.medallion` | 64 for the current and next superset, 52 after that | |
 | `size.ruler` | 48 high | 12 pt per weight step whatever the step, 24 pt per rep; marker 3 × 24 |
+| `size.rulerStep`, `size.rulerTick*` | 12 per step; ticks 24 high with a label, 12 between, 2 wide | The marker (`size.rulerMarkerWidth`, 3) is as tall as a labelled tick |
+| `size.switchHeight` | 44 high, pill inset 4 | A `field` track and a `control` pill that glides: the gym switch, and Train's Exercises and Sessions switch |
+| `size.previewRow`, `size.previewMedallion`, `size.previewRibbon` | 44 a row, 32, 5 | Today's preview braid: a row per superset, its medallion ringed 3 pt, and the ribbon through them |
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
 | `size.island` | 42 wide at last time's volume, kept between 30 and 50 | Area follows the set's volume; drop islets 55% of their own size, at least 12. See the live-session spec |
 | `size.mascotRest` | 56 | The mascot beside the rest bar |
 | `size.mascotSlot` | 96 | The mascot in an empty state, beside its duotone icon. An empty circle in `field` until the art exists |
+| `size.mascotNote` | 64 | The mascot beside Today's two-line note |
 | `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
 | `size.icon` | 20 | An icon in a button medallion, a row or a header |
 | `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's mascot slot |
@@ -211,8 +215,9 @@ Pressing squashes the button (`jellyPress`); letting go wobbles it back
 arrow nudges forward (`arrowNudge`). The motion is visual only: haptics still
 follow the list below, so a plain tap stays silent.
 
-Ruler labels sit every 5 lb for steps of 0.5 or 1 lb, every 10 lb for 2.5 lb
-steps, every 25 lb for 5 lb steps, and every 2 reps.
+Ruler labels sit every pound for body weight's 0.1 lb steps, every 5 lb for steps
+of 0.5 or 1 lb, every 10 lb for 2.5 lb steps, every 25 lb for 5 lb steps, and
+every 2 reps.
 
 ## Icons
 

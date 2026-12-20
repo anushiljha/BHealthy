@@ -86,7 +86,7 @@ public struct CalendarEntry: Decodable, Sendable {
     public let type: String
 }
 
-public struct WeekType: Decodable, Sendable {
+public struct WeekType: Decodable, Sendable, Equatable {
     public let id: String
     public let name: String
     public let rir: IntRange

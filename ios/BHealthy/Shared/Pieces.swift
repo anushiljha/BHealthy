@@ -21,10 +21,12 @@ extension View {
 /// Where the mascot will stand. Until the art exists, an empty circle, so
 /// each empty state already has its place for it.
 struct MascotSlot: View {
+    var size = Sizes.mascotSlot
+
     var body: some View {
         Circle()
             .fill(.field)
-            .frame(width: Sizes.mascotSlot, height: Sizes.mascotSlot)
+            .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
 }
@@ -58,6 +60,11 @@ struct CardTag: View {
             .typeStyle(TypeScale.tag)
             .foregroundStyle(.inkSoft)
     }
+}
+
+/// Pounds as the app writes them: "170.6", "2.5", "100".
+func pounds(_ value: Double) -> String {
+    value.formatted(.number.precision(.fractionLength(0...2)))
 }
 
 /// "1 phase", "4 workouts".
