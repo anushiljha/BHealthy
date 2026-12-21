@@ -117,7 +117,8 @@ machine, less help is the climb.
 
 Each tile has the name, the change ("+7.5 lb"), "since Nov 2", and the history
 screen's staircase with a flag on today's step. Tapping it opens that lift's
-history. A single lift takes the full width.
+history, from the slice that builds that screen on. A single lift takes the full
+width.
 
 ### Could use a nudge
 
@@ -125,6 +126,10 @@ One lift whose last two ordinary sessions at the same target had the same workin
 weight and no more reps in total, and which isn't due to go up. The longest stall
 comes first. The cat peeks over the tile's edge, and the words give the fix: "65
 lb twice now. Try one more rep before adding weight."
+
+Only lifts done in the last 8 weeks count, so one the plan dropped long ago isn't
+brought up. When the plan's deload is due next time, the words say that instead:
+"65 lb twice now. Next time it eases to 57.5 lb, to build back up."
 
 ### Body weight
 
@@ -169,6 +174,8 @@ The first row that fits is the one shown.
 - Where a moment has no line of its own, and in moments 11 and 14, the line can
   carry news instead: first the repair offer ("A full week brings back your 6"),
   then a lift that goes up today ("Leg press goes up to 227.5 lb today").
+- Nothing is offered that the days left can't hold: no "one more" on a Sunday
+  evening after that day's lift, and no repair offer once a full week won't fit.
 
 ### Rules for the words
 
@@ -261,7 +268,10 @@ forward on restore, as always.
 | `steadyWeeks(history:today:target:)` | The count, and the count a full week would bring back |
 | `garden(history:target:)` | Good weeks and comebacks, ever |
 | `homeMoment(_:)` | The moment, from the same inputs as Today's card |
-| `climbs(history:today:)` and `stall(history:)` | The two sections' lifts |
+| `climbs(history:today:)` and `stall(history:today:)` | The two sections' lifts |
+| `nextRise(in:week:history:)` | The lift that goes up today, for the news |
+| `lighterOne(for:pick:history:)` | Whether "Make it a lighter one" shows, and is on |
+| `bodyWeight(_:today:)` | The 7-day average and its line |
 
 The app turns those into words, and picks the greeting and the sky from the
 clock. Home loads in one read, off the main thread.

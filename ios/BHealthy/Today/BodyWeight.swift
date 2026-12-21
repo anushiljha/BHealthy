@@ -1,53 +1,6 @@
-import CoreEngine
 import DesignSystem
 import DesignTokens
-import Persistence
 import SwiftUI
-
-/// Today's body-weight row: today's entry or the last one, and Log or Edit.
-struct BodyWeightRow: View {
-    let latest: BodyWeightEntry?
-    let today: Day
-    let open: () -> Void
-
-    private var loggedToday: Bool {
-        latest?.day == today
-    }
-
-    private var detail: String {
-        guard let latest else { return "Not logged yet" }
-        if loggedToday { return "\(pounds(latest.pounds)) lb · logged today" }
-        return "Last \(pounds(latest.pounds)) lb, \(latest.day.spoken(from: today))"
-    }
-
-    var body: some View {
-        HStack(spacing: Space.m) {
-            Icon.bodyWeight.image()
-                .resizable()
-                .frame(width: Sizes.icon, height: Sizes.icon)
-                .foregroundStyle(.inkSoft)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                Text("Body weight")
-                    .typeStyle(TypeScale.body)
-                    .foregroundStyle(.ink)
-                Text(detail)
-                    .typeStyle(TypeScale.footnote)
-                    .foregroundStyle(.inkSoft)
-                    .lineLimit(1)
-            }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: Space.s)
-            Button(loggedToday ? "Edit" : "Log", action: open)
-                .medallion(.small, .icon(.add))
-                .accessibilityLabel(loggedToday ? "Edit today's body weight" : "Log body weight")
-        }
-        .padding(.leading, Space.l)
-        .padding([.vertical, .trailing], Space.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-    }
-}
 
 /// The ruler, opened at the last entry, in steps of 0.1 lb. Tapping the
 /// number types it instead.

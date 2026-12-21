@@ -23,6 +23,8 @@ public enum Radius {
     public static let field = 12.0
     public static let card = 24.0
     public static let button = 22.0
+    /// The sheet over Home's scene.
+    public static let sheet = 32.0
 }
 
 /// Fixed sizes in points.
@@ -84,7 +86,7 @@ public enum Sizes {
     public static let mascotRest = 56.0
     /// The mascot in an empty state, beside its duotone icon.
     public static let mascotSlot = 96.0
-    /// The mascot beside Today's two-line note.
+    /// The mascot beside the live session's two-line note.
     public static let mascotNote = 64.0
     public static let historyBead = 18.0
     public static let historyBeadFinal = 24.0
@@ -93,6 +95,20 @@ public enum Sizes {
     public static let icon = 20.0
     /// A large icon in an empty state.
     public static let emptyStateIcon = 64.0
+    /// Home's scene at its shortest, and the sheet that rounds up over it.
+    public static let scene = 440.0
+    /// A main or secondary button with a second line.
+    public static let detailButton = 64.0
+    /// The cat's canvas on the steps, and the taller, wider one its art fills
+    /// so an umbrella fits.
+    public static let sceneCat = 110.0
+    public static let peekingCat = 116.0
+    /// A reached step's medallion.
+    public static let stepMedallion = 26.0
+    /// Home's tiles.
+    public static let climbTile = 152.0
+    public static let nudgeTile = 112.0
+    public static let weightTile = 148.0
     /// An icon in the tab bar.
     public static let tabIcon = 24.0
 }

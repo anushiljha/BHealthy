@@ -17,7 +17,7 @@ public enum Haptics {
             TapPattern.shared.play(taps: 2, gap: 0.1, intensity: 0.5)
         case .restOver:
             TapPattern.shared.play(taps: 2, gap: 0.12, intensity: 1)
-        case .workoutSaved:
+        case .workoutSaved, .milestone:
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
     }

@@ -44,6 +44,16 @@ steps, not outlines.
 | `islandCliff` | The island's side and drip, darker than its top | `#3F7D1F` | `#5A7A2C` |
 | `islandWarn` | The top of a failed set's island | `#F6D3BF` | `#E8946A` |
 | `islandWarnCliff` | A failed set's island side | `#C2410C` | `#9A5230` |
+| `sheet` | Home's page, under the scene; the lift and weight tiles sit on it | `#FFFFFF` | `#262421` |
+| `climbTile` | A climbing lift | `#DDF3C8` | `#35452A` |
+| `climbHill` | Under its staircase | `#A5DA78` | `#5A7F35` |
+| `climbInk` | Its gain, such as "+7.5 lb" | `#2F6114` | `#C9F285` |
+| `nudgeTile` | A stalled lift | `#FFDFBF` | `#5C3F2A` |
+| `weightTile` | Body weight | `#CDECF6` | `#23474F` |
+| `weightHill` | Under its line | `#93D0E4` | `#35697A` |
+| `weightLine` | Its line and dot | `#1F6C86` | `#A9E0F0` |
+| `flag` | A flag on a lift or a goal | `#FF7A59` | `#FF7A59` |
+| `pole` | What the flag flies from | `#6B4B38` | `#F7F3EC` |
 
 Two fades use these colors rather than adding new ones: the bottom bar fades from
 `page` to clear over 14 pt, and the ruler's ends fade from `surface` to clear
@@ -52,6 +62,33 @@ over 56 pt.
 The rest bar changes with the time left: `surface` with an `inkSoft` ring while
 resting, an `accent` ring once it is fine to go, and an `accent` fill with
 `inkOnFill` text once the rest is over.
+
+### Home's scene
+
+The scene picks its own colors, since a sky follows the clock or the moment as
+well as light and dark mode. Each sky is a gradient; dark mode's versions are
+always dark, and its morning, sunset and night are the same one.
+
+| Sky | Top | Middle | Low | Text |
+| --- | --- | --- | --- | --- |
+| Morning | `#86D3F0` | `#C9ECF0` | `#FFF1C4` | `#0B0B0C` |
+| Sunset | `#FF9E5E` | `#FFC07A` | `#FFE7AE` | `#0B0B0C` |
+| Night, and dark mode's morning and sunset | `#12303B` | `#1F4A50` | `#3C716A` | `#FBF6EA` |
+| Rain | `#8FBBCB` | `#B4D3DB` | `#DCEBEA` | `#0B0B0C` |
+| Rain, dark mode | `#1C343D` | `#2A4A55` | `#3E6670` | `#FBF6EA` |
+| Sunburst | `#FFC637` | `#FFD968` | `#FFF1B8` | `#0B0B0C` |
+| Sunburst, dark mode | `#4A3310` | `#6A4A16` | `#94691F` | `#FBF6EA` |
+
+| On the steps | Under a light sky | Under a dark sky |
+| --- | --- | --- |
+| Reached: grass, face, text | `#7FD043`, `#3F7D1F`, `#FFFFFF` | `#B8E86B`, `#47752B`, `#FFFFFF` |
+| Waiting: grass, face, text | `#D3ECAE`, `#AFD787`, `#24400F` | `#5F9474`, `#33645A`, `#E4F3E2` |
+| Waiting flag | `#FFFFFF` | `#7FA79B` |
+
+Flowers are coral `#FF7A59` or white with a `#FFC93C` heart; a comeback's is gold
+`#FFC21A` with a `#B4610A` heart. The hills, clouds and the rest are in
+`Scene.swift`. The token tests check the text on every sky, step and tile at
+4.5 : 1 or better.
 
 ### Contrast
 
@@ -104,6 +141,7 @@ first, bold (700) for secondary labels, semibold (600) for subtitles and cues.
 | `number` | Display | 48 / 52 | heavy | largeTitle | Weight and reps being set |
 | `numberFraction` | Display | 28 / 30 | heavy | title | The decimal part, smaller on purpose |
 | `numberTyping` | Display | 40 / 52 | heavy | largeTitle | A number while it is typed, so the field fits |
+| `display` | Display | 30 / 33 | heavy | title | Home's headline, two lines at most |
 | `title` | Display | 24 / 28 | heavy | title2 | Screen title |
 | `timer` | Display | 21 / 24 | heavy | title3 | Rest countdown |
 | `headline` | Display | 18 / 23 | heavy | headline | Exercise name in the open band, main button label |
@@ -198,7 +236,12 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.bottomFade` | 14 | The bottom bar's fade over the braid |
 | `size.mascotRest` | 56 | The mascot beside the rest bar |
 | `size.mascotSlot` | 96 | The mascot in an empty state, beside its duotone icon. An empty circle in `field` until the art exists |
-| `size.mascotNote` | 64 | The mascot beside Today's two-line note |
+| `size.mascotNote` | 64 | The mascot beside the live session's two-line note |
+| `size.scene` | 440 | Home's scene at its shortest, under a sheet with a 32 pt corner |
+| `size.detailButton` | 64 | A main or secondary button with a second line |
+| `size.sceneCat`, `size.peekingCat` | 110, 116 | The cat on Home's steps, and over the edge of a tile |
+| `size.stepMedallion` | 26 | The workout's letter on a reached step |
+| `size.climbTile`, `size.nudgeTile`, `size.weightTile` | 152, 112, 148 | Home's tiles |
 | `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
 | `size.icon` | 20 | An icon in a button medallion, a row or a header |
 | `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's mascot slot |
@@ -278,6 +321,10 @@ specific to one element.
 | `islandRise` | A set's island once it is logged | Rises 8 pt from 55% size, `.bouncy(duration: 0.55)` | Appears in place |
 | `mascotDemo` | The mascot acting out the next exercise during rest | A 1.8 s loop, ease-in-out, pausing at each end of the movement | A still pose |
 | `calloutPop` | The session callout on the history chart | From 85% size and clear, 0.3 s with a little overshoot | Appears in place |
+| `hop` | The cat hopping up to its new step on Home, which brightens as it lands | 0.6 s, 18 pt high, with a squash at each end | Crossfade, no hop |
+| `bloom` | A new flower opening as the cat lands | `.bouncy(duration: 0.5, extraBounce: 0.1)` | Shown open |
+| `blink` | The cat's eyes, about every 7 s | Closed and open again in 0.2 s | None |
+| `wave` | The cat's arm, twice, as Home opens on a hello | 8° back and 9° forward, 0.5 s each way | A still arm |
 
 ## Haptics
 
@@ -292,6 +339,7 @@ of them go through one haptics module.
 | Superset done | Two light taps, in place of the set-logged tap | Core Haptics: two taps 0.1 s apart at half strength |
 | Rest over: the bar turns Go | A firm double tap | Core Haptics: two taps 0.12 s apart at full strength |
 | Workout saved: the hold completes | Success | `.success` |
+| Milestone: the cat lands on the step that made the week or filled it, or the first one after a break | Success, once | `.success` |
 
 A failed set gets the same tap as any other: the screen marks it calmly in
 orange, and the phone doesn't scold.

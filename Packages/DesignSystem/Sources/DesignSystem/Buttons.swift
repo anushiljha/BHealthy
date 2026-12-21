@@ -28,18 +28,23 @@ public struct MedallionButtonStyle: ButtonStyle {
     let kind: ButtonKind
     let medallion: MedallionContent
     let trailing: Icon?
+    let detail: String?
 
-    /// - Parameter trailing: the icon that ends the button; a main button
-    ///   ends in an arrow unless it names another, such as a check to log a set.
-    public init(_ kind: ButtonKind, medallion: MedallionContent, trailing: Icon? = nil) {
+    /// - Parameters:
+    ///   - detail: a second line under the label, such as the gym and the
+    ///     minutes; the button grows to fit it.
+    ///   - trailing: the icon that ends the button; a main button
+    ///     ends in an arrow unless it names another, such as a check to log a set.
+    public init(_ kind: ButtonKind, medallion: MedallionContent, trailing: Icon? = nil, detail: String? = nil) {
         self.kind = kind
         self.medallion = medallion
         self.trailing = trailing ?? (kind == .main ? .next : nil)
+        self.detail = detail
     }
 
     public func makeBody(configuration: Configuration) -> some View {
         MedallionButtonBody(
-            kind: kind, medallion: medallion, trailing: trailing,
+            kind: kind, medallion: medallion, trailing: trailing, detail: detail,
             label: configuration.label, isPressed: configuration.isPressed
         )
     }
@@ -48,8 +53,10 @@ public struct MedallionButtonStyle: ButtonStyle {
 extension Button {
     /// A medallion button of the given kind.
     @MainActor
-    public func medallion(_ kind: ButtonKind, _ content: MedallionContent, trailing: Icon? = nil) -> some View {
-        buttonStyle(MedallionButtonStyle(kind, medallion: content, trailing: trailing))
+    public func medallion(
+        _ kind: ButtonKind, _ content: MedallionContent, trailing: Icon? = nil, detail: String? = nil
+    ) -> some View {
+        buttonStyle(MedallionButtonStyle(kind, medallion: content, trailing: trailing, detail: detail))
     }
 }
 
@@ -57,6 +64,7 @@ private struct MedallionButtonBody<Label: View>: View {
     let kind: ButtonKind
     let medallion: MedallionContent
     let trailing: Icon?
+    let detail: String?
     let label: Label
     let isPressed: Bool
 
@@ -66,12 +74,19 @@ private struct MedallionButtonBody<Label: View>: View {
     var body: some View {
         HStack(spacing: Space.m) {
             MedallionView(content: medallion, colors: colors, size: medallionSize, sweepTrigger: taps)
-            label
-                .typeStyle(kind == .main ? TypeScale.headline : TypeScale.body)
-                .foregroundStyle(colors.label)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                label
+                    .typeStyle(kind == .main || detail != nil ? TypeScale.headline : TypeScale.body)
+                    .foregroundStyle(colors.label)
+                if let detail {
+                    Text(detail)
+                        .typeStyle(TypeScale.footnote)
+                        .foregroundStyle(kind == .main ? colors.label : .inkSoft)
+                }
+            }
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(maxWidth: .infinity, alignment: .leading)
             if let trailing {
                 trailing.image()
                     .resizable()
@@ -106,7 +121,8 @@ private struct MedallionButtonBody<Label: View>: View {
     }
 
     private var height: CGFloat {
-        switch kind {
+        if detail != nil { return Sizes.detailButton }
+        return switch kind {
         case .main: Sizes.mainButton
         case .secondary, .toggle: Sizes.secondaryButton
         case .small: Sizes.smallButton

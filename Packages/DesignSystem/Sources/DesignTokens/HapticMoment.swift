@@ -14,4 +14,7 @@ public enum HapticMoment: String, Sendable, CaseIterable {
     case restOver
     /// Success, as the hold to finish completes.
     case workoutSaved
+    /// Success, as the cat lands on a step that made the week, or the first
+    /// one after a break.
+    case milestone
 }

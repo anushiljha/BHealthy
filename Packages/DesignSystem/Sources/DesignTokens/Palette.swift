@@ -31,6 +31,16 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case islandCliff
     case islandWarn
     case islandWarnCliff
+    case sheet
+    case climbTile
+    case climbHill
+    case climbInk
+    case nudgeTile
+    case weightTile
+    case weightHill
+    case weightLine
+    case flag
+    case pole
 
     public func value(in appearance: Appearance) -> RGBA {
         let (light, dark) = pair
@@ -63,6 +73,16 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .islandCliff: (RGBA(hex: 0x3F7D1F), RGBA(hex: 0x5A7A2C))
         case .islandWarn: (RGBA(hex: 0xF6D3BF), RGBA(hex: 0xE8946A))
         case .islandWarnCliff: (RGBA(hex: 0xC2410C), RGBA(hex: 0x9A5230))
+        case .sheet: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0x262421))
+        case .climbTile: (RGBA(hex: 0xDDF3C8), RGBA(hex: 0x35452A))
+        case .climbHill: (RGBA(hex: 0xA5DA78), RGBA(hex: 0x5A7F35))
+        case .climbInk: (RGBA(hex: 0x2F6114), RGBA(hex: 0xC9F285))
+        case .nudgeTile: (RGBA(hex: 0xFFDFBF), RGBA(hex: 0x5C3F2A))
+        case .weightTile: (RGBA(hex: 0xCDECF6), RGBA(hex: 0x23474F))
+        case .weightHill: (RGBA(hex: 0x93D0E4), RGBA(hex: 0x35697A))
+        case .weightLine: (RGBA(hex: 0x1F6C86), RGBA(hex: 0xA9E0F0))
+        case .flag: (RGBA(hex: 0xFF7A59), RGBA(hex: 0xFF7A59))
+        case .pole: (RGBA(hex: 0x6B4B38), RGBA(hex: 0xF7F3EC))
         }
     }
 }
