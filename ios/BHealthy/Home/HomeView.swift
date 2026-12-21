@@ -20,6 +20,8 @@ struct HomeView: View {
     @State private var shown: Shown?
     @State private var isHopping = false
     @State private var hops = 0
+    /// The sheet has scrolled up to the clock, which then needs a plain ground.
+    @State private var isUnderClock = false
 
     /// What the hop animates between.
     private struct Shown: Equatable {
@@ -72,9 +74,11 @@ struct HomeView: View {
                             lifts: shown.lifts, flowersOpen: shown.flowers, hops: hops
                         )
                         sheet(model)
+                            .coversClock(topInset: proxy.safeAreaInsets.top, $isUnderClock)
                     }
                 }
                 .ignoresSafeArea(edges: .top)
+                .clockShade(isShown: isUnderClock, height: proxy.safeAreaInsets.top)
                 .background { backdrop(model.sky(hour: hour)) }
             }
         }
@@ -153,6 +157,31 @@ struct HomeView: View {
             }
             if model.isMilestone { Haptics.play(.milestone) }
             isHopping = false
+        }
+    }
+}
+
+extension View {
+    /// Says when this view, scrolling up, reaches the clock.
+    func coversClock(topInset: CGFloat, _ covers: Binding<Bool>) -> some View {
+        onGeometryChange(for: Bool.self) { proxy in
+            proxy.frame(in: .global).minY < topInset / 2
+        } action: { isCovering in
+            covers.wrappedValue = isCovering
+        }
+    }
+
+    /// A strip of the sheet's color behind the clock, so what scrolls under it
+    /// never runs into the time.
+    func clockShade(isShown: Bool, height: CGFloat) -> some View {
+        overlay(alignment: .top) {
+            Color.sheet
+                .frame(height: height)
+                .ignoresSafeArea(edges: .top)
+                .opacity(isShown ? 1 : 0)
+                .animation(Motion.crossfade, value: isShown)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 }
