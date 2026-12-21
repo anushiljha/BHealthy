@@ -109,7 +109,7 @@ private struct Example: Identifiable {
             example("5 · Week made", on: 2, lifts: [0, 2]),
             example("6 · Full week made", on: 4, lifts: [0, 2, 4]),
             example("7 · Done today", on: 0, lifts: [0]),
-            example("8 · Back after a break", on: 9, lifts: [0]),
+            example("8 · Back after a break", on: 11, lifts: [0, 2]),
             example("9 · Rest day", on: 1, lifts: [0]),
             example("10 · After a hard session", on: 2, lifts: [0], isHard: true),
             example("11 · New week", on: 0, lifts: [-3]),

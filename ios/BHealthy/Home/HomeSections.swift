@@ -275,6 +275,7 @@ private struct WeightTile: View {
                 Spacer(minLength: 0)
                 Button(loggedToday ? "Edit" : "Log", action: log)
                     .medallion(.small, .icon(.add))
+                    .fixedSize()
                     .accessibilityLabel(loggedToday ? "Edit today's body weight" : "Log body weight")
             }
             .padding([.horizontal, .top], Space.l)

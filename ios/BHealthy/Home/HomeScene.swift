@@ -32,9 +32,7 @@ struct HomeScene: View {
             VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(words.greeting(hour: hour))
                     .typeStyle(TypeScale.footnote)
-                Text(words.headline)
-                    .typeStyle(TypeScale.display)
-                    .accessibilityAddTraits(.isHeader)
+                headline(words.headline)
                 if let line = words.line {
                     Text(line)
                         .typeStyle(TypeScale.body)
@@ -52,14 +50,33 @@ struct HomeScene: View {
                 reached: min(lifts, model.target.full), flowersOpen: flowersOpen, hops: hops
             )
             .frame(width: layout.width, height: layout.height)
+            // The sleeping cat's Zs, over whichever sky.
+            .foregroundStyle(Color(colors.ink))
             // The top step's flag reaches up beside the words.
-            .padding(.top, -Space.l)
+            .padding(.top, -Space.xs)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(words.sceneSentence)
         }
         .frame(width: layout.width, alignment: .leading)
         .frame(minHeight: Sizes.scene + StepLayout.underSheet)
         .background { SkyView(sky: sky, trees: model.garden.trees) }
+    }
+}
+
+extension HomeScene {
+    /// Funnel's natural line is looser than the token's, and text can't be set
+    /// tighter than natural, so each line is its own text, pulled together.
+    private func headline(_ text: String) -> some View {
+        let token = TypeScale.display
+        return VStack(alignment: .leading, spacing: token.lineHeight - token.size * TypeToken.naturalLineRatio) {
+            ForEach(text.split(separator: "\n"), id: \.self) { line in
+                Text(line)
+                    .typeStyle(token)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text.replacing("\n", with: " "))
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -90,10 +107,12 @@ private struct WeekSteps: View {
             }
             if let note = words.groundNote {
                 Text(note)
-                    .typeStyle(TypeScale.tag.weighted(.heavy))
-                    .tracking(0)
+                    .typeStyle(TypeScale.micro.weighted(.heavy))
                     .foregroundStyle(Color(ground.reached.ink))
-                    .fixedSize()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    // Kept on the ground: past it the steps are pale.
+                    .frame(width: StepLayout.groundWidth - 12, alignment: .leading)
                     .offset(x: 9, y: layout.top(0) + 15)
             }
             cat

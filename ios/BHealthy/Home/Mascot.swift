@@ -31,6 +31,8 @@ struct Mascot: View {
     var body: some View {
         ZStack {
             layer("")
+            // A template, so its Zs take the color of the text around them.
+            if pose == .asleep { layer("-zs") }
             if pose == .waving { arm }
             if pose.hasOpenEyes { eyes }
         }

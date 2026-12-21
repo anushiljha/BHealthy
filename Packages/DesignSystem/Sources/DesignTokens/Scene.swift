@@ -163,7 +163,7 @@ public struct StepLayout: Sendable, Equatable {
     static let climb = 165.0
     static let highestRise = 55.0
     /// Room over the top step for its flag.
-    static let headroom = 84.0
+    static let headroom = 74.0
     /// The ground's depth down to the sheet, and what the sheet covers.
     public static let groundDepth = 36.0
     public static let underSheet = 32.0
@@ -212,7 +212,7 @@ public struct StepLayout: Sendable, Equatable {
     /// A pole's height: the good week's stands tall enough to be seen past the
     /// cat, and the full week's fits under the headline.
     public static let goodPole = 116.0
-    public static let fullPole = 74.0
+    public static let fullPole = 64.0
 }
 
 /// A staircase of values, scaled into a tile. Home's lift tiles draw it.
