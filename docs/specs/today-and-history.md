@@ -10,14 +10,13 @@ Names here follow the sample plan: Workout A, the main gym and the backup gym.
 
 ## Today
 
-The first tab. One card says what's next, and everything else stays small.
+The second tab, after [Home](home.md), which took over the last-session note and
+body weight. One card says what's next.
 
 From top to bottom:
 
 1. **Date and title.**
-2. **Mascot slot and a two-line note:** the last lift and what's next ("Last lift:
-   Workout C, Monday. A is up next."). The slot is empty until the mascot exists.
-3. **The workout card** (`surface`, `radius.card`):
+2. **The workout card** (`surface`, `radius.card`):
    - a `NEXT UP` tag and the plan week, with the week type when it isn't the
      default (`WEEK 1 · EASING IN`);
    - the workout's name, and a line with its supersets and minutes;
@@ -27,8 +26,7 @@ From top to bottom:
      each exercise's name either side. Tapping a name opens its history;
    - **Start**, a main button carrying the workout's letter;
    - **the lighter-week toggle**, which starts a picked lighter week.
-4. **Body weight:** one row, logged once a day from here.
-5. **Tab bar:** Today, Train, You.
+3. **Tab bar:** Home, Today, Train, You.
 
 ### States
 
@@ -142,6 +140,6 @@ above.
 wanted: tapping is quickest during a workout, and a list finds exercises that
 aren't on today's plan.
 
-**Today's extras:** the gym switch, body weight, the lighter-week toggle and the
-last-session note. The protein tally and step target from the build plan wait
-for their phases.
+**Today's extras:** the gym switch and the lighter-week toggle. Body weight and
+the last-session note were here first, and moved to Home. The protein tally and
+step target from the build plan wait for their phases.

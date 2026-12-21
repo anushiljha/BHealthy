@@ -135,7 +135,7 @@ Above the rest bar, the mascot stands beside a speech bubble (`surface`,
 
 The mascot acts out the next exercise's movement in a slow loop (`mascotDemo`)
 and holds still with Reduce Motion on. **v0.1 ships the bubble with an empty
-mascot slot**, as Today does, because the mascot isn't drawn yet. Picking a
+mascot slot**, because the final mascot isn't drawn yet. Picking a
 movement needs a movement pattern per exercise (pull, press, squat, hinge and so
 on), which the program spec gains when the mascot arrives.
 
