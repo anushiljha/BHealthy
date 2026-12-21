@@ -261,7 +261,7 @@ private struct WeekSteps: View {
 // MARK: - Shapes
 
 /// A step's front, with a rounded near corner.
-private struct StepFace: Shape {
+nonisolated private struct StepFace: Shape {
     let layout: StepLayout
     let index: Int
 
@@ -277,7 +277,7 @@ private struct StepFace: Shape {
 }
 
 /// The grass along a step's top, hanging over its face in soft scallops.
-private struct StepGrass: Shape {
+nonisolated private struct StepGrass: Shape {
     let layout: StepLayout
     let index: Int
 
@@ -323,7 +323,7 @@ nonisolated private struct StepEdge {
     }
 }
 
-private struct StepFlecks: Shape {
+nonisolated private struct StepFlecks: Shape {
     let layout: StepLayout
     let index: Int
 
@@ -340,7 +340,7 @@ private struct StepFlecks: Shape {
     }
 }
 
-private struct FlagPole: Shape {
+nonisolated private struct FlagPole: Shape {
     let x: Double
     let foot: Double
     let height: Double
@@ -354,7 +354,7 @@ private struct FlagPole: Shape {
 }
 
 /// A waving flag, 40 wide.
-private struct SceneFlag: Shape {
+nonisolated private struct SceneFlag: Shape {
     let x: Double
     let top: Double
 

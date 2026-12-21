@@ -171,7 +171,7 @@ private struct ClimbTile: View {
 }
 
 /// Flat steps joined by short risers with rounded corners.
-private struct StaircaseShape: Shape {
+nonisolated private struct StaircaseShape: Shape {
     let heights: [Double]
     let landing: Double
     let isFilled: Bool
