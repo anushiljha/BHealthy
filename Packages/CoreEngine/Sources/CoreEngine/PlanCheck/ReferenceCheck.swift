@@ -1,6 +1,6 @@
 /// The checks a schema can't express, the same as `check_references` in
 /// `tools/validate_plan.py`: ids that must exist, ids used twice, `[min, max]`
-/// pairs in the wrong order, exactly one default gym, and the warnings.
+/// pairs in the wrong order, a week's floor above its full mark, exactly one default gym, and the warnings.
 ///
 /// They run only on a plan the schema passed, so every required key is there
 /// with the right type.
@@ -37,6 +37,10 @@ struct ReferenceCheck {
         let weekTypeIDs = ids(weekTypes, under: [.key("weeks"), .key("types")])
 
         checkPairs(plan, at: [])
+
+        if let floor = plan["weekly_target"]?["floor"]?.int, let full = plan["weekly_target"]?["full"]?.int, floor > full {
+            error([.key("weekly_target")], "floor \(floor) is above full \(full)")
+        }
 
         // Phases and the rotation.
         var inRotation: Set<String> = []

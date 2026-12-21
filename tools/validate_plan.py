@@ -165,6 +165,10 @@ def check_references(plan: dict[str, Any], report: Report) -> None:
 
     _check_pairs(plan, "$", report)
 
+    weekly = plan.get("weekly_target")
+    if weekly and weekly["floor"] > weekly["full"]:
+        report.error("$.weekly_target", f"floor {weekly['floor']} is above full {weekly['full']}")
+
     # Phases and the rotation.
     in_rotation: set[str] = set()
     for p_index, phase in enumerate(plan["phases"]):

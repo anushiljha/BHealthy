@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/anushiljha/BHealthy/blob/main/docs/specs/program.schema.json",
-  "title": "BHealthy program spec 1.0",
+  "title": "BHealthy program spec 1.1",
   "description": "A training plan the app can import. The rules are explained in program-spec.md next to this file. Checks that need the whole file, such as ids that must exist, live in tools/validate_plan.py.",
   "type": "object",
   "additionalProperties": false,
@@ -14,7 +14,7 @@
     },
     "spec_version": {
       "description": "The version of this format the file is written in.",
-      "enum": ["1.0"]
+      "enum": ["1.0", "1.1"]
     },
     "name": { "$ref": "#/$defs/name" },
     "notes": { "$ref": "#/$defs/notes" },
@@ -28,6 +28,16 @@
       "minimum": 1,
       "maximum": 60,
       "default": 7
+    },
+    "weekly_target": {
+      "description": "Lifts a week, Monday to Sunday: floor makes a good week, full a full one. Left out, full is one pass through the phase's rotation, up to 6, and floor is one below it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["floor", "full"],
+      "properties": {
+        "floor": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "full": { "type": "integer", "minimum": 1, "maximum": 6 }
+      }
     },
     "phases": {
       "description": "Blocks of the plan, each with its own rotation. The first phase is where you start; later ones are switched to by hand.",

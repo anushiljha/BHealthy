@@ -10,6 +10,8 @@ public struct Program: Decodable, Sendable {
     public let notes: String?
     public let units: String
     public let restartAfterDaysOff: Int?
+    /// Lifts a week, from version 1.1 on. `target(in:)` fills it in.
+    public let weeklyTarget: WeeklyTarget?
     public let phases: [Phase]
     public let weeks: Weeks
     public let progression: Progression

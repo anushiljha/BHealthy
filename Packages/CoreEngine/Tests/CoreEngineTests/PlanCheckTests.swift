@@ -194,8 +194,18 @@ struct PlanCheckTests {
     }
 
     @Test func anUnknownMinorVersionFails() throws {
-        let problems = try Sample.problems { $0.set([.key("spec_version")], to: .string("1.1")) }
-        #expect(problems == ["spec_version: should be “1.0”"])
+        let problems = try Sample.problems { $0.set([.key("spec_version")], to: .string("1.9")) }
+        #expect(problems == ["spec_version: should be one of “1.0”, “1.1”"])
+    }
+
+    @Test func aWeeklyTargetIsOptionalAndItsFloorStaysUnderFull() throws {
+        let without = try Sample.problems { plan in
+            plan.set([.key("weekly_target")], to: nil)
+            plan.set([.key("spec_version")], to: .string("1.0"))
+        }
+        #expect(without.isEmpty)
+        let problems = try Sample.problems { $0.set([.key("weekly_target"), .key("floor")], to: try json("4")) }
+        #expect(problems == ["weekly_target: floor 4 is above full 3"])
     }
 
     @Test func everyProblemIsListedInFileOrder() throws {

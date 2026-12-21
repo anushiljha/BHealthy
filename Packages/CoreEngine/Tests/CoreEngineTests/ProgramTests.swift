@@ -14,7 +14,8 @@ struct ProgramTests {
         let data = try Data(contentsOf: repoRoot.appendingPathComponent("samples/sample-plan.json"))
         let program = try Program.decode(from: data)
 
-        #expect(program.specVersion == "1.0")
+        #expect(program.specVersion == "1.1")
+        #expect(program.weeklyTarget == WeeklyTarget(floor: 2, full: 3))
         #expect(program.restartDays == 7)
         #expect(program.phases.first?.rotation == ["a", "b", "c"])
         #expect(program.defaultGym?.id == "main")

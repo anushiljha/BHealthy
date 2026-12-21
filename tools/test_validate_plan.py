@@ -144,6 +144,23 @@ def test_unused_exercise_only_warns(plan: dict[str, Any]) -> None:
     assert any("'front-squat' is never used" in w for w in report.warnings)
 
 
+def test_weekly_target_is_optional(plan: dict[str, Any]) -> None:
+    del plan["weekly_target"]
+    plan["spec_version"] = "1.0"
+    assert errors_for(plan) == []
+
+
+@pytest.mark.parametrize("target", [{"floor": 0, "full": 3}, {"floor": 2, "full": 7}, {"floor": 2}])
+def test_weekly_target_out_of_shape_fails(plan: dict[str, Any], target: dict[str, int]) -> None:
+    plan["weekly_target"] = target
+    assert errors_for(plan)
+
+
+def test_weekly_floor_above_full_fails(plan: dict[str, Any]) -> None:
+    plan["weekly_target"] = {"floor": 3, "full": 2}
+    assert errors_for(plan) == ["$.weekly_target: floor 3 is above full 2"]
+
+
 def test_newer_spec_version_fails(plan: dict[str, Any]) -> None:
     plan["spec_version"] = "2.0"
     assert errors_for(plan)
