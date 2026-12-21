@@ -4,8 +4,9 @@ Everything the app keeps lives in one SQLite file: the plans you imported, every
 session with its sets and drops, body weight and your settings. Only
 `Packages/Persistence` opens it (see [decision record 2](adr/0002-sqlite-with-grdb.md)).
 The tables are written by hand in SQL, in numbered migrations that are never
-edited once shipped. This page describes migration 1, in
-`Packages/Persistence/Sources/Persistence/Migrations/Migration1.swift`.
+edited once shipped. This page describes migrations 1 and 2, in
+`Packages/Persistence/Sources/Persistence/Migrations/`. Migration 2 only adds two
+columns to `settings`: `your_name` and `goal_weight`.
 
 ## The tables at a glance
 
@@ -93,6 +94,8 @@ erDiagram
         TEXT picked_week_type
         INTEGER picked_week_left
         TEXT last_backup_at
+        TEXT your_name
+        REAL goal_weight
     }
 ```
 
@@ -212,6 +215,8 @@ Its columns are typed and checked like any table's:
 | `gym`, `gym_day` | The gym picked on Today and the day it was picked. On another day, or when empty, it's the plan's default gym |
 | `picked_week_type`, `picked_week_left` | A week type picked by hand, such as a lighter week, and the sessions it has left, as the rules engine counts them |
 | `last_backup_at` | When the last backup left the phone, for "Last backup 9 days ago". In a backup file, when that backup was made |
+| `your_name` | For Home's greeting, 1 to 40 characters; empty leaves it out |
+| `goal_weight` | Pounds, above 0, for the flag on Home's body-weight line |
 
 The pairs are checked together: a gym needs its day, and a picked week needs its
 count.
@@ -279,7 +284,8 @@ each rule above: the tables and the file's id, one settings row, one open sessio
 only finished sessions deleted, real calendar days, single targets, no duplicate
 set numbers, typed columns, foreign keys that refuse orphans and protect history,
 deleting a session taking its sets and drops with it, one body weight a day, and
-each query path's index. These tests need Apple's SQLite build of GRDB, so they
+each query path's index. Another test runs migration 2 on a version 1 database and
+checks that its rows are unchanged. These tests need Apple's SQLite build of GRDB, so they
 run in the macOS CI job.
 
 ## How these were chosen
