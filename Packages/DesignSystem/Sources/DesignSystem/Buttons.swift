@@ -69,6 +69,7 @@ private struct MedallionButtonBody<Label: View>: View {
     let isPressed: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var taps = 0
 
     var body: some View {
@@ -84,8 +85,10 @@ private struct MedallionButtonBody<Label: View>: View {
                         .foregroundStyle(kind == .main ? colors.label : .inkSoft)
                 }
             }
-            .lineLimit(1)
+            // At the accessibility text sizes the button grows instead of cutting off.
+            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             .truncationMode(.tail)
+            .padding(.vertical, Space.xs)
             .frame(maxWidth: .infinity, alignment: .leading)
             if let trailing {
                 trailing.image()
@@ -106,7 +109,7 @@ private struct MedallionButtonBody<Label: View>: View {
         }
         .padding(.leading, (height - medallionSize) / 2)
         .padding(.trailing, Space.l)
-        .frame(height: height)
+        .frame(minHeight: height)
         .frame(maxWidth: kind == .small ? nil : .infinity)
         .background(colors.fill, in: shape)
         .contentShape(shape)
