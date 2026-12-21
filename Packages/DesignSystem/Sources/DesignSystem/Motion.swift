@@ -38,6 +38,14 @@ public enum Motion {
     /// The scroll to the set you tapped.
     public static var scrollToSet: Animation { .smooth(duration: 0.35) }
 
+    /// The cat hops up to its new step, and the step brightens.
+    public static var hop: Animation { .smooth(duration: hopDuration) }
+    public static let hopDuration = 0.6
+    /// A flower opens as the cat lands.
+    public static var bloom: Animation { .bouncy(duration: 0.5, extraBounce: 0.1) }
+    /// The cat blinks about this often, in seconds.
+    public static let blinkEvery = 7.0
+
     /// The animation to run, or nil to jump straight to the end, when Reduce
     /// Motion is on.
     public static func allowed(_ animation: Animation, reduceMotion: Bool) -> Animation? {

@@ -12,6 +12,13 @@ public struct AppSettings: Sendable, Equatable {
     /// A week type picked by hand, such as a lighter week, and its sessions left.
     public let pickedWeek: WeekPick?
     public let lastBackupAt: Date?
+    /// For Home's greeting; nil leaves it out.
+    public let yourName: String?
+    /// Pounds, for the flag on Home's body-weight line.
+    public let goalWeight: Double?
+
+    /// The longest name the greeting has room for.
+    public static let nameLimit = 40
 
     /// The gym picked for `day`, or nil when the plan's default applies.
     public func gym(on day: Day) -> String? {
@@ -51,6 +58,26 @@ extension AppDatabase {
         }
     }
 
+    /// Saves your name, trimmed and cut to the limit. Nothing typed clears it.
+    public func setYourName(_ name: String) async throws {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        // SQLite counts code points, so the cut does too.
+        let kept = String(String.UnicodeScalarView(trimmed.unicodeScalars.prefix(AppSettings.nameLimit)))
+        try await writer.write { db in
+            try db.execute(
+                sql: "UPDATE settings SET your_name = ? WHERE id = 1",
+                arguments: [kept.isEmpty ? nil : kept]
+            )
+        }
+    }
+
+    /// Saves the goal weight in pounds, or clears it with nil.
+    public func setGoalWeight(_ pounds: Double?) async throws {
+        try await writer.write { db in
+            try db.execute(sql: "UPDATE settings SET goal_weight = ? WHERE id = 1", arguments: [pounds])
+        }
+    }
+
     /// Your weight steps where they differ from the plan's: by gym, then exercise.
     public func weightSteps() async throws -> [String: [String: Double]] {
         try await writer.read { db in try Self.weightSteps(db) }
@@ -58,7 +85,8 @@ extension AppDatabase {
 
     static func settings(_ db: Database) throws -> AppSettings {
         guard let row = try Row.fetchOne(db, sql: """
-            SELECT phase, gym, gym_day, picked_week_type, picked_week_left, last_backup_at
+            SELECT phase, gym, gym_day, picked_week_type, picked_week_left, last_backup_at,
+                   your_name, goal_weight
             FROM settings WHERE id = 1
             """) else {
             throw DatabaseError(message: "The settings row is missing.")
@@ -75,7 +103,9 @@ extension AppDatabase {
             gym: row["gym"],
             gymDay: gymDay.flatMap(Day.init(isoText:)),
             pickedWeek: pick,
-            lastBackupAt: row["last_backup_at"]
+            lastBackupAt: row["last_backup_at"],
+            yourName: row["your_name"],
+            goalWeight: row["goal_weight"]
         )
     }
 

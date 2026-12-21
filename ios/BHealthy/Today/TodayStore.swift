@@ -3,9 +3,10 @@ import Foundation
 import Observation
 import Persistence
 
-/// What Today shows and the choices made on it: the gym, the lighter week,
-/// the restart answer and body weight. The card itself comes from the rules
-/// engine each time it's drawn, from the latest snapshot of the database.
+/// What Home and Today show and the choices made on them: the gym, the lighter
+/// week, the restart answer, body weight, your name and goal. The card and
+/// Home's moment come from the rules engine each time they're drawn, from the
+/// latest snapshot of the database.
 @Observable
 final class TodayStore {
     private(set) var snapshot: TodaySnapshot?
@@ -46,10 +47,11 @@ final class TodayStore {
         snapshot?.settings.gym(on: today).flatMap { program.gym($0) } ?? program.defaultGym ?? program.gyms[0]
     }
 
-    func card(for program: Program) -> TodayCard {
+    /// What the engine works Today's card and Home's moment out from.
+    func input(for program: Program) -> TodayInput {
         let gym = self.gym(in: program)
         let answer = restartAnswer.flatMap { $0.day == today ? $0.answer : nil }
-        let input = TodayInput(
+        return TodayInput(
             phase: phase(in: program),
             gym: gym,
             history: snapshot?.finished.map(\.logged) ?? [],
@@ -59,11 +61,13 @@ final class TodayStore {
             restartAnswer: answer,
             steps: snapshot?.weightSteps[gym.id] ?? [:]
         )
-        return RulesEngine(program: program).today(input)
     }
 
-    /// The last finished session, for the mascot's note.
-    var lastSession: StoredSession? {
+    func card(for program: Program) -> TodayCard {
+        RulesEngine(program: program).today(input(for: program))
+    }
+
+    private var lastSession: StoredSession? {
         snapshot?.finished.last { $0.logged.counts }
     }
 
@@ -85,6 +89,25 @@ final class TodayStore {
     func startPickedWeek(_ type: WeekType, in phase: Phase) async {
         await save { database in
             try await database.setPickedWeek(.start(type.id, in: phase))
+        }
+    }
+
+    /// Picks a week type for some sessions, such as one lighter one, or undoes it.
+    func setPickedWeek(_ pick: WeekPick?) async {
+        await save { database in
+            try await database.setPickedWeek(pick)
+        }
+    }
+
+    func setYourName(_ name: String) async {
+        await save { database in
+            try await database.setYourName(name)
+        }
+    }
+
+    func setGoalWeight(_ pounds: Double?) async {
+        await save { database in
+            try await database.setGoalWeight(pounds)
         }
     }
 

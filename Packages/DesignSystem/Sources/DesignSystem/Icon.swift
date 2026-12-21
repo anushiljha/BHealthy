@@ -22,6 +22,7 @@ public enum Icon: String, Sendable, CaseIterable {
     case delete = "trash"
     case importPlan = "file-arrow-down"
     case train = "barbell"
+    case home = "house"
     case today = "calendar-check"
     case you = "user-circle"
     case about = "info"
@@ -38,7 +39,7 @@ public enum Icon: String, Sendable, CaseIterable {
     public var weights: [Weight] {
         switch self {
         case .train: [.regular, .fill, .duotone]
-        case .today, .you, .lighterWeek: [.regular, .fill]
+        case .home, .today, .you, .lighterWeek: [.regular, .fill]
         case .importPlan: [.regular, .duotone]
         default: [.regular]
         }

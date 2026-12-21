@@ -5,7 +5,7 @@ rest, cues, swaps, drop-set rules, gyms, warm-ups and how effort changes week by
 week. A plan is written once as a JSON file, checked, and imported on the phone.
 The app never parses a plan from prose.
 
-This is version 1.0. It covers lifting only, which is all v0.1 needs.
+This is version 1.1. It covers lifting only, which is all v0.1 needs.
 
 | File | What it is |
 | --- | --- |
@@ -19,10 +19,11 @@ This is version 1.0. It covers lifting only, which is all v0.1 needs.
 
 | Key | Holds | Needed |
 | --- | --- | --- |
-| `spec_version` | `"1.0"` | Yes |
+| `spec_version` | `"1.1"`, or `"1.0"` for a file without `weekly_target` | Yes |
 | `name`, `notes` | The plan's name, and anything to show but not compute | Name |
 | `units` | `"lb"`; pounds are the only unit for now | Yes |
 | `restart_after_days_off` | Days off before the app asks to restart the rotation; 7 if left out | No |
+| `weekly_target` | Lifts a week, Monday to Sunday: `floor` makes a good week and `full` a full one, each 1 to 6. Left out, `full` is one pass through the phase's rotation, up to 6, and `floor` one below it | No |
 | `phases` | Parts of the plan, each with its own rotation of workouts | Yes |
 | `weeks` | How sets and effort change from week to week | Yes |
 | `progression` | When to add weight, and when to back off | Yes |
@@ -200,7 +201,7 @@ These were decided for the app, so no plan file can change them:
 ## Versions
 
 `spec_version` is major.minor. A minor version only adds optional fields, so
-older files stay valid. A major version may change or remove fields, and the app
+older files stay valid; 1.1 added `weekly_target`. A major version may change or remove fields, and the app
 refuses a major version it doesn't know, saying why.
 
 Unknown keys are errors, so a typo such as `"repz"` fails loudly instead of being

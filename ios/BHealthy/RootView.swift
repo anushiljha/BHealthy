@@ -2,15 +2,17 @@ import DesignSystem
 import DesignTokens
 import SwiftUI
 
-/// The three tabs, once the database is open.
+/// The four tabs, once the database is open.
 struct RootView: View {
     private enum TabName: Hashable {
-        case today, train, you
+        case home, today, train, you
     }
 
     @Environment(PlanStore.self) private var store
     @Environment(BackupStore.self) private var backup
-    @State private var tab = TabName.today
+    @Environment(TodayStore.self) private var today
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var tab = TabName.home
 
     var body: some View {
         // At the root, so Today's Back up now and the You tab share one sheet.
@@ -36,6 +38,9 @@ struct RootView: View {
             .background(.page)
         case .ready:
             TabView(selection: $tab) {
+                HomeView(openToday: { tab = .today })
+                    .tabItem { tabLabel("Home", .home, for: .home) }
+                    .tag(TabName.home)
                 TodayView()
                     .tabItem { tabLabel("Today", .today, for: .today) }
                     .tag(TabName.today)
@@ -47,6 +52,13 @@ struct RootView: View {
                     .tag(TabName.you)
             }
             .tint(.ink)
+            // Home and Today share one read, again whenever a new plan version
+            // arrives, since it can reset settings.
+            .task(id: store.stored?.id) { await today.refresh() }
+            .onChange(of: scenePhase) { _, phase in
+                // Back from the background: the day may have turned over.
+                if phase == .active { Task { await today.refresh() } }
+            }
             .planImportFlow()
         }
     }

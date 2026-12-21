@@ -1,9 +1,10 @@
 {
   "$schema": "../docs/specs/program.schema.json",
-  "spec_version": "1.0",
+  "spec_version": "1.1",
   "name": "Sample plan: three-day full body",
   "notes": "An invented plan for trying out BHealthy's importer. It isn't written for anyone in particular, so pick weights you can lift with clean form.",
   "units": "lb",
+  "weekly_target": { "floor": 2, "full": 3 },
 
   "phases": [
     { "id": "full-body", "name": "Three-day full body", "rotation": ["a", "b", "c"] }

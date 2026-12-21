@@ -23,27 +23,6 @@ struct TodayWords {
         program.workout(rotationWorkout)?.letter ?? "?"
     }
 
-    // MARK: The mascot's note
-
-    /// Two lines beside the mascot: what happened last, and what's next.
-    func note(for card: TodayCard, lastSession: LoggedSession?) -> (String, String) {
-        let lastLift = lastSession.map { "Last lift: \(workoutName($0.workout)), \($0.day.spoken(from: today))." }
-        switch card {
-        case .ready(let next):
-            guard let lastLift else {
-                return ("Nothing logged yet.", "\(workoutName(next.workout)) is up first.")
-            }
-            return (lastLift, "\(workoutName(next.workout)) is up next.")
-        case .restart(let question, _):
-            return ("Hey, welcome back.", lastLift ?? "It's been \(question.daysSinceLastSession) days.")
-        case .doneToday(let done):
-            return ("\(workoutName(done.session.workout)), done. Nice.",
-                    "\(workoutName(done.next.workout)) is next, whenever you're ready.")
-        case .sessionOpen(let session, _):
-            return ("\(workoutName(session.workout)) is still going.", "Pick it up where you left off.")
-        }
-    }
-
     // MARK: The card
 
     /// The capitals at the card's top left.
@@ -51,7 +30,10 @@ struct TodayWords {
         switch card {
         case .ready(let next):
             if let pick = next.pick {
-                return "\(next.week.type.name) · \(pick.sessionsLeft) left"
+                // One lighter workout isn't a week.
+                let name = next.week.type.name
+                let shown = pick.sessionsLeft == 1 && name.hasSuffix(" week") ? String(name.dropLast(5)) : name
+                return "\(shown) · \(pick.sessionsLeft) left"
             }
             return "Next up"
         case .restart: return "After a break"

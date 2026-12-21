@@ -4,7 +4,7 @@ import Testing
 struct AppDatabaseTests {
     @Test func aNewDatabaseOpens() throws {
         let database = try AppDatabase.inMemory()
-        #expect(try database.completedMigrations() == ["v1"])
+        #expect(try database.completedMigrations() == ["v1", "v2"])
     }
 
     @Test func everyMigrationRunsOnOpen() throws {

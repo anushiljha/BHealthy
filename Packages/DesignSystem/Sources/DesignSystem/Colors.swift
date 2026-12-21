@@ -13,6 +13,14 @@ extension Color {
     }
 }
 
+extension Color {
+    /// A fixed color, for the scene's skies and steps, which pick their own
+    /// light or dark version.
+    public init(_ rgba: RGBA) {
+        self.init(.sRGB, red: rgba.red, green: rgba.green, blue: rgba.blue, opacity: rgba.alpha)
+    }
+}
+
 extension ShapeStyle where Self == Color {
     public static var page: Color { Color(token: .page) }
     public static var surface: Color { Color(token: .surface) }
@@ -38,6 +46,16 @@ extension ShapeStyle where Self == Color {
     public static var islandCliff: Color { Color(token: .islandCliff) }
     public static var islandWarn: Color { Color(token: .islandWarn) }
     public static var islandWarnCliff: Color { Color(token: .islandWarnCliff) }
+    public static var sheet: Color { Color(token: .sheet) }
+    public static var climbTile: Color { Color(token: .climbTile) }
+    public static var climbHill: Color { Color(token: .climbHill) }
+    public static var climbInk: Color { Color(token: .climbInk) }
+    public static var nudgeTile: Color { Color(token: .nudgeTile) }
+    public static var weightTile: Color { Color(token: .weightTile) }
+    public static var weightHill: Color { Color(token: .weightHill) }
+    public static var weightLine: Color { Color(token: .weightLine) }
+    public static var flag: Color { Color(token: .flag) }
+    public static var pole: Color { Color(token: .pole) }
 }
 
 extension View {

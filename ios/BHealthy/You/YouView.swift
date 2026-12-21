@@ -4,7 +4,7 @@ import DesignTokens
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The plan and its phase, backup and restore, and the app.
+/// The plan and its phase, your name and goal, backup and restore, and the app.
 struct YouView: View {
     @Environment(PlanStore.self) private var plans
     @Environment(TodayStore.self) private var today
@@ -24,11 +24,13 @@ struct YouView: View {
                     } else {
                         NoPlanCard()
                     }
+                    ProfileCard()
                     backupCard
                     aboutCard
                 }
                 .pageInsets()
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(.page)
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
@@ -178,6 +180,11 @@ struct YouView: View {
                 TodayStatesGallery()
             } label: {
                 linkRow("Today's states", icon: .today)
+            }
+            NavigationLink {
+                HomeMomentsGallery()
+            } label: {
+                linkRow("Home's moments", icon: .home)
             }
             #endif
         }

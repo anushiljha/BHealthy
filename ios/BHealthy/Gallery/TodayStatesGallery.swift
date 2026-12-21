@@ -20,8 +20,6 @@ struct TodayStatesGallery: View {
                         VStack(alignment: .leading, spacing: Space.m) {
                             CardTag(example.name)
                             let words = TodayWords(program: program, today: example.today)
-                            let note = words.note(for: example.card, lastSession: example.lastSession)
-                            MascotNote(first: note.0, second: note.1)
                             WorkoutCard(
                                 card: example.card, words: words, gym: example.gym, minutesToday: 52,
                                 backupReminder: .lastBackup(daysAgo: 9)
@@ -53,7 +51,6 @@ private struct Example: Identifiable {
     let card: TodayCard
     let gym: Gym
     let today: Day
-    let lastSession: LoggedSession?
 
     var id: String { name }
 
@@ -93,8 +90,7 @@ private struct Example: Identifiable {
                 openSession: open, today: today, pick: pick
             )
             return Example(
-                name: name, card: engine.today(input), gym: gym ?? main,
-                today: today, lastSession: history.last
+                name: name, card: engine.today(input), gym: gym ?? main, today: today
             )
         }
 
@@ -105,6 +101,7 @@ private struct Example: Identifiable {
         ]
         if let lighter = engine.pickableWeekTypes.first {
             examples.append(example("Lighter week", history: threeWeeksIn, pick: .start(lighter.id, in: phase)))
+            examples.append(example("One lighter workout", history: threeWeeksIn, pick: WeekPick(type: lighter.id, sessionsLeft: 1)))
         }
         if program.gyms.count > 1, let other = program.gyms.first(where: { $0.id != main.id }) {
             examples.append(example("At \(other.name)", history: threeWeeksIn, gym: other))

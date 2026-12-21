@@ -8,6 +8,7 @@ the same plan from [`sample-plan.json`](sample-plan.json).
 
 - Three lifting days a week, run as a rotation: A, then B, then C, whatever the
   weekday.
+- Two lifts make a good week, three a full one.
 - Each day is four supersets plus a core finisher, about 50 minutes.
 - Eight weeks. Week 1 starts with your first logged session.
 - Weights are in pounds: dumbbells per hand, machines as the total on the stack.

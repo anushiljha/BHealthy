@@ -25,6 +25,17 @@ extension AppDatabase {
         }
     }
 
+    /// Every day's weight, oldest first. A year is 365 small rows.
+    static func weighIns(_ db: Database) throws -> [WeighIn] {
+        try Row.fetchAll(db, sql: "SELECT day, pounds FROM body_weight ORDER BY day").map { row in
+            let dayText: String = row["day"]
+            guard let day = Day(isoText: dayText) else {
+                throw DatabaseError(message: "A body-weight entry has the day \(dayText), which isn't a date.")
+            }
+            return WeighIn(day: day, pounds: row["pounds"])
+        }
+    }
+
     static func latestBodyWeight(_ db: Database) throws -> BodyWeightEntry? {
         guard let row = try Row.fetchOne(
             db, sql: "SELECT day, pounds, logged_at FROM body_weight ORDER BY day DESC LIMIT 1"
@@ -37,7 +48,7 @@ extension AppDatabase {
     }
 }
 
-/// Everything Today reads, in one read so the pieces agree with each other.
+/// Everything Home and Today read, in one read so the pieces agree with each other.
 public struct TodaySnapshot: Sendable, Equatable {
     public let settings: AppSettings
     public let finished: [StoredSession]
@@ -45,6 +56,8 @@ public struct TodaySnapshot: Sendable, Equatable {
     /// By gym, then exercise.
     public let weightSteps: [String: [String: Double]]
     public let latestBodyWeight: BodyWeightEntry?
+    /// Every day's weight, oldest first.
+    public let weighIns: [WeighIn]
 }
 
 extension AppDatabase {
@@ -55,7 +68,8 @@ extension AppDatabase {
                 finished: try Self.finishedSessions(db),
                 open: try Self.openSession(db),
                 weightSteps: try Self.weightSteps(db),
-                latestBodyWeight: try Self.latestBodyWeight(db)
+                latestBodyWeight: try Self.latestBodyWeight(db),
+                weighIns: try Self.weighIns(db)
             )
         }
     }
