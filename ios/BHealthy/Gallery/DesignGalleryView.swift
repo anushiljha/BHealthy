@@ -136,6 +136,7 @@ private extension HapticMoment {
         case .supersetDone: "Superset done"
         case .restOver: "Rest over"
         case .workoutSaved: "Workout saved"
+        case .milestone: "Milestone"
         }
     }
 }

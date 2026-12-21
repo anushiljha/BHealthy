@@ -51,9 +51,10 @@ struct Mascot: View {
     }
 
     private var eyes: some View {
-        layer("-eyes")
+        let pivot = anchor(x: 70, y: 70)
+        return layer("-eyes")
             .keyframeAnimator(initialValue: CGFloat(1), trigger: blinks) { eyes, open in
-                eyes.scaleEffect(y: open, anchor: anchor(x: 70, y: 70))
+                eyes.scaleEffect(y: open, anchor: pivot)
             } keyframes: { _ in
                 KeyframeTrack {
                     CubicKeyframe(0.08, duration: 0.09)
@@ -64,9 +65,10 @@ struct Mascot: View {
 
     /// Waves twice when the pose appears.
     private var arm: some View {
-        layer("-arm")
+        let pivot = anchor(x: 95, y: 113)
+        return layer("-arm")
             .keyframeAnimator(initialValue: Double.zero, trigger: waves) { arm, degrees in
-                arm.rotationEffect(.degrees(degrees), anchor: anchor(x: 95, y: 113))
+                arm.rotationEffect(.degrees(degrees), anchor: pivot)
             } keyframes: { _ in
                 KeyframeTrack {
                     CubicKeyframe(-8, duration: 0.25)

@@ -283,7 +283,7 @@ private struct StepGrass: Shape {
 }
 
 /// The line both share: up the near edge, round the corner, and along the top.
-private struct StepEdge {
+nonisolated private struct StepEdge {
     let left: Double
     let right: Double
     let top: Double
