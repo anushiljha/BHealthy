@@ -1,3 +1,14 @@
+/// A point on a chart, from its top left.
+public struct ChartPoint: Sendable, Equatable {
+    public let x: Double
+    public let y: Double
+
+    public init(_ x: Double, _ y: Double) {
+        self.x = x
+        self.y = y
+    }
+}
+
 /// The staircase chart on an exercise's history: where every session, riser
 /// and label goes, in points from the chart's top left. From the round 11
 /// mockup (docs/specs/today-and-history.md).
@@ -16,9 +27,9 @@ public struct ClimbChart: Sendable, Equatable {
 
     /// One piece of a line, from where the last one ended.
     public enum Piece: Sendable, Equatable {
-        case move(IslandPoint)
-        case line(IslandPoint)
-        case curve(to: IslandPoint, control: IslandPoint)
+        case move(ChartPoint)
+        case line(ChartPoint)
+        case curve(to: ChartPoint, control: ChartPoint)
     }
 
     /// A label's place: the edge it's set from, and its top.
@@ -77,9 +88,9 @@ public struct ClimbChart: Sendable, Equatable {
 
     public let width: Double
     /// The middle of each session's bead.
-    public let beads: [IslandPoint]
+    public let beads: [ChartPoint]
     /// The middle of next time's bead.
-    public let nextBead: IslandPoint
+    public let nextBead: ChartPoint
     /// How far apart sessions sit, which is also how wide each one's tap area is.
     public let spacing: Double
     /// Beads shrink as sessions crowd, so the whole climb always fits.
@@ -95,7 +106,7 @@ public struct ClimbChart: Sendable, Equatable {
     /// The stairs closed down to `base`.
     public let fill: [Piece]
     /// The dotted stem over each lighter-week bead, top then bottom.
-    public let stems: [[IslandPoint]]
+    public let stems: [[ChartPoint]]
     /// Nil when the weight is back where it started, or never moved.
     public let startLabel: Label?
     /// Nil when `isLevel`, since `nextLabel` then says both.
@@ -123,26 +134,26 @@ public struct ClimbChart: Sendable, Equatable {
 
         // A lighter-week bead hangs from the tread it interrupts: the latest
         // one before it, or the first one after when there's none.
-        var beads: [IslandPoint] = []
-        var stems: [[IslandPoint]] = []
+        var beads: [ChartPoint] = []
+        var stems: [[ChartPoint]] = []
         var tread = onLine.first.map { y(sessions[$0].weight) } ?? y(next)
         let beadSize = min(Sizes.historyBead, max(Self.smallestBead, spacing - 2))
         for (index, session) in sessions.enumerated() {
             guard session.isAside else {
                 tread = y(session.weight)
-                beads.append(IslandPoint(x(index), tread))
+                beads.append(ChartPoint(x(index), tread))
                 continue
             }
-            let bead = IslandPoint(x(index), min(tread + Self.dip, Self.lowestDip))
+            let bead = ChartPoint(x(index), min(tread + Self.dip, Self.lowestDip))
             beads.append(bead)
-            stems.append([IslandPoint(bead.x, tread + 4), IslandPoint(bead.x, bead.y - beadSize / 2 - 2)])
+            stems.append([ChartPoint(bead.x, tread + 4), ChartPoint(bead.x, bead.y - beadSize / 2 - 2)])
         }
-        let nextBead = IslandPoint(x(sessions.count), y(next))
+        let nextBead = ChartPoint(x(sessions.count), y(next))
 
         let treads = onLine.map { beads[$0] }
         var line: [Piece] = []
         if let first = treads.first {
-            line.append(.move(IslandPoint(Self.startX, first.y)))
+            line.append(.move(ChartPoint(Self.startX, first.y)))
             for (from, to) in zip(treads, treads.dropFirst()) {
                 line += Self.step(from: from, to: to, spacing: spacing)
             }
@@ -150,9 +161,9 @@ public struct ClimbChart: Sendable, Equatable {
         }
         var fill = line
         if let last = treads.last {
-            fill.append(.line(IslandPoint(last.x + 10, last.y)))
-            fill.append(.line(IslandPoint(last.x + 10, Self.base)))
-            fill.append(.line(IslandPoint(Self.startX, Self.base)))
+            fill.append(.line(ChartPoint(last.x + 10, last.y)))
+            fill.append(.line(ChartPoint(last.x + 10, Self.base)))
+            fill.append(.line(ChartPoint(Self.startX, Self.base)))
         }
 
         self.width = width
@@ -226,23 +237,23 @@ public struct ClimbChart: Sendable, Equatable {
 
     /// Along the tread, then up or down a riser with rounded corners halfway
     /// into the last gap, then on to `to`.
-    private static func step(from: IslandPoint, to: IslandPoint, spacing: Double) -> [Piece] {
+    private static func step(from: ChartPoint, to: ChartPoint, spacing: Double) -> [Piece] {
         guard from.y != to.y else { return [.line(to)] }
         let x = to.x - spacing / 2
         let radius = min(cornerRadius, abs(from.y - to.y) / 2, spacing / 2)
         let toward = to.y < from.y ? -radius : radius
         return [
-            .line(IslandPoint(x - radius, from.y)),
-            .curve(to: IslandPoint(x, from.y + toward), control: IslandPoint(x, from.y)),
-            .line(IslandPoint(x, to.y - toward)),
-            .curve(to: IslandPoint(x + radius, to.y), control: IslandPoint(x, to.y)),
+            .line(ChartPoint(x - radius, from.y)),
+            .curve(to: ChartPoint(x, from.y + toward), control: ChartPoint(x, from.y)),
+            .line(ChartPoint(x, to.y - toward)),
+            .curve(to: ChartPoint(x + radius, to.y), control: ChartPoint(x, to.y)),
             .line(to),
         ]
     }
 
     /// The top left of a session's callout: under its bead or over it,
     /// wherever it fits inside the chart without covering a label.
-    public func calloutOrigin(for index: Int, width calloutWidth: Double, height calloutHeight: Double) -> IslandPoint {
+    public func calloutOrigin(for index: Int, width calloutWidth: Double, height calloutHeight: Double) -> ChartPoint {
         let bead = beads[index]
         let left = min(max(0, bead.x - calloutWidth / 2), max(0, width - calloutWidth))
         let under = bead.y + 14, over = bead.y - 16 - calloutHeight
@@ -260,7 +271,7 @@ public struct ClimbChart: Sendable, Equatable {
         let clear = fitting.first { top in
             !labels.contains { $0.meets(left: left, top: top, width: calloutWidth, height: calloutHeight) }
         }
-        return IslandPoint(left, clear ?? fitting.first ?? max(0, over))
+        return ChartPoint(left, clear ?? fitting.first ?? max(0, over))
     }
 
     /// Which sessions get a month mark and where: the first of each month,

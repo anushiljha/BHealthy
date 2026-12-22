@@ -47,6 +47,13 @@ struct SessionExample: Identifiable {
         case start = "Before it starts"
         case move = "The warm-up"
         case lighterSet = "The lighter sets"
+        case lift = "A lift's card"
+        case logged = "Two sets logged"
+        case typing = "Typing a weight"
+        case changing = "Changing a set"
+        case drop = "A drop"
+        case pin = "A pin stack"
+        case reps = "Only reps"
         case halfway = "Halfway through"
         case finished = "Everything done"
     }
@@ -89,6 +96,29 @@ struct SessionExample: Identifiable {
         case .lighterSet:
             await flow.carryOn()
             while flow.run.movesLeft > 0 { await flow.pass(done: true) }
+        case .lift, .typing:
+            await flow.carryOn()
+            await flow.skipWarmup()
+            if moment == .typing { store.startTyping(.weight) }
+        case .logged, .changing:
+            await flow.carryOn()
+            await flow.skipWarmup()
+            store.count += 1
+            await flow.log()
+            await flow.log()
+            if moment == .changing, let last = store.lastLogged { flow.change(last) }
+        case .drop, .pin, .reps:
+            await flow.carryOn()
+            await flow.skipWarmup()
+            let lift = store.slots.first { slot in
+                switch moment {
+                case .drop: slot.exercise.allowsDropSets
+                case .pin: WeightDrawing(slot) == .pin
+                default: slot.exercise.load == .bodyweight
+                }
+            }
+            if let lift { await flow.hop(to: lift) }
+            if moment == .drop { store.addDrop() }
         case .halfway:
             await flow.carryOn()
             await flow.skipWarmup()
@@ -114,15 +144,10 @@ struct SessionExample: Identifiable {
         self.flow.showList()
     }
 
-    /// Logs and goes on, as tapping the main button does, up to `count` sets.
+    /// Logs up to `count` sets, without waiting for the cat to cheer each one.
     private static func logSets(_ count: Int, in store: SessionStore) async {
         var logged = 0
-        while logged < count, case .log = store.mainAction {
-            await store.performMain()
-            logged += 1
-            guard case .next = store.mainAction else { break }
-            await store.performMain()
-        }
+        while logged < count, await store.logOpenSet() { logged += 1 }
         store.endRest()
     }
 

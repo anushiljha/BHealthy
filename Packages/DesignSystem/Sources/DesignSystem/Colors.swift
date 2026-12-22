@@ -36,16 +36,11 @@ extension ShapeStyle where Self == Color {
     public static var accent: Color { Color(token: .accent) }
     public static var accentText: Color { Color(token: .accentText) }
     public static var accentSoft: Color { Color(token: .accentSoft) }
-    public static var accentZone: Color { Color(token: .accentZone) }
     public static var warn: Color { Color(token: .warn) }
     public static var overlayOnAccent: Color { Color(token: .overlayOnAccent) }
     public static var overlayOnInk: Color { Color(token: .overlayOnInk) }
     public static var ringOnInk: Color { Color(token: .ringOnInk) }
     public static var accentWash: Color { Color(token: .accentWash) }
-    public static var island: Color { Color(token: .island) }
-    public static var islandCliff: Color { Color(token: .islandCliff) }
-    public static var islandWarn: Color { Color(token: .islandWarn) }
-    public static var islandWarnCliff: Color { Color(token: .islandWarnCliff) }
     public static var sheet: Color { Color(token: .sheet) }
     public static var climbTile: Color { Color(token: .climbTile) }
     public static var climbHill: Color { Color(token: .climbHill) }
@@ -66,6 +61,15 @@ extension ShapeStyle where Self == Color {
     public static var stoneShine: Color { Color(token: .stoneShine) }
     public static var trail: Color { Color(token: .trail) }
     public static var skySoft: Color { Color(token: .skySoft) }
+    public static var dotLater: Color { Color(token: .dotLater) }
+    public static var strip: Color { Color(token: .strip) }
+    public static var iron: Color { Color(token: .iron) }
+    public static var onIron: Color { Color(token: .onIron) }
+    public static var ironSoft: Color { Color(token: .ironSoft) }
+    public static var onIronSoft: Color { Color(token: .onIronSoft) }
+    public static var pin: Color { Color(token: .pin) }
+    public static var paw: Color { Color(token: .paw) }
+    public static var pawEmpty: Color { Color(token: .pawEmpty) }
 }
 
 extension View {

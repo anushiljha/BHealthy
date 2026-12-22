@@ -28,24 +28,29 @@ struct SessionSlot {
 /// the database hands back. Until you start, the session is only here.
 @Observable
 final class SessionStore: Identifiable {
+    /// What the card is for.
     enum Mode: Equatable {
-        /// The open set's numbers are being set, before logging or to fix them.
-        case editing
-        /// The open set is logged: RIR and a note.
-        case logged
+        /// The lift's next set.
+        case logging
+        /// A logged set, to change it.
+        case changing
+        /// A skipped set, to log it after all. The number is its place on the island.
+        case takingBack(Int)
     }
 
-    /// Which number the ruler moves.
+    /// The two numbers on the card.
     enum Field: Hashable {
         case weight, count
-        case dropWeight(Int), dropCount(Int)
     }
 
     /// The open set's numbers before they're saved.
     struct Draft: Equatable {
-        var weight: Double
-        var count: Int
-        var drops: [Drop]
+        var weight = 0.0
+        var count = 0
+        var drops: [Drop] = []
+        /// Asked for once a set is logged, so only a set being changed has them.
+        var rir: Int?
+        var note = ""
     }
 
     struct Rest: Equatable {
@@ -61,14 +66,6 @@ final class SessionStore: Identifiable {
         }
     }
 
-    /// What the main button does now.
-    enum MainAction: Equatable {
-        case log(SetPosition)
-        case save(SetPosition)
-        case next(SetPosition)
-        case finish
-    }
-
     /// Stays the same as the session is saved, so the screen showing it does too.
     let id = UUID()
 
@@ -76,7 +73,6 @@ final class SessionStore: Identifiable {
     let engine: RulesEngine
     let workout: Workout?
     let week: PlanWeek
-    let order: [SetPosition]
     private(set) var live: LiveSession
     /// What starting saves, with the skips made on the list. Nil once it's saved.
     private var unsaved: SessionStart?
@@ -84,25 +80,28 @@ final class SessionStore: Identifiable {
     /// Your weight steps at this session's gym, where they aren't the plan's.
     private(set) var steps: [String: Double]
 
+    /// The set on the card.
     private(set) var selected: SetPosition
-    private(set) var mode = Mode.editing
-    var draft = Draft(weight: 0, count: 0, drops: [])
-    var field = Field.weight
-    /// The number being typed, and its text so far. It lives here rather than
-    /// in the band so that logging takes a number still being typed.
+    private(set) var mode = Mode.logging
+    private(set) var draft = Draft()
+    /// The drop whose numbers the card shows, or nil for the set's own.
+    private(set) var openDrop: Int?
+    /// Whether a bodyweight lift shows a weight to add.
+    private(set) var addsWeight = false
+    /// Changes whenever the card opens on something else, so its controls start
+    /// afresh there.
+    private(set) var opening = 0
+    /// The number being typed on the pad, if any.
     private(set) var typing: Field?
-    var typed = ""
+    private(set) var entry: NumberEntry?
+    /// The numbers the open set started from.
+    private var opened = Draft()
+    /// The set that was open before one was changed, to go back to.
+    private var paused: (lift: Int, draft: Draft, opened: Draft, addsWeight: Bool)?
     private(set) var rest: Rest?
-    /// False until the rest reaches the bottom of its window; the next set
-    /// pulses "up next" from then on.
-    private(set) var restAllowsNext = true
     /// Set when Finish saved the session or Back left it, so the screen closes.
     private(set) var isClosed = false
     private(set) var problem: String?
-    /// Bumped to ask the braid to scroll to the open set.
-    private(set) var scrollRequest = 0
-    /// The set logged last, whose island rises when its row first shows.
-    private(set) var justLogged: SetPosition?
 
     private let database: AppDatabase
     private let history: [LoggedSession]
@@ -144,18 +143,10 @@ final class SessionStore: Identifiable {
             isPicked: live.pickedWeek
         )
         self.steps = steps
-
-        var planned: [[Int]] = []
-        for slot in live.slots {
-            while planned.count <= slot.block { planned.append([]) }
-            while planned[slot.block].count <= slot.slot { planned[slot.block].append(0) }
-            planned[slot.block][slot.slot] = slot.plannedSets.high
-        }
-        self.order = RulesEngine.setOrder(plannedSets: planned)
-        self.selected = order.first ?? SetPosition(block: 0, slot: 0, set: 1)
+        self.selected = SetPosition(block: 0, slot: 0, set: 1)
 
         rebuildSlots()
-        open(next(after: lastLogged) ?? order.last ?? selected)
+        openNext(after: lastLogged)
     }
 
     // MARK: Reading the session
@@ -173,17 +164,6 @@ final class SessionStore: Identifiable {
         loggedSet(position) != nil
     }
 
-    /// Whether a set is passed over. A slot's last sets are the skipped ones.
-    func isSkipped(_ position: SetPosition) -> Bool {
-        guard let slot = slot(position), !isLogged(position) else { return false }
-        return position.set > slot.live.plannedSets.high - slot.live.skippedSets
-    }
-
-    /// The first set neither logged nor skipped, in workout order.
-    var frontier: SetPosition? {
-        order.first { !isLogged($0) && !isSkipped($0) }
-    }
-
     /// The set the engine says to do after `position`, or first when it's nil.
     func next(after position: SetPosition?) -> SetPosition? {
         RulesEngine.nextSet(in: live.slots.map(\.lift), after: position)
@@ -198,7 +178,7 @@ final class SessionStore: Identifiable {
     }
 
     /// The set logged last, by the clock.
-    private var lastLogged: SetPosition? {
+    var lastLogged: SetPosition? {
         live.slots.flatMap { slot in
             slot.sets.map { (at: $0.loggedAt, position: SetPosition(block: slot.block, slot: slot.slot, set: $0.number)) }
         }
@@ -221,47 +201,43 @@ final class SessionStore: Identifiable {
         return sets[position.set - 1]
     }
 
-    /// Last time's final set of the slot's exercise: what island sizes compare with.
-    func islandReference(_ slot: SessionSlot) -> Double {
-        if let last = slot.suggestion.lastTime?.sets.last {
-            return slot.exercise.load.volume(weight: last.weight, count: last.count)
-        }
-        if let first = slot.live.sets.first {
-            return slot.exercise.load.volume(weight: first.weight, count: first.count)
-        }
-        return 0
-    }
-
-    func result(weight: Double, count: Int, at position: SetPosition) -> SetResult? {
+    /// How the set at `position` went, against last time's same set.
+    func result(of set: LiveSet, at position: SetPosition) -> SetResult? {
         guard let slot = slot(position) else { return nil }
         return RulesEngine.result(
-            weight: weight, count: count, target: slot.live.target, load: slot.exercise.load,
+            weight: set.weight, count: set.count, target: slot.live.target, load: slot.exercise.load,
             lastTime: lastTime(position)
         )
     }
 
-    /// Superset letters done so far: every set of the block logged.
-    func loggedFraction(ofBlock block: Int) -> Double {
-        let sets = order.filter { $0.block == block }
-        guard !sets.isEmpty else { return 0 }
-        return Double(sets.filter(isLogged).count) / Double(sets.count)
-    }
+    /// The lift on the card.
+    var openSlot: SessionSlot? { slot(selected) }
 
-    var mainAction: MainAction {
-        switch mode {
-        case .editing:
-            return isLogged(selected) ? .save(selected) : .log(selected)
-        case .logged:
-            if let next = next(after: selected) { return .next(next) }
-            return .finish
+    /// The number the open set goes by. A skipped set keeps its own, so after one
+    /// logged and one skipped this is 3.
+    var openNumber: Int {
+        guard let slot = openSlot else { return selected.set }
+        return switch mode {
+        case .logging: min(slot.live.lift.nextSet.set, slot.live.plannedSets.high)
+        case .changing: selected.set
+        case .takingBack(let number): number
         }
     }
 
-    /// The set that pulses "up next": the one after the set just logged,
-    /// once the rest allows.
-    func isUpNext(_ position: SetPosition) -> Bool {
-        guard mode == .logged, restAllowsNext, !isLogged(position) else { return false }
-        return next(after: selected) == position
+    /// The lift that comes once the open set is logged, when it's another one.
+    var upNext: SessionSlot? {
+        guard mode == .logging, let open = openSlot, !open.live.lift.isFinished,
+              let next = RulesEngine.setAfter(open.live.lift, in: live.slots.map(\.lift)).flatMap({ slot($0) }),
+              next.number != open.number
+        else { return nil }
+        return next
+    }
+
+    /// One lift left half done, or else put off, besides the ones already shown.
+    func waiting(besides shown: [Int]) -> SessionSlot? {
+        let others = slots.filter { !$0.live.lift.isFinished && !shown.contains($0.number) }
+        let isHalfDone = { (slot: SessionSlot) in slot.live.sets.count + slot.live.skippedSets > 0 }
+        return others.first(where: isHalfDone) ?? others.first { $0.live.isPutOff }
     }
 
     // MARK: The warm-up
@@ -326,194 +302,344 @@ final class SessionStore: Identifiable {
         await write { try await $0.setPutOff(false, inSlot: slot.live.id) }
     }
 
+    /// Passes over the open set and goes on to the next one. A rest already running
+    /// carries on.
+    func skipOpenSet() async {
+        dropTyping()
+        guard mode == .logging, let slot = openSlot, !slot.live.lift.isFinished else { return }
+        let position = selected
+        let skips = slot.live.skippedSets + 1
+        await setSkips(skips, in: slot)
+        guard self.slot(position)?.live.skippedSets == skips else { return }
+        openNext(after: position)
+    }
+
     // MARK: Opening a set
 
-    /// Opens `position`'s band. A set further on than its slot's next one
-    /// opens the slot's next, since a slot's sets are logged in order.
-    func open(_ position: SetPosition) {
-        guard let slot = slot(position) else { return }
-        typing = nil
-        let target = position.set > slot.live.sets.count + 1
-            ? SetPosition(block: position.block, slot: position.slot, set: slot.live.sets.count + 1)
-            : position
-        selected = target
-        field = .weight
-        if let set = loggedSet(target) {
-            mode = .logged
-            draft = Draft(weight: set.weight, count: set.count, drops: set.drops)
-        } else {
-            mode = .editing
-            let start = RulesEngine.start(
-                setNumber: target.set, suggestion: slot.suggestion, earlier: slot.live.loggedSets, target: slot.live.target
-            )
-            draft = Draft(weight: start.weight, count: start.count, drops: [])
+    /// Opens a lift at its next set, at the engine's weight and last time's count.
+    func open(_ slot: SessionSlot) {
+        show(nextSet(of: slot), mode: .logging, draft: start(of: slot), addsWeight: false)
+    }
+
+    /// Opens the set that comes after `position`. With none left, the card stays as
+    /// it is.
+    private func openNext(after position: SetPosition?) {
+        if let next = next(after: position).flatMap({ slot($0) }) { open(next) }
+    }
+
+    /// Opens a logged set to change it.
+    func change(_ position: SetPosition) {
+        guard let set = loggedSet(position) else { return }
+        pause()
+        show(
+            position, mode: .changing,
+            draft: Draft(
+                weight: set.weight, count: set.count, drops: set.drops, rir: set.rir, note: set.note ?? ""
+            ),
+            addsWeight: false
+        )
+    }
+
+    /// Opens a skipped set, the `number`th on its lift's island, to log it after all.
+    func takeBack(_ number: Int, of slot: SessionSlot) {
+        guard slot.live.skippedSets > 0 else { return }
+        pause()
+        show(nextSet(of: slot), mode: .takingBack(number), draft: start(of: slot), addsWeight: false)
+    }
+
+    /// Goes back from changing a set to the one that was open, or to the next one to
+    /// do. Numbers you had already changed there stay; untouched ones start afresh,
+    /// so they follow a weight you just corrected. Returns whether there is one.
+    @discardableResult
+    func goBack() -> Bool {
+        guard mode != .logging else { return true }
+        let paused = self.paused
+        self.paused = nil
+        if let paused, let slot = slots.first(where: { $0.number == paused.lift }), !slot.live.lift.isFinished {
+            if paused.draft == paused.opened {
+                open(slot)
+            } else {
+                show(nextSet(of: slot), mode: .logging, draft: paused.draft, addsWeight: paused.addsWeight)
+                opened = paused.opened
+            }
+            return true
         }
-        scrollRequest += 1
+        guard let next = next(after: lastLogged).flatMap({ slot($0) }) else {
+            mode = .logging
+            return false
+        }
+        open(next)
+        return true
     }
 
-    /// Back to editing a logged set's numbers.
-    func editNumbers() {
-        guard loggedSet(selected) != nil else { return }
-        mode = .editing
-        field = .weight
+    private func pause() {
+        dropTyping()
+        guard mode == .logging, let open = openSlot else { return }
+        paused = (open.number, draft, opened, addsWeight)
     }
 
-    // MARK: Typing a number
+    private func start(of slot: SessionSlot) -> Draft {
+        let start = RulesEngine.start(
+            setNumber: slot.live.sets.count + 1, suggestion: slot.suggestion, earlier: slot.live.loggedSets,
+            target: slot.live.target
+        )
+        return Draft(weight: start.weight, count: start.count)
+    }
 
-    /// The most a weight can be, typed or on the ruler.
+    private func show(_ position: SetPosition, mode: Mode, draft: Draft, addsWeight: Bool) {
+        typing = nil
+        entry = nil
+        openDrop = nil
+        selected = position
+        self.mode = mode
+        self.draft = draft
+        opened = draft
+        self.addsWeight = addsWeight
+        opening += 1
+    }
+
+    // MARK: The numbers on the card
+
+    /// The most a weight can be, typed or on the wheel.
     static let maxWeight = 1000.0
 
-    /// Opens the keyboard on `field`, starting from `text`.
-    func startTyping(_ field: Field, text: String) {
+    /// The open set's weight, or its open drop's.
+    var weight: Double {
+        get { openDrop.map { draft.drops[$0].weight } ?? draft.weight }
+        set {
+            if let openDrop {
+                draft.drops[openDrop].weight = newValue
+            } else {
+                draft.weight = newValue
+            }
+        }
+    }
+
+    /// The open set's reps, or whatever its target counts, or its open drop's.
+    var count: Int {
+        get { openDrop.map { draft.drops[$0].count } ?? draft.count }
+        set {
+            if let openDrop {
+                draft.drops[openDrop].count = newValue
+            } else {
+                draft.count = newValue
+            }
+        }
+    }
+
+    /// Whether the card shows a weight: always, but for a bodyweight lift with
+    /// nothing added.
+    var showsWeight: Bool {
+        guard let slot = openSlot else { return false }
+        return slot.exercise.load != .bodyweight || addsWeight || draft.weight > 0 || opened.weight > 0
+    }
+
+    /// Brings up a weight to add to a bodyweight lift, one step to start with.
+    func addWeight() {
+        guard let slot = openSlot, !showsWeight else { return }
+        addsWeight = true
+        draft.weight = step(for: slot)
+        opening += 1
+    }
+
+    /// Opens the pad on a number. Tapping the other one while typing takes the
+    /// first and moves on.
+    func startTyping(_ field: Field) {
+        guard let slot = openSlot, typing != field else { return }
         commitTyping()
-        self.field = field
-        typed = text
+        entry = field == .weight ? NumberEntry(weight: weight) : NumberEntry(count: count, kind: slot.live.target.kind)
         typing = field
     }
 
-    /// Takes the typed number, kept to what the ruler allows. Anything that
-    /// isn't a number leaves the old one in place.
-    func commitTyping() {
-        guard let field = typing else { return }
-        typing = nil
-        let cleaned = typed.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
-        guard let value = Double(cleaned), value.isFinite, value >= 0 else { return }
-        let weight = min(value, Self.maxWeight)
-        let count = Int(min(value, Self.maxCount).rounded())
-        switch field {
-        case .weight:
-            draft.weight = weight
-        case .count:
-            draft.count = count
-        case .dropWeight(let index):
-            guard draft.drops.indices.contains(index) else { return }
-            draft.drops[index].weight = weight
-        case .dropCount(let index):
-            guard draft.drops.indices.contains(index) else { return }
-            draft.drops[index].count = count
-        }
+    func press(_ key: NumberEntry.Key) {
+        entry?.press(key)
     }
 
-    /// More than any count: the longest ruler, for steps, ends at 5,000.
-    private static let maxCount = 100_000.0
+    /// Takes the typed number. With nothing typed the old one stays.
+    func commitTyping() {
+        guard let typing, let entry else { return }
+        dropTyping()
+        guard let value = entry.value else { return }
+        switch typing {
+        case .weight: weight = min(value, Self.maxWeight)
+        case .count: count = Int(value)
+        }
+        opening += 1
+    }
+
+    private func dropTyping() {
+        typing = nil
+        entry = nil
+    }
 
     func step(for slot: SessionSlot) -> Double {
         steps[slot.exercise.id] ?? slot.exercise.defaultStep
     }
 
-    // MARK: The main button
+    // MARK: Logging and changing a set
 
-    func performMain() async {
+    /// Saves the open set, starts its rest and opens the next one. Returns whether
+    /// it was logged.
+    func logOpenSet() async -> Bool {
         commitTyping()
-        switch mainAction {
-        case .log: await logSelected()
-        case .save: await saveSelected()
-        case .next(let position): open(position)
-        case .finish: break  // The main button holds to finish instead.
-        }
-    }
-
-    private func logSelected() async {
+        guard mode == .logging, let slot = openSlot, !slot.live.lift.isFinished else { return false }
         let position = selected
-        guard let slot = slot(position) else { return }
         let draft = self.draft
         await write {
-            try await $0.logSet(inSlot: slot.live.id, weight: draft.weight, count: draft.count, drops: draft.drops, at: .now)
+            try await $0.logSet(
+                inSlot: slot.live.id, weight: draft.weight, count: draft.count, drops: draft.drops, at: .now
+            )
         }
-        guard isLogged(position) else { return }
-        justLogged = position
-        mode = .logged
-        Haptics.play(roundDone(position) ? .supersetDone : .setLogged)
+        guard isLogged(position) else { return false }
+        Haptics.play(isRoundDone(position) ? .supersetDone : .setLogged)
         startRest(after: position)
+        openNext(after: position)
+        return true
     }
 
-    private func saveSelected() async {
-        guard let set = loggedSet(selected) else { return }
+    /// Saves the numbers of the set being changed, or logs the skipped one. Returns
+    /// whether they were saved.
+    func saveChange() async -> Bool {
+        commitTyping()
+        guard let slot = openSlot else { return false }
         let draft = self.draft
-        await write { try await $0.updateSet(set.id, weight: draft.weight, count: draft.count, drops: draft.drops) }
-        mode = .logged
+        switch mode {
+        case .logging:
+            return false
+        case .changing:
+            guard let set = loggedSet(selected) else { return false }
+            await write { database in
+                var saved = try await database.updateSet(
+                    set.id, weight: draft.weight, count: draft.count, drops: draft.drops
+                )
+                if draft.rir != set.rir { saved = try await database.setRIR(draft.rir, forSet: set.id) }
+                if draft.note != set.note ?? "" { saved = try await database.setNote(draft.note, forSet: set.id) }
+                return saved
+            }
+        case .takingBack:
+            await write {
+                try await $0.logSet(
+                    inSlot: slot.live.id, weight: draft.weight, count: draft.count, drops: draft.drops,
+                    replacingSkipped: true, at: .now
+                )
+            }
+            if problem == nil { Haptics.play(.setLogged) }
+        }
+        return problem == nil
+    }
+
+    /// Removes the set being changed, logged by mistake. Returns whether it's gone.
+    func removeOpenSet() async -> Bool {
+        guard mode == .changing, let set = loggedSet(selected) else { return false }
+        let wasLast = lastLogged == selected
+        await write { try await $0.removeSet(set.id) }
+        guard problem == nil else { return false }
+        if wasLast { endRest() }
+        return true
     }
 
     /// Whether logging `position` finished a round of a superset.
-    private func roundDone(_ position: SetPosition) -> Bool {
-        let blockSlots = slots.filter { $0.live.block == position.block }
-        guard blockSlots.count > 1 else { return false }
-        return blockSlots.allSatisfy { $0.live.lift.isFinished || $0.live.sets.count >= position.set }
+    private func isRoundDone(_ position: SetPosition) -> Bool {
+        let lifts = slots.filter { $0.live.block == position.block }.map(\.live.lift)
+        guard lifts.count > 1, let logged = lifts.first(where: { $0.slot == position.slot }) else { return false }
+        return lifts.allSatisfy { $0.isFinished || $0.logged + $0.skipped >= logged.logged + logged.skipped }
     }
 
-    // MARK: After logging
-
-    /// Picks reps left in the tank; picking the same again clears it.
-    func pickRIR(_ rir: Int) async {
-        guard let set = loggedSet(selected) else { return }
-        let value = set.rir == rir ? nil : rir
-        await write { try await $0.setRIR(value, forSet: set.id) }
+    /// Saves the reps left in the tank of a logged set, or clears them.
+    func setRIR(_ rir: Int?, at position: SetPosition) async {
+        guard let set = loggedSet(position) else { return }
+        await write { try await $0.setRIR(rir, forSet: set.id) }
     }
 
-    func saveNote(_ note: String) async {
-        guard let set = loggedSet(selected) else { return }
-        await write { try await $0.setNote(note, forSet: set.id) }
+    /// The reps left and the note of the set being changed, saved with it.
+    var rir: Int? {
+        get { draft.rir }
+        set { draft.rir = newValue }
     }
 
-    /// Removes the open set, logged by mistake, and opens the slot's next.
-    func removeSelected() async {
-        guard let set = loggedSet(selected) else { return }
-        let position = selected
-        await write { try await $0.removeSet(set.id) }
-        if rest?.after == position { endRest() }
-        open(position)
+    var note: String {
+        get { draft.note }
+        set { draft.note = newValue }
     }
 
-    // MARK: The weight step and drops
+    // MARK: The lift's menu, and drops
 
-    /// The ± pill: 5, 2.5, 1 and 0.5 lb in turn, kept per exercise and gym.
-    func cycleStep() async {
-        guard let slot = slot(selected) else { return }
-        let current = step(for: slot)
-        let index = Self.stepCycle.firstIndex(of: current).map { ($0 + 1) % Self.stepCycle.count } ?? 0
-        let next = Self.stepCycle[index]
-        steps[slot.exercise.id] = next
-        Haptics.play(.stepChanged)
+    static let stepChoices = [5.0, 2.5, 1.0, 0.5]
+
+    /// Sets the weight step, kept for this exercise at this gym.
+    func setStep(_ step: Double) async {
+        guard let slot = openSlot else { return }
+        steps[slot.exercise.id] = step
+        opening += 1
         do {
-            try await database.setWeightStep(next, planStep: slot.exercise.defaultStep, exercise: slot.exercise.id, gym: live.gym)
+            try await database.setWeightStep(
+                step, planStep: slot.exercise.defaultStep, exercise: slot.exercise.id, gym: live.gym
+            )
+            problem = nil
         } catch {
             problem = "The weight step didn't save: \(error.localizedDescription)"
         }
     }
 
-    static let stepCycle = [5.0, 2.5, 1.0, 0.5]
+    /// Switches the open lift between plates and a pin, kept for it at this gym.
+    /// Its suggestion follows, since the two never compare, unless you've already
+    /// set a weight.
+    func switchLoad(_ load: Exercise.LoadedWith) async {
+        guard let slot = openSlot, slot.exercise.load == .total, slot.live.loadedWith != load else { return }
+        await write { try await $0.switchLoad(load, planLoad: slot.exercise.defaultLoadedWith, inSlot: slot.live.id) }
+        guard problem == nil, let now = openSlot else { return }
+        if mode == .logging, draft == opened, now.live.sets.isEmpty {
+            open(now)
+        } else {
+            opening += 1
+        }
+    }
 
-    /// A drop after the set or the drop before: last time's same drop if
-    /// there was one, else about a fifth easier, with the set's count.
+    /// A drop after the set or the drop before: last time's same drop if there was
+    /// one, else about a fifth easier, with the set's count. The card turns to it.
     func addDrop() {
-        guard let slot = slot(selected), slot.exercise.allowsDropSets else { return }
+        guard let slot = openSlot, slot.exercise.allowsDropSets else { return }
         commitTyping()
         let index = draft.drops.count
-        let before = draft.drops.last?.weight ?? draft.weight
         let lastTimeDrops = lastTime(selected)?.drops ?? []
         let drop = index < lastTimeDrops.count
             ? lastTimeDrops[index]
             : Drop(
-                weight: RulesEngine.dropStart(after: before, step: step(for: slot), load: slot.exercise.load),
+                weight: RulesEngine.dropStart(
+                    after: draft.drops.last?.weight ?? draft.weight, step: step(for: slot), load: slot.exercise.load
+                ),
                 count: draft.drops.last?.count ?? draft.count
             )
         draft.drops.append(drop)
-        field = .dropWeight(index)
+        turn(to: index)
     }
 
-    func removeDrop(_ index: Int) {
-        commitTyping()
-        guard draft.drops.indices.contains(index) else { return }
+    /// Removes the drop on the card, and turns to the one before it or the set.
+    func removeOpenDrop() {
+        guard let index = openDrop else { return }
+        dropTyping()
+        openDrop = nil
         draft.drops.remove(at: index)
-        field = .weight
+        turn(to: index > 0 ? index - 1 : nil)
+    }
+
+    /// Shows a drop's numbers on the card, or the set's own.
+    func turn(to drop: Int?) {
+        commitTyping()
+        openDrop = drop
+        opening += 1
     }
 
     // MARK: Rest
 
     private func startRest(after position: SetPosition) {
         endRest()
-        guard let workout, position.block < workout.blocks.count,
-              let window = engine.rest(after: position, in: live.slots.map(\.lift), of: workout)
+        // The engine counts a round by every set that's over, the skipped ones too.
+        guard let workout, position.block < workout.blocks.count, let lift = slot(position)?.live.lift,
+              let window = engine.rest(
+                after: SetPosition(block: position.block, slot: position.slot, set: lift.logged + lift.skipped),
+                in: live.slots.map(\.lift), of: workout
+              )
         else { return }
         rest = Rest(started: .now, clock: RestClock(window: window), after: position, next: next(after: position))
         scheduleRestTimer()
@@ -528,38 +654,22 @@ final class SessionStore: Identifiable {
 
     func endRest() {
         rest = nil
-        restAllowsNext = true
         restTimer?.cancel()
         restTimer = nil
         RestAlert.cancel()
     }
 
-    /// Marks the bottom of the window, when the next set may start, and
-    /// plays the firm double tap as the rest turns Go, while the screen is up.
+    /// Plays the firm double tap as the rest turns Go, while the screen is up.
     private func scheduleRestTimer() {
         restTimer?.cancel()
         guard let rest else { return }
-        let id = rest.id
-        let okWait = rest.started.addingTimeInterval(Double(rest.clock.okAfter)).timeIntervalSinceNow
-        let goWait = rest.goDate.timeIntervalSinceNow
-        restAllowsNext = okWait <= 0
+        let wait = rest.goDate.timeIntervalSinceNow
+        guard wait > 0 else { return }
         restTimer = Task { [weak self] in
-            if okWait > 0 {
-                try? await Task.sleep(for: .seconds(okWait))
-                guard !Task.isCancelled else { return }
-                self?.restReached(go: false, id: id)
-            }
-            guard goWait > 0 else { return }
-            try? await Task.sleep(for: .seconds(goWait - max(0, okWait)))
-            guard !Task.isCancelled else { return }
-            self?.restReached(go: true, id: id)
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled, self?.rest?.id == rest.id else { return }
+            Haptics.play(.restOver)
         }
-    }
-
-    private func restReached(go: Bool, id: UUID) {
-        guard rest?.id == id else { return }
-        restAllowsNext = true
-        if go { Haptics.play(.restOver) }
     }
 
     /// The rest's end as a notification, for when the app leaves the screen.
@@ -602,8 +712,12 @@ final class SessionStore: Identifiable {
         do {
             live = try await change(database)
             rebuildSlots()
-            // A lift skipped or put off during the rest isn't next any more.
-            if let last = rest?.after { rest?.next = next(after: last) }
+            // A lift skipped or put off during the rest isn't next any more, and a
+            // rest that leads to nothing is over.
+            if let last = rest?.after {
+                rest?.next = next(after: last)
+                if rest?.next == nil { endRest() }
+            }
             problem = nil
         } catch {
             problem = "That didn't save: \(error.localizedDescription)"

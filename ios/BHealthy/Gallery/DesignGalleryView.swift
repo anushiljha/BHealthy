@@ -131,8 +131,10 @@ private extension HapticMoment {
     var label: String {
         switch self {
         case .setLogged: "Set logged"
-        case .rulerStep: "Ruler step"
-        case .stepChanged: "Weight step changed"
+        case .rulerStep: "A step of a weight"
+        case .plateLanded: "Plate landed"
+        case .dumbbellLanded: "Dumbbell landed"
+        case .pinLanded: "Pin landed"
         case .supersetDone: "Superset done"
         case .restOver: "Rest over"
         case .workoutSaved: "Workout saved"

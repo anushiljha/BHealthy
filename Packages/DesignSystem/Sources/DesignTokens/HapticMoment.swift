@@ -4,10 +4,14 @@
 public enum HapticMoment: String, Sendable, CaseIterable {
     /// One light, crisp tap.
     case setLogged
-    /// A faint tick per step on the ruler.
+    /// A faint tick per step of a weight, or per paw print.
     case rulerStep
-    /// A faint tick when the ± pill changes the weight step.
-    case stepChanged
+    /// One deep thud as a plate's weight settles.
+    case plateLanded
+    /// Two quick knocks as a dumbbell's does.
+    case dumbbellLanded
+    /// One sharp click as the pin goes in.
+    case pinLanded
     /// Two light taps, in place of the set-logged tap.
     case supersetDone
     /// A firm double tap as the rest bar turns Go.

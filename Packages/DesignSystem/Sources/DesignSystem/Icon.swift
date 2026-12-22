@@ -10,6 +10,8 @@ public enum Icon: String, Sendable, CaseIterable {
     case next = "arrow-right"
     case back = "caret-left"
     case more = "caret-right"
+    case menu = "dots-three"
+    case deleteDigit = "backspace"
     case switchTarget = "arrows-down-up"
     case add = "plus"
     case remove = "minus"

@@ -13,24 +13,11 @@ struct WarmupView: View {
     @State private var fresh: Int?
     @State private var cheers = 0
     @State private var isCheering = false
-    /// As tall as the card's content, once it's known.
-    @State private var cardHeight: CGFloat?
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button {
-                    flow.showList()
-                } label: {
-                    Icon.back.image()
-                        .resizable()
-                        .frame(width: Sizes.icon, height: Sizes.icon)
-                        .foregroundStyle(.ink)
-                        .frame(width: Sizes.touch, height: Sizes.touch)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("The whole workout")
+                SkyButton(.back, "The whole workout", action: flow.showList)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Space.s)
@@ -38,7 +25,7 @@ struct WarmupView: View {
             VStack(spacing: -Radius.sheet) {
                 SessionStage(patches: patches, fresh: isLighterSet ? nil : fresh, pose: isCheering ? .cheering : .idle)
                     .frame(minHeight: Sizes.stageShortest, maxHeight: .infinity)
-                card
+                SheetCard { cardContent }
             }
         }
         .task(id: cheers) {
@@ -58,33 +45,10 @@ struct WarmupView: View {
 
     private var patches: [IsleView.Patch] {
         guard isLighterSet, let lead = flow.lead else { return flow.run.patches }
-        return FloatingIsle.spots(lead.live.plannedSets.high).enumerated().map { index, spot in
-            IsleView.Patch(id: index, spot: spot, growth: .soil)
-        }
+        return lead.patches
     }
 
     // MARK: The card
-
-    private var card: some View {
-        // As tall as what's on it, and scrolls only where large text doesn't fit.
-        ScrollView {
-            cardContent
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.height
-                } action: { height in
-                    cardHeight = height
-                }
-        }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(maxHeight: cardHeight)
-        .background {
-            UnevenRoundedRectangle(topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet, style: .continuous)
-                .fill(.sheet)
-                .ignoresSafeArea(edges: .bottom)
-        }
-        .layoutPriority(1)
-    }
 
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: Space.m) {
@@ -97,11 +61,6 @@ struct WarmupView: View {
                 EmptyView()
             }
         }
-        .foregroundStyle(.ink)
-        .padding(.horizontal, Space.inset)
-        .padding(.top, Space.s)
-        .padding(.bottom, Space.s)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var store: SessionStore { flow.store }
@@ -149,15 +108,21 @@ struct WarmupView: View {
             .typeStyle(TypeScale.title)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-        VStack(alignment: .leading, spacing: 0) {
-            Text("\(pounds(set.weight)) × \(set.reps)")
-                .typeStyle(TypeScale.number)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Text(words.weightCaption(set.weight, slot: lead))
-                .typeStyle(TypeScale.footnote)
-                .foregroundStyle(.inkSoft)
+        // The lift's own drawings, to load by rather than to change.
+        HStack(alignment: .top, spacing: Space.s) {
+            WeightControl(
+                weight: .constant(set.weight), step: store.step(for: lead), drawing: WeightDrawing(lead),
+                caption: { words.weightCaption($0, slot: lead) }, opening: index, edit: {}
+            )
+            .frame(maxWidth: .infinity)
+            RepsControl(
+                count: .constant(set.reps), target: Target(.reps, IntRange(set.reps)), caption: "reps",
+                isAlone: false, edit: {}
+            )
+            .id(index)
+            .frame(maxWidth: .infinity)
         }
+        .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "\(pounds(set.weight)) \(words.weightCaption(set.weight, slot: lead)), \(counted(set.reps, "rep", "reps"))"
@@ -198,14 +163,11 @@ struct SessionStage: View {
     var fresh: Int?
     let pose: Mascot.Pose
 
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
-        let colors = SkyToken.sunset.colors(in: colorScheme == .dark ? .dark : .light)
         GeometryReader { proxy in
             let scale = min(1, proxy.size.height / Sizes.stage)
             ZStack(alignment: .bottom) {
-                SkyView(sky: .sunset, parts: [.hills])
+                StageBackdrop()
                 IsleView(
                     patches: patches, width: Sizes.stageIsle * scale, fresh: fresh,
                     cat: pose, catWidth: Sizes.stageCat * scale
@@ -213,18 +175,7 @@ struct SessionStage: View {
                 // The tip sits behind the card.
                 .offset(y: Space.s)
             }
-            .overlay(alignment: .top) {
-                Circle()
-                    .fill(Color(colors.sun))
-                    .frame(width: Sizes.sunResting, height: Sizes.sunResting)
-                    .background { halo(colors.halo, by: Space.m) }
-                    .background { halo(colors.halo, by: Space.xl) }
-            }
         }
         .accessibilityHidden(true)
-    }
-
-    private func halo(_ color: RGBA, by points: Double) -> some View {
-        Circle().fill(Color(color)).padding(-points)
     }
 }

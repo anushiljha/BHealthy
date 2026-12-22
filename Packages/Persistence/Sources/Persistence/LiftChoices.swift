@@ -15,19 +15,44 @@ extension AppDatabase {
         _ load: Exercise.LoadedWith?, planLoad: Exercise.LoadedWith, exercise: String, gym: String
     ) async throws {
         try await writer.write { db in
-            if let load, load != planLoad {
-                try db.execute(
-                    sql: """
-                        INSERT INTO machine_load (exercise_id, gym, loaded_with) VALUES (?, ?, ?)
-                        ON CONFLICT (exercise_id, gym) DO UPDATE SET loaded_with = excluded.loaded_with
-                        """,
-                    arguments: [exercise, gym, load.rawValue]
-                )
-            } else {
-                try db.execute(
-                    sql: "DELETE FROM machine_load WHERE exercise_id = ? AND gym = ?", arguments: [exercise, gym]
-                )
+            try Self.setMachineLoad(db, load, planLoad: planLoad, exercise: exercise, gym: gym)
+        }
+    }
+
+    /// Switches a lift of the open session between plates and a pin, and picks the
+    /// same for it at this gym from now on. Its logged numbers stay as you typed
+    /// them; they now count what you load.
+    public func switchLoad(
+        _ load: Exercise.LoadedWith, planLoad: Exercise.LoadedWith, inSlot slotID: Int64
+    ) async throws -> LiveSession {
+        try await writer.write { db in
+            let sessionID = try Self.sessionID(db, ofSlot: slotID)
+            try db.execute(
+                sql: "UPDATE session_exercise SET loaded_with = ? WHERE id = ?", arguments: [load.rawValue, slotID]
+            )
+            let session = try Self.liveSession(db, id: sessionID)
+            if let slot = session.slots.first(where: { $0.id == slotID }) {
+                try Self.setMachineLoad(db, load, planLoad: planLoad, exercise: slot.exercise, gym: session.gym)
             }
+            return session
+        }
+    }
+
+    private static func setMachineLoad(
+        _ db: Database, _ load: Exercise.LoadedWith?, planLoad: Exercise.LoadedWith, exercise: String, gym: String
+    ) throws {
+        if let load, load != planLoad {
+            try db.execute(
+                sql: """
+                    INSERT INTO machine_load (exercise_id, gym, loaded_with) VALUES (?, ?, ?)
+                    ON CONFLICT (exercise_id, gym) DO UPDATE SET loaded_with = excluded.loaded_with
+                    """,
+                arguments: [exercise, gym, load.rawValue]
+            )
+        } else {
+            try db.execute(
+                sql: "DELETE FROM machine_load WHERE exercise_id = ? AND gym = ?", arguments: [exercise, gym]
+            )
         }
     }
 

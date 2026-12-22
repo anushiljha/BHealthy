@@ -109,6 +109,16 @@ struct NextSetTests {
         #expect(session.next?.description == "A2 set 1")
     }
 
+    @Test func theSkyShowsWhatLoggingTheOpenSetLeadsTo() throws {
+        var session = Playthrough([[2, 2], [1]])
+        while let open = session.next {
+            let lift = try #require(session.lifts.first { $0.block == open.block && $0.slot == open.slot })
+            let shown = RulesEngine.setAfter(lift, in: session.lifts)
+            session.log("\(Place.blockLetter(open.block))\(open.slot + 1)")
+            #expect(session.next == shown, "after \(open)")
+        }
+    }
+
     @Test func nothingIsLeftOnceEverySetIsLoggedOrSkipped() {
         var session = Playthrough([[1, 1]])
         session.log("A1")
@@ -191,6 +201,20 @@ struct SessionRestTests {
         session.log("A2", skip: true)
         session.log("A1")
         #expect(try rest(session) == after)
+    }
+
+    /// A lift with a skipped set is still in its partner's round, so the set that
+    /// just ended counts by every set that's over, not by the logged ones.
+    @Test func aSkippedSetKeepsAPairInTheSameRound() throws {
+        var session = Playthrough([[3, 3]])
+        session.log("A1")
+        session.log("A2")
+        session.log("A1", skip: true)
+        session.log("A2")
+        #expect(try rest(session) == after)
+        session.log("A1")
+        #expect(session.last?.set == 3)
+        #expect(try rest(session) == within)
     }
 
     @Test func theLastSetHasNoRest() throws {

@@ -35,15 +35,8 @@ public enum Sizes {
     public static let secondaryButton = 52.0
     public static let smallButton = 44.0
     public static let restBar = 52.0
-    /// The gap between the rest bar and the main button.
-    public static let restBarGap = 10.0
-    public static let ribbon = 7.0
     /// Line width of every ring: medallions and the rest timer.
     public static let ring = 4.0
-    public static let bead = 14.0
-    public static let beadEditing = 20.0
-    public static let medallion = 64.0
-    public static let medallionLater = 52.0
     public static let ruler = 48.0
     /// Points per step on the ruler, whatever the step.
     public static let rulerStep = 12.0
@@ -53,22 +46,8 @@ public enum Sizes {
     public static let rulerTickWidth = 2.0
     /// The ruler's fixed marker is 3 wide and as tall as a labelled tick.
     public static let rulerMarkerWidth = 3.0
-    /// Points per rep on the reps ruler.
-    public static let rulerStepReps = 24.0
-    /// The target zone's line over the ticks, and last time's notch above it.
-    public static let rulerZone = 3.0
-    public static let rulerNotch = 8.0
-    /// A set's row on the braid, and the taller row of a set with drops.
-    public static let setRow = 56.0
-    public static let setRowWithDrops = 82.0
-    /// How far a set's island sits from the ribbon's middle, either side.
-    public static let islandOffset = 53.0
     /// The ring on the rest bar that drains.
     public static let restRing = 36.0
-    /// The bottom bar fades from `page` to clear over this height.
-    public static let bottomFade = 14.0
-    /// Where the ribbon runs down the open band's leading edge.
-    public static let bandRail = 22.0
     /// A two-way switch, such as the gym switch, and the inset of its sliding pill.
     public static let switchHeight = 44.0
     public static let switchInset = 4.0
@@ -83,7 +62,6 @@ public enum Sizes {
     public static let smallButtonMedallion = 36.0
     /// A button medallion's ring width.
     public static let buttonRing = 3.0
-    public static let mascotRest = 56.0
     /// The mascot in an empty state, beside its duotone icon.
     public static let mascotSlot = 96.0
     /// The mascot beside the live session's two-line note.
@@ -127,6 +105,30 @@ public enum Sizes {
     public static let stage = 250.0
     public static let stageShortest = 104.0
     public static let sunResting = 42.0
+    /// A small island in the sky, and its button with the name under it.
+    public static let skyIsle = 104.0
+    public static let skyButton = 128.0
+    /// The dots along the top: a lift's, and the ring around the one you're on.
+    public static let dot = 9.0
+    public static let dotRing = 23.0
+    /// The plate, dumbbell or pin stack you swipe, and one weight on its wheel.
+    public static let wheel = 136.0
+    public static let wheelRow = 44.0
+    /// A weight in the pin stack, the one the pin is in, and the pin.
+    public static let stackPlate = 106.0
+    public static let stackPinned = 118.0
+    public static let pinWidth = 30.0
+    /// The reps' paw prints: the room for a row of five, and a row's height,
+    /// which shrinks from four rows on. Larger when there's no weight beside them.
+    public static let paws = 142.0
+    public static let pawRow = 29.0
+    public static let pawRowOfFour = 23.0
+    public static let pawsAlone = 200.0
+    public static let pawRowAlone = 36.0
+    /// The weight and the reps, each with its caption.
+    public static let numbers = 166.0
+    /// A key on the number pad.
+    public static let padKey = 48.0
     /// An icon in the tab bar.
     public static let tabIcon = 24.0
 }

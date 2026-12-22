@@ -5,7 +5,7 @@ import Persistence
 import SwiftUI
 
 /// The live session's words, worked out from the engine's values. Kept apart
-/// from the views so the braid, the band and VoiceOver say the same things.
+/// from the views so the list, the card and VoiceOver say the same things.
 struct SessionWords {
     let program: Program
 
@@ -17,21 +17,6 @@ struct SessionWords {
 
     func gymName(_ id: String) -> String {
         program.gym(id)?.name ?? id
-    }
-
-    /// "A1 Lat pulldown".
-    func tagged(_ slot: SessionSlot) -> String {
-        "\(slot.tag) \(slot.exercise.name)"
-    }
-
-    /// "Week 3 · Main gym", with the week type when it isn't the default.
-    func subtitle(week: PlanWeek, gym: String) -> String {
-        var parts = ["Week \(week.number)"]
-        if week.type.id != program.weeks.defaultType {
-            parts.append(week.type.name)
-        }
-        parts.append(gymName(gym))
-        return parts.joined(separator: " · ")
     }
 
     // MARK: Numbers
@@ -71,12 +56,14 @@ struct SessionWords {
         }
     }
 
-    /// "↳ 160×7 · 140×6".
-    func drops(_ drops: [Drop]) -> String {
-        "↳ " + drops.map { "\(pounds($0.weight))×\($0.count)" }.joined(separator: " · ")
+    /// "120 × 10, then 95 × 8": a set with its drops.
+    func set(_ set: LiveSet, slot: SessionSlot) -> String {
+        let numbers = [numbers(weight: set.weight, count: set.count, slot: slot)]
+            + set.drops.map { self.numbers(weight: $0.weight, count: $0.count, slot: slot) }
+        return numbers.joined(separator: ", then ")
     }
 
-    /// "3+" for the top chip.
+    /// "3+" for the most reps left.
     func rir(_ rir: Int) -> String {
         rir >= 3 ? "3+" : "\(rir)"
     }
@@ -121,53 +108,74 @@ struct SessionWords {
         let both = "\(pounds(weight * 2)) both"
         switch (slot.exercise.load, slot.live.loadedWith) {
         case (.assistance, _): return "lb of help, less is harder"
+        case (.bodyweight, _): return "lb added"
         case (.perHand, _): return "lb each hand · \(both)"
         case (_, .plates): return "lb one side · \(both)"
         default: return "lb"
         }
     }
 
-    // MARK: Results
+    // MARK: The lift's card
 
-    /// The line under the band's numbers, and its color.
-    func resultLine(_ result: SetResult, slot: SessionSlot) -> (text: String, color: Color) {
-        let assisted = slot.exercise.load == .assistance
+    /// The line over the lift's name: "Set 2 of 3, last set 90 × 8".
+    func cardLine(_ store: SessionStore, slot: SessionSlot) -> String {
+        let number = store.openNumber
+        switch store.mode {
+        case .changing:
+            return store.openDrop.map { "Changing set \(number), drop \($0 + 1)" } ?? "Changing set \(number)"
+        case .takingBack:
+            return "Set \(number) was skipped"
+        case .logging:
+            if let drop = store.openDrop { return "Set \(number), drop \(drop + 1)" }
+            let set = "Set \(number) of \(slot.live.plannedSets.high)"
+            if let last = slot.live.sets.last {
+                return "\(set), last set \(numbers(weight: last.weight, count: last.count, slot: slot))"
+            }
+            if let last = slot.suggestion.lastTime?.sets.first {
+                return "\(set), last time \(numbers(weight: last.weight, count: last.count, slot: slot))"
+            }
+            return slot.exercise.load == .bodyweight ? "\(set), first time" : "\(set), first time, find a weight that fits"
+        }
+    }
+
+    /// "Log set 3 with 1 drop".
+    func logLabel(set number: Int, drops: Int) -> String {
+        drops == 0 ? "Log set \(number)" : "Log set \(number) with \(counted(drops, "drop", "drops"))"
+    }
+
+    /// Under the reps: "reps, aim for 6–8", "seconds each side, aim for 30".
+    func countCaption(_ slot: SessionSlot, aims: Bool = true) -> String {
+        let side = slot.exercise.perSide == true ? " each side" : ""
+        let counts = "\(unit(slot.live.target.kind))\(side)"
+        return aims ? "\(counts), aim for \(range(slot.live.target.range))" : counts
+    }
+
+    /// What the count is, in full.
+    func unit(_ kind: TargetKind) -> String {
+        switch kind {
+        case .reps: "reps"
+        case .seconds: "seconds"
+        case .meters: "meters"
+        case .steps: "steps"
+        }
+    }
+
+    /// How a set went, only when there's something to say: it beat last time's same
+    /// set, or it fell short of the target.
+    func outcome(_ result: SetResult, slot: SessionSlot) -> (text: String, color: Color)? {
         switch result {
         case .failed(let below):
-            return ("Below \(below) · failed set", .warn)
+            return ("below \(below)", .warn)
         case .harder(let lb):
-            return (assisted ? "\(pounds(lb)) lb less help than last time" : "+\(pounds(lb)) lb on last time", .accentText)
-        case .easier(let lb):
-            return (assisted ? "\(pounds(lb)) lb more help than last time" : "−\(pounds(lb)) lb on last time", .inkSoft)
-        case .topOfRange, .firstTimeAtTop:
-            let next = slot.exercise.load == .bodyweight ? "time for a harder version" : "add weight next time"
-            return ("Top of range · \(next)", .accentText)
-        case .moreReps(let more):
-            return ("+\(more) \(unit(more, slot.live.target.kind)) on last time", .accentText)
-        case .ties:
-            return ("Ties last time", .ink)
-        case .fewerReps(let fewer):
-            return ("−\(fewer) on last time", .inkSoft)
-        case .firstTime:
-            return ("First time at this target", .inkSoft)
+            return (slot.exercise.load == .assistance ? "\(pounds(lb)) lb less help" : "+\(pounds(lb)) lb", .accentText)
+        case .topOfRange(let more), .moreReps(let more):
+            return ("+\(more) \(shortUnit(more, slot.live.target.kind))", .accentText)
+        case .easier, .ties, .fewerReps, .firstTime, .firstTimeAtTop:
+            return nil
         }
     }
 
-    /// The short result beside an island: "+1", "= last", "below 8".
-    func shortResult(_ result: SetResult, slot: SessionSlot) -> String? {
-        let assisted = slot.exercise.load == .assistance
-        switch result {
-        case .failed(let below): return "below \(below)"
-        case .harder(let lb): return assisted ? "−\(pounds(lb)) lb help" : "+\(pounds(lb)) lb"
-        case .easier(let lb): return assisted ? "+\(pounds(lb)) lb help" : "−\(pounds(lb)) lb"
-        case .topOfRange(let more), .moreReps(let more): return "+\(more)"
-        case .ties: return "= last"
-        case .fewerReps(let fewer): return "−\(fewer)"
-        case .firstTime, .firstTimeAtTop: return nil
-        }
-    }
-
-    private func unit(_ count: Int, _ kind: TargetKind) -> String {
+    private func shortUnit(_ count: Int, _ kind: TargetKind) -> String {
         switch kind {
         case .reps: count == 1 ? "rep" : "reps"
         case .seconds: "s"
@@ -176,69 +184,59 @@ struct SessionWords {
         }
     }
 
-    // MARK: Islands
-
-    /// The second line beside a logged set: "RIR 1 · +1".
-    func loggedLine(rir: Int?, short: String?) -> String {
-        [rir.map { "RIR \(self.rir($0))" }, short].compactMap { $0 }.joined(separator: " · ")
+    /// What's left of a lift after its last set: "2 sets left".
+    func progress(_ slot: SessionSlot) -> String {
+        slot.live.lift.isFinished ? "all done" : setsLeft(slot.live.lift.setsLeft)
     }
 
-    /// "A1 set 2, 185 × 7, RIR 0, below 8, drops 160 × 7 and 140 × 6".
-    func spoken(set: LiveSet, result: SetResult?, slot: SessionSlot, number: Int) -> String {
-        var parts = ["\(slot.tag) set \(number)", numbers(weight: set.weight, count: set.count, slot: slot)]
-        if let rir = set.rir { parts.append("RIR \(self.rir(rir))") }
-        if let result, let short = shortResult(result, slot: slot) { parts.append(short) }
-        if !set.drops.isEmpty {
-            let drops = set.drops.map { "\(pounds($0.weight)) × \($0.count)" }
-            parts.append("drops " + drops.joined(separator: " and "))
-        }
-        if let note = set.note { parts.append(note) }
-        return parts.joined(separator: ", ")
+    // MARK: The scene
+
+    /// Under a small island: "next", "next, 1 set left", "2 sets left" or "later".
+    func skyLine(_ slot: SessionSlot, isNext: Bool) -> String {
+        let isHalfDone = slot.live.sets.count + slot.live.skippedSets > 0
+        let left = isHalfDone ? setsLeft(slot.live.lift.setsLeft) : nil
+        if isNext { return ["next", left].compactMap { $0 }.joined(separator: ", ") }
+        return left ?? "later"
     }
 
-    // MARK: The main button
-
-    /// "Log set 3 · Back squat".
-    func logLabel(_ position: SetPosition, slot: SessionSlot) -> String {
-        "Log set \(position.set) · \(slot.exercise.name)"
+    /// The scene in one sentence: "Barbell back squat, 1 of 3 sets done. Next, Lat
+    /// pulldown".
+    func scene(_ slot: SessionSlot, next: SessionSlot?) -> String {
+        let done = "\(slot.exercise.name), \(slot.live.sets.count) of \(slot.live.plannedSets.high) sets done"
+        return next.map { "\(done). Next, \($0.exercise.name)" } ?? done
     }
 
-    func saveLabel(_ position: SetPosition, slot: SessionSlot) -> String {
-        "Save set \(position.set) · \(slot.exercise.name)"
+    /// "Set 1, 90 by 8, change".
+    func spoken(_ set: LiveSet, slot: SessionSlot) -> String {
+        "Set \(set.number), \(spokenNumbers(set, slot: slot)), change"
     }
 
-    /// "Next · A2 Lat pulldown" within a superset, "On to superset B" after it.
-    func nextLabel(to next: SetPosition, from current: SetPosition, slot: SessionSlot, blockSize: Int) -> String {
-        if next.block == current.block {
-            return "Next · \(tagged(slot))"
-        }
-        let letter = Workout.blockLetter(next.block)
-        return blockSize > 1 ? "On to superset \(letter)" : "On to \(letter) · \(slot.exercise.name)"
+    /// "Last set, 90 by 8, +1 rep, Barbell back squat, 2 sets left".
+    func spokenStrip(_ set: LiveSet, slot: SessionSlot, result: SetResult?) -> String {
+        [
+            "Last set", spokenNumbers(set, slot: slot), result.flatMap { outcome($0, slot: slot)?.text },
+            slot.exercise.name, progress(slot),
+        ]
+        .compactMap { $0 }
+        .joined(separator: ", ")
+    }
+
+    private func spokenNumbers(_ set: LiveSet, slot: SessionSlot) -> String {
+        self.set(set, slot: slot).replacingOccurrences(of: "×", with: "by")
     }
 
     // MARK: Rest
 
+    /// "Then Lat pulldown", "OK to go · Lat pulldown", "Go · Lat pulldown".
     func restCaption(_ phase: RestClock.Phase, next: SessionSlot?) -> String {
-        guard let next else {
+        guard let next = next?.exercise.name else {
             return phase == .resting ? "Rest" : "Rest's over"
         }
         switch phase {
-        case .resting: return "Rest · then \(tagged(next))"
-        case .okToGo: return "OK to go · \(tagged(next))"
-        case .go: return "Go · \(tagged(next))"
+        case .resting: return "Then \(next)"
+        case .okToGo: return "OK to go · \(next)"
+        case .go: return "Go · \(next)"
         }
-    }
-
-    /// The mascot's bubble: the next slot's cue while resting, last time's
-    /// numbers once it's time.
-    func bubble(_ phase: RestClock.Phase, next: SessionSlot?, lastTime: LoggedSet?) -> String {
-        guard let next else { return "Nice work. That's the lot." }
-        if phase == .go {
-            guard let lastTime else { return "Your turn." }
-            return "Your turn. Last time \(numbers(weight: lastTime.weight, count: lastTime.count, slot: next))."
-        }
-        if let cue = next.planSlot?.cue { return cue }
-        return "Up next: \(tagged(next))."
     }
 
     /// "1:05", or "+0:12" once the rest is over.
@@ -247,12 +245,5 @@ struct SessionWords {
         let seconds = abs(secondsLeft)
         let text = "\(seconds / 60):" + (seconds % 60 < 10 ? "0" : "") + "\(seconds % 60)"
         return over ? "+" + text : text
-    }
-}
-
-extension SetResult {
-    var isFailed: Bool {
-        if case .failed = self { return true }
-        return false
     }
 }

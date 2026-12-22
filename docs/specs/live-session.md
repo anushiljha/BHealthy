@@ -2,8 +2,9 @@
 
 The screens you use at the gym. First the whole workout as a list, then one lift
 at a time: its island, the weight drawn as the thing you load, and one button
-that logs the set. The list and the warm-up are built. The scrolling braid stays as
-the lift's screen until the lift's own card replaces it.
+that logs the set. The list, the warm-up and the lift's card are built. The sun as
+the rest timer, swapping and putting off from the menu, and the Lock Screen come
+next; until the sun does, a bar over the foot of the scene shows the rest.
 
 Three questions have to be answered at a glance, from a bench, out of breath:
 which lift am I on, what did I just do, and is this lift finished?
@@ -113,14 +114,16 @@ time: the sun is the rest timer here, so there has to be one.
 - **One line:** `Set 2 of 3, last set 90 × 8`. On the first set it is last time's
   first set instead, `last time 90 × 8`, and for a lift with no history, `first
   time, find a weight that fits`.
-- **Skip**, top right, passes over this set.
+- **Skip**, top right, passes over this set. The next one keeps its own number: with
+  one set logged and one skipped, the card reads `Set 3 of 3`.
 - **The lift's name**, then the weight on the left and the reps on the right, each
   with a caption: "lb one side · 180 both" and "reps, aim for 6–8". "Each side" is
   added where the exercise is counted per side.
 - **The main button:** `Log set 2`.
 
 A set opens at the engine's weight and last time's count, as it does today: the
-suggestion for the first set, then the weight of the set before.
+suggestion for the first set, then the weight of the set before. Correct that set,
+and the open one follows, unless you had already changed its numbers.
 
 ### The weight
 
@@ -159,16 +162,19 @@ steps have no paw prints, only the number.
 
 The app's own, inside the card: ten digits, a point for weights, delete, and
 **Done** where Log was. The first key replaces the whole number, and Done with
-nothing typed keeps the old one. The number not being typed dims and the small
-islands step aside. The iPhone's keyboard is never used for numbers.
+nothing typed keeps the old one. The number not being typed dims, and the small
+islands and the strip step aside. The iPhone's keyboard is never used for numbers.
 
 ### Logging
 
 1. The set is saved the moment you tap.
-2. A plant grows on the island and the cat cheers, for under a second. A tap
-   during it isn't lost.
-3. The next lift's island glides down to the middle, the cat hops onto it, and its
-   card opens by itself. The rest starts.
+2. The next lift's card opens at once and the rest starts, so nothing you tap
+   meanwhile is lost. Only Log waits for step 3, so tapping it twice can't log a set
+   of the next lift.
+3. A plant grows on the island and the cat cheers, for under a second. Then the next
+   lift's island glides down to the middle and the cat hops onto it.
+
+With nothing left to do, the list comes back, with **Finish workout** on its button.
 
 **The strip** above the card then holds the set just logged: `90 × 8`, and under it
 `Barbell back squat, 2 sets left`. After the numbers it says how the set went, only
@@ -177,15 +183,17 @@ time's same set, `below 6` in `warn` when it failed.
 
 At its right, **Reps left?** with 0, 1, 2 and 3+. A pick shrinks to `2 left`;
 tapping that brings the choices back, and picking the same one again clears it. A
-long name is cut short before these get smaller than 44 pt. The strip stays until
+long name is cut short before these get smaller than 44 pt, and what's left of the
+lift never is. The strip stays until
 the next set is logged, and never holds you up.
 
 ### Changing a set
 
 Tapping the strip, a plant or **Change set 2** opens that set on the card, with
 **Save set**, **Remove set** and **Cancel**. The same card has its reps left and
-**Add a note**. A skipped set opens with **Log it after all**. Then you're back
-where you were.
+**Add a note**, saved with the rest or dropped by Cancel. A skipped set opens with
+**Log it after all**. Then you're back where you were, with the numbers you had
+there.
 
 ### The lift's menu
 
@@ -200,12 +208,12 @@ The lift's name with its cue and notes, then only the rows that apply:
 | Swap for another lift | The plan lists swaps and no set is logged yet | Below |
 | Do it later | Another lift is left | Puts it off; it comes back at the end |
 | Skip today, or Skip the rest | Always | Below |
-| Finish workout | Always | Ends the session |
+| Finish workout | A set is logged | Asks first when something is left |
 
 **A drop** opens on the same card, before you log: "Set 3, drop 1", at last time's
 same drop, else about 20% lighter with the set's count. The button reads `Log set 3
-with 1 drop`, and **Remove the drop** sits under it. More can be added the same
-way. In the strip it reads `120 × 10, then 95 × 8`.
+with 1 drop`, and **Remove the drop** sits under it. A switch above the numbers goes
+between the set and its drops. More can be added the same way. In the strip it reads `120 × 10, then 95 × 8`.
 
 ## Which lift comes next
 
@@ -366,8 +374,8 @@ type sizes are the ones that exist: `numberTyping` on the weight, `number` for r
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
 | `strip` | Behind the last set | `#FFF1DF` | `#1B1917` |
-| `iron` | Plate, dumbbell, the pinned weight | `#3B3F49` | `#57504A` |
-| `ironSoft` | The weights beside the pin | `#A9AEB8`, dark numbers | `#3F3A35`, white numbers |
+| `iron`, `onIron` | Plate, dumbbell, the pinned weight and what it lifts above it; their numbers | `#3B3F49`, white | `#57504A`, white |
+| `ironSoft`, `onIronSoft` | The weights left on the stack under the pin; their numbers | `#A9AEB8`, `#0B0B0C` | `#3F3A35`, white |
 | `pin` | The pin | `#E8603C` | `#E8603C` |
 | `paw`, `pawEmpty` | Reps done, and to go | `#E07A2C`, `#D5D9DF` | `#FFAD66`, `#544D46` |
 | `turf`, `turfShine`, `turfLip` | An island's grass | `#97D163`, `#B7E58B`, `#5C9E33` | `#6E9A40`, `#86B454`, `#4A6E2A` |
@@ -414,8 +422,14 @@ hand.
 | `Program.applying(keptSwaps:gym:)` | The plan with kept swaps in place, so Today, Home and the session agree |
 | `suggestion(…)` | As now, but it looks back only at sessions counted the same way: one side never follows a full number. Home's climbs and stalls do the same |
 
-`Persistence` gains skipping, putting off, swapping and the two tables. The braid,
-the ruler's use here and the rest bar go once nothing shows them.
+`rest(after:in:of:)` takes a set's number among those that are over, skipped ones
+included, not the number it's stored under. Otherwise a pair with a skipped set
+would rest as if its round had ended.
+
+`Persistence` gains skipping, putting off, swapping and the two tables. Switching a
+lift between plates and a pin changes the open session and your pick for that gym
+in one step. It's allowed after a set is logged, since it corrects what the number
+counted. The rest bar goes once the sun takes over.
 
 ## What changes elsewhere
 

@@ -3,9 +3,9 @@ import DesignSystem
 import DesignTokens
 import SwiftUI
 
-/// The rest bar and the mascot above it. It ticks once a second: the ring
-/// drains, the countdown reaches zero at the top of the plan's window, and
-/// the bar turns `accent` and pops when it's time to go.
+/// The rest bar. It ticks once a second: the ring drains, the countdown reaches
+/// zero at the top of the plan's window, and the bar turns `accent` and pops when
+/// it's time to go.
 struct RestBar: View {
     let store: SessionStore
     let rest: SessionStore.Rest
@@ -42,79 +42,63 @@ private struct RestBarFace: View {
     var body: some View {
         let phase = self.phase
         let secondsLeft = rest.clock.secondsLeft(after: elapsed)
-        VStack(alignment: .leading, spacing: Sizes.restBarGap) {
-            bubble(phase)
-            HStack(spacing: Space.m) {
-                ring(phase)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(words.clock(secondsLeft))
-                        .typeStyle(TypeScale.timer)
-                        .foregroundStyle(text(phase))
-                        .contentTransition(reduceMotion ? .identity : .numericText(countsDown: secondsLeft > 0))
-                        .animation(Motion.allowed(Motion.snappy, reduceMotion: reduceMotion), value: secondsLeft)
-                    Text(words.restCaption(phase, next: next))
-                        .typeStyle(TypeScale.caption)
-                        .foregroundStyle(phase == .go ? Color.inkOnFill : Color.inkSoft)
-                        .lineLimit(1)
-                }
-                .accessibilityElement(children: .combine)
-                Spacer(minLength: Space.xs)
-                Button("+15 s") { store.addRest() }
-                    .buttonStyle(.plain)
-                    .typeStyle(TypeScale.callout.weighted(.bold))
+        HStack(spacing: Space.m) {
+            ring(phase)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(words.clock(secondsLeft))
+                    .typeStyle(TypeScale.timer)
                     .foregroundStyle(text(phase))
-                    .padding(.horizontal, Space.m)
-                    .frame(height: Sizes.restRing)
-                    .background(buttonFill(phase), in: Capsule())
-                    .frame(minHeight: Sizes.touch)
-                    .accessibilityLabel("Add 15 seconds")
-                Button {
-                    store.endRest()
-                } label: {
-                    Icon.skip.image()
-                        .resizable()
-                        .frame(width: Sizes.icon, height: Sizes.icon)
-                        .foregroundStyle(text(phase))
-                        .frame(width: Sizes.restRing, height: Sizes.restRing)
-                        .background(buttonFill(phase), in: Circle())
-                        .frame(width: Sizes.touch, height: Sizes.touch)
-                        .contentShape(Rectangle())
-                }
+                    .contentTransition(reduceMotion ? .identity : .numericText(countsDown: secondsLeft > 0))
+                    .animation(Motion.allowed(Motion.snappy, reduceMotion: reduceMotion), value: secondsLeft)
+                Text(words.restCaption(phase, next: next))
+                    .typeStyle(TypeScale.caption)
+                    .foregroundStyle(phase == .go ? Color.inkOnFill : Color.inkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: Space.xs)
+            Button("+15 s") { store.addRest() }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Skip rest")
+                .typeStyle(TypeScale.callout.weighted(.bold))
+                .foregroundStyle(text(phase))
+                .padding(.horizontal, Space.m)
+                .frame(height: Sizes.restRing)
+                .background(buttonFill(phase), in: Capsule())
+                .frame(minHeight: Sizes.touch)
+                .accessibilityLabel("Add 15 seconds")
+            Button {
+                store.endRest()
+            } label: {
+                Icon.skip.image()
+                    .resizable()
+                    .frame(width: Sizes.icon, height: Sizes.icon)
+                    .foregroundStyle(text(phase))
+                    .frame(width: Sizes.restRing, height: Sizes.restRing)
+                    .background(buttonFill(phase), in: Circle())
+                    .frame(width: Sizes.touch, height: Sizes.touch)
+                    .contentShape(Rectangle())
             }
-            .padding(.leading, (Sizes.restBar - Sizes.restRing) / 2)
-            .padding(.trailing, Space.xs)
-            .frame(height: Sizes.restBar)
-            .background(phase == .go ? Color.accent : Color.surface, in: Capsule())
-            .lift()
-            // `celebrate`: a pop to 104.5% as the rest turns Go.
-            .keyframeAnimator(initialValue: 1.0, trigger: !reduceMotion && phase == .go) { bar, scale in
-                bar.scaleEffect(scale)
-            } keyframes: { _ in
-                KeyframeTrack {
-                    SpringKeyframe(1.045, duration: 0.2, spring: .bouncy)
-                    SpringKeyframe(1, duration: 0.35, spring: .bouncy)
-                }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Skip rest")
+        }
+        .padding(.leading, (Sizes.restBar - Sizes.restRing) / 2)
+        .padding(.trailing, Space.xs)
+        .frame(height: Sizes.restBar)
+        // Larger text wouldn't fit the bar's height.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .background(phase == .go ? Color.accent : Color.surface, in: Capsule())
+        .lift()
+        // `celebrate`: a pop to 104.5% as the rest turns Go.
+        .keyframeAnimator(initialValue: 1.0, trigger: !reduceMotion && phase == .go) { bar, scale in
+            bar.scaleEffect(scale)
+        } keyframes: { _ in
+            KeyframeTrack {
+                SpringKeyframe(1.045, duration: 0.2, spring: .bouncy)
+                SpringKeyframe(1, duration: 0.35, spring: .bouncy)
             }
-            .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion) ?? Motion.crossfade, value: phase)
         }
-    }
-
-    /// The mascot beside its speech bubble, coaching the next exercise. The
-    /// mascot is an empty slot until it's drawn.
-    private func bubble(_ phase: RestClock.Phase) -> some View {
-        HStack(alignment: .bottom, spacing: Space.s) {
-            MascotSlot(size: Sizes.mascotRest)
-            Text(words.bubble(phase, next: next, lastTime: rest.next.flatMap { store.lastTime($0) }))
-                .typeStyle(TypeScale.callout)
-                .foregroundStyle(.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(Space.m)
-                .background(.surface, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
-                .lift()
-            Spacer(minLength: 0)
-        }
+        .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion) ?? Motion.crossfade, value: phase)
     }
 
     /// A ring that drains to empty at the top of the window, with the next

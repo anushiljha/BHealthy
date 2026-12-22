@@ -26,7 +26,7 @@ struct ClimbChartTests {
 
     @Test func theMockupsClimbLandsWhereItWasDrawn() {
         let chart = mockup
-        #expect(chart.beads[0] == IslandPoint(20, 216))
+        #expect(chart.beads[0] == ChartPoint(20, 216))
         #expect(isClose(chart.beads[3].y, 182))
         #expect(isClose(chart.beads[12].y, 80))
         #expect(isClose(chart.nextBead.x, 310))
@@ -71,7 +71,7 @@ struct ClimbChartTests {
         let chart = chart([100, 102.5], next: 102.5)
         let riser = chart.beads[1].x - chart.spacing / 2
         let tread = chart.beads[0].y
-        #expect(chart.line.contains(.curve(to: IslandPoint(riser, tread - 8), control: IslandPoint(riser, tread))))
+        #expect(chart.line.contains(.curve(to: ChartPoint(riser, tread - 8), control: ChartPoint(riser, tread))))
     }
 
     @Test func everyLineStartsWithAMoveAndTheFillReachesTheBase() {

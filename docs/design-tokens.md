@@ -2,8 +2,9 @@
 
 Every color, size, curve and haptic the app uses, by name. Views read these names
 and never hardcode a value, so the look can change in one place. The values come
-from the locked live-session mockup (the inline braid) and the Today and
-exercise-history wireframes, in light and dark mode.
+from the first live-session mockup (an inline braid, since replaced by the
+islands), the island session's prototype, and the Today and exercise-history
+wireframes, in light and dark mode.
 
 The mockup was drawn at 402 × 874, the iPhone 17 Pro's screen in points, so its
 pixel values are used here as points unchanged.
@@ -21,29 +22,24 @@ steps, not outlines.
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
 | `page` | Screen background | `#EEF0F3` | `#262421` |
-| `surface` | The open set band, the rest bar, cards | `#FFFFFF` | `#302D29` |
-| `control` | Header buttons (Back, Finish), superset medallions | `#FFFFFF` | `#36322E` |
-| `field` | Fills inside a surface: the ± pill, unpicked RIR chips, rest-bar buttons, ring tracks | `#EEF0F3` | `#423D38` |
+| `surface` | The rest bar, sheets, cards | `#FFFFFF` | `#302D29` |
+| `control` | The pill of a switch | `#FFFFFF` | `#36322E` |
+| `field` | Fills inside a surface: a switch's track, a held key of the number pad, rest-bar buttons, ring tracks | `#EEF0F3` | `#423D38` |
 | `fieldTyping` | Behind a number while it is typed | `#E4F0DA` | `#3E4A2C` |
-| `track` | Ribbon not reached yet, empty medallion rings, the outline of an unlogged bead | `#CBD1D8` | `#544D46` |
+| `track` | The preview braid's ribbon and empty medallion rings | `#CBD1D8` | `#544D46` |
 | `tickMajor` | Ruler ticks that carry a label | `#A3A9B1` | `#857D72` |
 | `tickMinor` | Ruler ticks between labels | `#D3D8DE` | `#4E4842` |
 | `ink` | Main text; the main button's fill | `#0B0B0C` | `#F7F3EC` |
 | `inkSoft` | Secondary text: units, cues, last time, ruler labels | `#4F555D` | `#CFC7BA` |
 | `inkOnFill` | Text on the main button or on an accent fill | `#FFFFFF` | `#16140F` |
-| `accent` | Ribbon already done, logged beads, rings, the ruler marker, a picked RIR chip, the rest bar once it says Go | `#3F7D1F` | `#B8E86B` |
+| `accent` | Ribbon already done, history beads, rings, the ruler marker, the reps left you picked, the rest bar once it says Go | `#3F7D1F` | `#B8E86B` |
 | `accentText` | Accent-colored words: "up next", a beaten number | `#356B19` | `#B8E86B` |
 | `accentSoft` | The hold-to-finish fill, the lighter-week card, chips that show a gain | `#E2EED8` | `#B8E86B` at 22% |
-| `accentZone` | The target rep range on the ruler | `#3F7D1F` at 50% | `#B8E86B` at 55% |
-| `warn` | A failed set: its numbers and hollow bead | `#C2410C` | `#FFA574` |
+| `warn` | A failed set: its numbers and hollow bead; removing a set | `#C2410C` | `#FFA574` |
 | `overlayOnAccent` | Buttons and the ring track on the Go bar | `#FFFFFF` at 18% | `#16140F` at 12% |
 | `overlayOnInk` | The medallion's fill on a main button | `#FFFFFF` at 12% | `#16140F` at 10% |
 | `ringOnInk` | The medallion's ring track on a main button | `#FFFFFF` at 25% | `#16140F` at 22% |
 | `accentWash` | The area under the history staircase | `#EAF3E3` | `#B8E86B` at 13% |
-| `island` | The top of a logged set's island on the braid, and its drop islets | `#C6E0AE` | `#9CC75A` |
-| `islandCliff` | The island's side and drip, darker than its top | `#3F7D1F` | `#5A7A2C` |
-| `islandWarn` | The top of a failed set's island | `#F6D3BF` | `#E8946A` |
-| `islandWarnCliff` | A failed set's island side | `#C2410C` | `#9A5230` |
 | `sheet` | Home's page, under the scene; the lift and weight tiles sit on it | `#FFFFFF` | `#262421` |
 | `climbTile` | A climbing lift | `#DDF3C8` | `#35452A` |
 | `climbHill` | Under its staircase | `#A5DA78` | `#5A7F35` |
@@ -55,9 +51,8 @@ steps, not outlines.
 | `flag` | A flag on a lift or a goal | `#FF7A59` | `#FF7A59` |
 | `pole` | What the flag flies from | `#6B4B38` | `#F7F3EC` |
 
-Two fades use these colors rather than adding new ones: the bottom bar fades from
-`page` to clear over 14 pt, and the ruler's ends fade from `surface` to clear
-over 56 pt.
+The ruler's ends fade from `surface` to clear over 56 pt, rather than adding a
+color.
 
 The rest bar changes with the time left: `surface` with an `inkSoft` ring while
 resting, an `accent` ring once it is fine to go, and an `accent` fill with
@@ -102,6 +97,12 @@ On Home's sunset, or its night in dark mode.
 | `stone`, `stoneShine` | A skipped one | `#8F877B`, `#BDB5A8` | the same |
 | `trail` | The dots between islands, and the lines between lifts | `#501E00` at 16% | white at 13% |
 | `skySoft` | Small text on the sky | `#5B2E14` | `#E4EEE9` |
+| `dotLater` | The dot of a lift put off | `#9C3D0C` | `#FFB27F` |
+| `strip` | Behind the set logged last | `#FFF1DF` | `#1B1917` |
+| `iron`, `onIron` | A plate, a dumbbell, the pinned weight and what it lifts above it; their numbers | `#3B3F49`, `#FFFFFF` | `#57504A`, `#FFFFFF` |
+| `ironSoft`, `onIronSoft` | The weights left on the stack; their numbers | `#A9AEB8`, `#0B0B0C` | `#3F3A35`, `#FFFFFF` |
+| `pin` | The pin | `#E8603C` | `#E8603C` |
+| `paw`, `pawEmpty` | Reps done, and to go | `#E07A2C`, `#D5D9DF` | `#FFAD66`, `#544D46` |
 
 The plants are drawings in the asset catalog, the same in both modes: a pine, a
 tulip, a sunflower, a mushroom, a berry bush, and the warm-up's sprout.
@@ -137,13 +138,9 @@ Every text pair passes. `warn` on the light `page` passes with almost no margin,
 so it must not get lighter.
 
 `track` and the light `tickMajor` fall short of 3 : 1. Both are allowed because
-text beside them says the same thing: an unlogged set reads "last time" next to
-its bead, and every major tick has a number under it. If either ever stands
+text beside them says the same thing: the preview braid's medallions carry their
+letters, and every major tick has a number under it. If either ever stands
 alone, it needs a darker value.
-
-The island tops sit close to `page` in light mode on purpose; the darker side
-(`islandCliff` is `accent`, 4.4 : 1) draws the edge, and the numbers beside each
-island say what its color does.
 
 ## Type
 
@@ -169,11 +166,11 @@ first, bold (700) for secondary labels, semibold (600) for subtitles and cues.
 | `title` | Display | 24 / 28 | heavy | title2 | Screen title |
 | `timer` | Display | 21 / 24 | heavy | title3 | Rest countdown |
 | `headline` | Display | 18 / 23 | heavy | headline | Exercise name in the open band, main button label |
-| `body` | Sans | 15 / 19 | heavy | subheadline | Exercise names beside medallions, set stamps, units, RIR chips |
+| `body` | Sans | 15 / 19 | heavy | subheadline | Lift names in lists, quiet buttons, the reps left |
 | `callout` | Sans | 14 / 18 | semibold to heavy | callout | Screen subtitle, the RIR question, text buttons |
 | `footnote` | Sans | 13 / 17 | semibold or heavy | footnote | The exercise cue, the result line |
 | `caption` | Sans | 12 / 16 | bold | caption | Rep ranges, last time, drop-set lines, the rest caption |
-| `tag` | Sans | 11 / 14 | heavy, 0.08 em tracking | caption2 | All-caps labels (A1, SET 3 OF 3), the ± pill |
+| `tag` | Sans | 11 / 14 | heavy, 0.08 em tracking | caption2 | All-caps labels (A1, PLAN) |
 | `micro` | Sans | 10 / 13 | bold | caption2 | Ruler labels, the "last" notch |
 
 In SwiftUI each token is `Font.custom(_:size:relativeTo:)`. The line heights came
@@ -212,10 +209,10 @@ is not a token.
 
 | Token | Value | Used for |
 | --- | --- | --- |
-| `radius.field` | 12 | RIR chips, the highlight behind a typed number, the mascot's speech bubble |
+| `radius.field` | 12 | Text fields, the highlight behind a typed number, the weights of a pin stack |
 | `radius.card` | 24 | Cards: Today's workout card and body-weight row, the history chart and Recent list |
 | `radius.button` | 22 | Every button with a label: main, secondary, toggle and small (see Buttons) |
-| `radius.capsule` | half the height | Pills and bars: round header buttons, the target chip, the tab bar, rest bar, ± pill, ruler marks |
+| `radius.capsule` | half the height | Pills and bars: switches, the target chip, the tab bar, rest bar, ruler marks |
 
 Corners use Apple's continuous ("squircle") curve, not a plain circular arc. The
 card radius came with the Today wireframes, the first screens with cards, and so
@@ -224,8 +221,8 @@ moved to it in its high-fidelity pass.
 
 ## Elevation
 
-One shadow, `lift`, for things that float over the ribbon: the superset
-medallions, the rest bar and the mascot's speech bubble.
+One shadow, `lift`, for things that float over what's behind them, such as the
+rest bar over the scene.
 
 | Token | Light | Dark |
 | --- | --- | --- |
@@ -240,26 +237,15 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | --- | --- | --- |
 | `size.touch` | 44 | The smallest tap target, invisible padding included |
 | `size.mainButton` | 60 high | Full width, `radius.button` |
-| `size.restBar` | 52 high | Capsule, sits 10 pt above the main button |
-| `size.ribbon` | 7 | Ribbon line width, round ends |
+| `size.restBar` | 52 high | Capsule, over the foot of the scene |
 | `size.ring` | 4 | Line width of every ring: medallions and the rest timer |
-| `size.bead` | 14, or 20 for the set being edited | |
-| `size.medallion` | 64 for the current and next superset, 52 after that | |
-| `size.ruler` | 48 high | 12 pt per weight step whatever the step, 24 pt per rep; marker 3 × 24 |
+| `size.ruler` | 48 high | Body weight's ruler: 12 pt per step; marker 3 × 24 |
 | `size.rulerStep`, `size.rulerTick*` | 12 per step; ticks 24 high with a label, 12 between, 2 wide | The marker (`size.rulerMarkerWidth`, 3) is as tall as a labelled tick |
-| `size.rulerStepReps` | 24 per rep | The count ruler: reps, or 5 s, 10 m or 10 steps a step |
-| `size.rulerZone`, `size.rulerNotch` | Line 3 high; notch 8 wide | Over the ticks: the target range as an `accentZone` line, and last time's value as an `inkSoft` notch |
 | `size.switchHeight` | 44 high, pill inset 4 | A `field` track and a `control` pill that glides: the gym switch, and Train's Exercises and Sessions switch |
 | `size.unitSwitch` | 112 wide | The same switch between lb and kg, beside the goal weight |
 | `size.previewRow`, `size.previewMedallion`, `size.previewRibbon` | 44 a row, 32, 5 | Today's preview braid: a row per superset, its medallion ringed 3 pt, and the ribbon through them |
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
-| `size.island` | 42 wide at last time's volume, kept between 30 and 50 | Area follows the set's volume; drop islets 55% of their own size, at least 12. See the live-session spec. The drawing's own values (drip, flag, islet spacing) sit beside it in `Island` |
-| `size.setRow` | 56 a set, 82 with drops | A set's row on the braid; the island's middle is 26 from its top |
-| `size.islandOffset` | 53 | The island's middle, either side of the ribbon |
-| `size.bandRail` | 22 | Where the ribbon runs down the open band's leading edge |
 | `size.restRing` | 36 | The draining ring on the rest bar |
-| `size.bottomFade` | 14 | The bottom bar's fade over the braid |
-| `size.mascotRest` | 56 | The mascot beside the rest bar |
 | `size.mascotSlot` | 96 | The mascot in an empty state, beside its duotone icon. An empty circle in `field` until the art exists |
 | `size.mascotNote` | 64 | The mascot beside the live session's two-line note |
 | `size.scene` | 440 | Home's scene at its shortest, under a sheet with a 32 pt corner |
@@ -270,6 +256,14 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.stageIsle`, `size.stageCat` | 270, 92 | The one island over the card, and the cat on it |
 | `size.stage`, `size.stageShortest` | 250, 104 | The room above the card; under 250 the island shrinks with it |
 | `size.sunResting` | 42 | The sun while no rest runs |
+| `size.skyIsle`, `size.skyButton` | 104, 128 wide | A small island in the sky, and its button with the name under it. `LiftStage` works out where everything in the scene goes |
+| `size.dot`, `size.dotRing` | 9, 23 | A lift's dot in the top row, and the ring around the one you're on |
+| `size.wheel`, `size.wheelRow` | 136, 44 | The plate, dumbbell or pin stack, and one weight on its wheel |
+| `size.stackPlate`, `size.stackPinned`, `size.pinWidth` | 106, 118, 30 | A weight in the stack, the one the pin is in, and the pin |
+| `size.paws`, `size.pawRow`, `size.pawRowOfFour` | 142 wide, 29 high, 23 | Five paw prints across; rows get lower once there are four |
+| `size.pawsAlone`, `size.pawRowAlone` | 200, 36 | The same with no weight beside them |
+| `size.numbers` | 166 | The least height of the weight and the reps, captions included |
+| `size.padKey` | 48 high | A key of the number pad |
 | `size.sceneCat`, `size.peekingCat` | 110, 116 | The cat on Home's steps, and over the edge of a tile |
 | `size.stepMedallion` | 26 | The workout's letter on a reached step |
 | `size.climbTile`, `size.nudgeTile`, `size.weightTile` | 152, 112, 148 | Home's tiles |
@@ -281,7 +275,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 ## Buttons
 
 A labelled button is a rounded rectangle (`radius.button`) that carries a small
-medallion at its leading edge, like the superset medallions on the braid. The
+medallion at its leading edge, like the ones on Today's preview braid. The
 label sits left-aligned after it.
 
 | Kind | Height | Fill | Medallion | Used for |
@@ -296,9 +290,7 @@ Pressing squashes the button (`jellyPress`); letting go wobbles it back
 arrow nudges forward (`arrowNudge`). The motion is visual only: haptics still
 follow the list below, so a plain tap stays silent.
 
-Ruler labels sit every whole pound or kilogram for body weight's 0.1 steps, every
-5 lb for steps of 0.5 or 1 lb, every 10 lb for 2.5 lb steps, every 25 lb for 5 lb
-steps, and every 2 reps.
+Ruler labels sit every whole pound or kilogram, for body weight's 0.1 steps.
 
 ## Icons
 
@@ -331,30 +323,29 @@ specific to one element.
 
 | Token | What moves | Animation | With Reduce Motion |
 | --- | --- | --- | --- |
-| `snappy` | The ruler slides to a new value; the selection moves between weight and reps | `.snappy(duration: 0.24)` | Jumps, no slide |
-| `gentle` | A band's content appears; the rest bar changes color | `.smooth(duration: 0.3)`, content rising 6 pt | Crossfade, no rise |
+| `snappy` | The ruler or the pin moves to a new value; a switch's pill glides | `.snappy(duration: 0.24)` | Jumps, no slide |
+| `gentle` | The strip and the number pad appear; the rest bar changes color | `.smooth(duration: 0.3)`, content rising 6 pt | Crossfade, no rise |
 | `celebrate` | The rest bar pops as it turns Go | `.bouncy(duration: 0.55, extraBounce: 0.2)`, peaking at 104.5% | Color change only |
-| `emerge` | The rest bar rises out of the main button | `.spring(duration: 0.44, bounce: 0.3)`, from 66 pt lower at 50% × 60% size | Crossfade, 0.2 s |
-| `sink` | The rest bar sinks back into the main button | `.easeIn(duration: 0.38)`, the reverse of `emerge` | Crossfade, 0.2 s |
-| `squashLog` | The main button dips as a set is logged | Keyframes: 97% at 30%, back by 0.42 s | None; the haptic carries it |
-| `squashGulp` | The main button swallows the sinking rest bar | Keyframes: 103% wide × 93% tall at 35%, 0.5 s, starting 0.26 s in | None |
-| `drawIn` | The ribbon draws itself in when the session opens | Ease-out, 0.45 s per row, each row 0.07 s after the last | Shown whole |
-| `breathe` | A pulse around the current or up-next bead | 2.4 s loop: a ring grows to 2.2× while fading from 55% to clear | A still ring |
+| `emerge` | The rest bar rises out of the card | `.spring(duration: 0.44, bounce: 0.3)`, from 66 pt lower at 50% × 60% size | Crossfade, 0.2 s |
+| `sink` | The rest bar sinks back into the card | `.easeIn(duration: 0.38)`, the reverse of `emerge` | Crossfade, 0.2 s |
+| `breathe` | A pulse around the next workout's bead on the history chart | 2.4 s loop: a ring grows to 2.2× while fading from 55% to clear | A still ring |
 | `countdown` | Timer digits as they change | `.contentTransition(.numericText(countsDown: true))` | Plain swap |
 | `drain` | The rest ring empties | Linear, one step a second | Unchanged: it is information |
 | `hold` | Hold-to-finish fills | Linear over 1.2 s; on early release it eases back in 0.2 s | Unchanged: it shows the hold |
-| `scrollToSet` | The list scrolls to the set you tapped | Smooth scroll, the set 150 pt from the top | Jumps |
 | `jellyPress` | A button, chip or history bead while it is held | Squashes to 104% wide × 92% tall in 0.1 s; beads to 108% × 88% | No squash |
 | `jellyRelease` | The same on letting go | Keyframes over 0.6 s: 97% × 105% at 30%, 101.5% × 98.5% at 55%, then rest | None |
 | `ringSweep` | A button's medallion ring after a tap | Draws a full circle in about 0.4 s, holds, clears at 0.55 s | None |
 | `arrowNudge` | The main button's arrow after a tap | 7 pt forward and back over 0.45 s, a little overshoot | None |
 | `climbDraw` | The history staircase as the screen opens | The line draws in over 1.2 s, ease-out; the fill rises 20 pt and fades in over 0.8 s | Shown whole |
-| `islandRise` | A set's island once it is logged | Rises 8 pt from 55% size, `.bouncy(duration: 0.55)` | Appears in place |
-| `mascotDemo` | The mascot acting out the next exercise during rest | A 1.8 s loop, ease-in-out, pausing at each end of the movement | A still pose |
 | `calloutPop` | The session callout on the history chart | From 85% size and clear, 0.3 s with a little overshoot | Appears in place |
 | `hop` | The cat hopping up to its new step on Home, which brightens as it lands | 0.6 s, 18 pt high, with a squash at each end | Crossfade, no hop |
 | `bloom` | A new flower opening as the cat lands | `.bouncy(duration: 0.5, extraBounce: 0.1)` | Shown open |
 | `grow` | A plant coming up on the live session's island | `.bouncy(duration: 0.65, extraBounce: 0.15)`, from its root | Appears |
+| `glide` | Islands moving between the sky and the middle | `.spring(duration: 0.65, bounce: 0.15)` | Crossfade |
+| `leap` | The cat, onto the island gliding in under it | 0.65 s, 54 pt high, a squash at each end | Stays put |
+| `reveal`, `settle` | The numbers either side of a turning plate or dumbbell | In over 0.16 s, ease-out; out with `.bouncy(duration: 0.34)` | Shown and hidden at once |
+| `thud` | A plate as its weight lands | 4 pt down and back, 0.38 s | None |
+| `rock` | A dumbbell as its weight lands | 3.5° one way, 2° the other, 0.46 s | None |
 | `blink` | The cat's eyes, about every 7 s | Closed and open again in 0.2 s | None |
 | `wave` | The cat's arm, twice, as Home opens on a hello | 8° back and 9° forward, 0.5 s each way | A still arm |
 | `launch` | The icon's circle turning into the cat's eye, and the cat hopping back to its step | 1.48 s on one clock, beat by beat in `LaunchSequence.swift` and [the Home spec](specs/home.md#launch) | The mark holds 0.28 s, then crossfades |
@@ -367,8 +358,10 @@ of them go through one haptics module.
 | Moment | Feel | Starting point |
 | --- | --- | --- |
 | Set logged | One light, crisp tap | `.impact(flexibility: .rigid, intensity: 0.7)` |
-| Weight or reps moves one step on the ruler | A faint tick per step, like a dial's detent | `.selection` |
-| Weight step changed with the ± pill | A faint tick | `.selection` |
+| A weight passes one step, or the reps one paw print | A faint tick per step, like a dial's detent | `.selection` |
+| A plate lands | One deep thud | Core Haptics: a tap at intensity 1, sharpness 0.1, over a 0.08 s rumble at 0.4 |
+| A dumbbell lands | Two quick knocks, the second softer | Core Haptics: taps 0.09 s apart, 0.8 then 0.45, sharpness 0.4 |
+| A pin lands | One sharp click | Core Haptics: a tap at intensity 0.8, sharpness 1 |
 | Superset done | Two light taps, in place of the set-logged tap | Core Haptics: two taps 0.1 s apart at half strength |
 | Rest over: the bar turns Go | A firm double tap | Core Haptics: two taps 0.12 s apart at full strength |
 | Workout saved: the hold completes | Success | `.success` |
@@ -377,7 +370,10 @@ of them go through one haptics module.
 A failed set gets the same tap as any other: the screen marks it calmly in
 orange, and the phone doesn't scold.
 
-No haptic for scrolling, moving between screens, opening a set, RIR chips,
+A weight lands once, when it has stopped and your finger is off, and only if it
+changed.
+
+No haptic for scrolling, moving between screens or lifts, opening a set, reps left,
 +15 s, Skip, or typing.
 
 Later phases add the rest of the vocabulary: a short celebration with the mascot
@@ -424,5 +420,5 @@ Corners are a field radius and the capsule, rather than the planned 6, 12 and
 The Today and history wireframes added the card radius and the buttons. Three
 button styles were tried side by side: a key that sinks onto a green ledge, a
 medallion button, and a soft square that squashes like jelly. The medallion looked
-best and ties every button to the braid; the jelly's press was folded into it so a
+best and tied every button to the braid of the time; the jelly's press was folded into it so a
 tap feels alive. The key and the plain jelly were turned down.
