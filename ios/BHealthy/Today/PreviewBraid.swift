@@ -5,23 +5,25 @@ import SwiftUI
 
 /// The workout at a glance: its superset medallions on a ribbon, with each
 /// exercise's name either side. Once the session is done, the ribbon and rings
-/// are drawn in `accent`. Names open an exercise's history once that screen
-/// exists (step 7).
+/// are drawn in `accent`. A name opens that exercise's history.
 struct PreviewBraid: View {
     let workout: Workout
     let words: TodayWords
     var isDone = false
+    var openHistory: (HistoryLink) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drawn = false
 
     private struct Row: Identifiable {
         let id: Int
-        /// Nil on a row that carries a block's third or later exercise.
-        let letter: String?
-        let left: String
-        let right: String?
-        let spoken: String
+        let letter: String
+        /// The block read aloud: "Superset A".
+        let block: String
+        /// False on a row that carries a block's third or later exercise.
+        let showsLetter: Bool
+        let left: Slot
+        let right: Slot?
     }
 
     /// One row per block; a block of three or more spills its extra names
@@ -30,16 +32,17 @@ struct PreviewBraid: View {
         var rows: [Row] = []
         for (index, block) in workout.blocks.enumerated() {
             let letter = Workout.blockLetter(index)
-            let names = block.slots.map { words.exerciseName($0.exercise) }
-            let spoken = "Superset \(letter): " + names.joined(separator: ", ")
+            let slots = block.slots
+            let spoken = slots.count > 1 ? "Superset \(letter)" : letter
             var start = 0
-            while start < names.count {
+            while start < slots.count {
                 rows.append(Row(
                     id: rows.count,
-                    letter: start == 0 ? letter : nil,
-                    left: names[start],
-                    right: start + 1 < names.count ? names[start + 1] : nil,
-                    spoken: spoken
+                    letter: letter,
+                    block: spoken,
+                    showsLetter: start == 0,
+                    left: slots[start],
+                    right: start + 1 < slots.count ? slots[start + 1] : nil
                 ))
                 start += 2
             }
@@ -52,17 +55,16 @@ struct PreviewBraid: View {
         VStack(spacing: 0) {
             ForEach(allRows) { row in
                 HStack(spacing: Space.m) {
-                    name(row.left)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    name(row.left, in: row, alignment: .trailing)
                         .multilineTextAlignment(.trailing)
-                    medallion(row.letter)
-                    name(row.right ?? "")
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    medallion(row.showsLetter ? row.letter : nil)
+                    if let right = row.right {
+                        name(right, in: row, alignment: .leading)
+                    } else {
+                        Color.clear.frame(maxWidth: .infinity)
+                    }
                 }
                 .frame(height: Sizes.previewRow)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(row.letter == nil ? "" : row.spoken + (isDone ? ", done" : ""))
-                .accessibilityHidden(row.letter == nil)
             }
         }
         .background {
@@ -78,12 +80,20 @@ struct PreviewBraid: View {
         }
     }
 
-    private func name(_ text: String) -> some View {
-        Text(text)
-            .typeStyle(TypeScale.callout)
-            .foregroundStyle(.ink)
-            .lineLimit(2)
-            .minimumScaleFactor(0.85)
+    private func name(_ slot: Slot, in row: Row, alignment: Alignment) -> some View {
+        Button {
+            openHistory(HistoryLink(exercise: slot.exercise, target: slot.target))
+        } label: {
+            Text(words.exerciseName(slot.exercise))
+                .typeStyle(TypeScale.callout)
+                .foregroundStyle(.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+        }
+        .buttonStyle(JellyButtonStyle())
+        .accessibilityLabel("\(row.block), \(words.exerciseName(slot.exercise))\(isDone ? ", done" : "")")
+        .accessibilityHint("Opens its history")
     }
 
     @ViewBuilder
@@ -97,8 +107,11 @@ struct PreviewBraid: View {
                 .overlay {
                     Circle().strokeBorder(isDone ? Color.accent : Color.track, lineWidth: Sizes.buttonRing)
                 }
+                .accessibilityHidden(true)
         } else {
-            Color.clear.frame(width: Sizes.previewMedallion, height: Sizes.previewMedallion)
+            Color.clear
+                .frame(width: Sizes.previewMedallion, height: Sizes.previewMedallion)
+                .accessibilityHidden(true)
         }
     }
 }

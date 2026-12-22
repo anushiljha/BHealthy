@@ -273,7 +273,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.sceneCat`, `size.peekingCat` | 110, 116 | The cat on Home's steps, and over the edge of a tile |
 | `size.stepMedallion` | 26 | The workout's letter on a reached step |
 | `size.climbTile`, `size.nudgeTile`, `size.weightTile` | 152, 112, 148 | Home's tiles |
-| `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
+| `size.historyBead` | 18 on the chart and in Recent, down to 6 as the chart crowds; 24 for a final set in Recent | Ring 2.5 pt wide |
 | `size.icon` | 20 | An icon in a button medallion, a row or a header |
 | `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's mascot slot |
 | `size.tabIcon` | 24 | An icon in the tab bar: regular, or fill for the selected tab |

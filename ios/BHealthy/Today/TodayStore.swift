@@ -24,12 +24,14 @@ final class TodayStore {
     }
 
     /// Reads everything again. A session left open on an earlier day is
-    /// settled first, as the v0.1 spec says.
+    /// settled first, and one deleted 30 days ago goes for good, as the v0.1
+    /// spec says.
     func refresh() async {
         today = Day.on(.now)
         guard let database else { return }
         do {
             try await database.settleOpenSession(before: today)
+            try await database.removeOldDeletedSessions(at: .now)
             snapshot = try await database.todaySnapshot()
             problem = nil
         } catch {
@@ -73,8 +75,8 @@ final class TodayStore {
 
     /// How long today's finished session ran, in whole minutes.
     var minutesToday: Int? {
-        guard let last = lastSession, last.logged.day == today, let finished = last.finishedAt else { return nil }
-        return max(1, Int((finished.timeIntervalSince(last.startedAt) / 60).rounded()))
+        guard let last = lastSession, last.logged.day == today else { return nil }
+        return last.minutes
     }
 
     // MARK: Choices

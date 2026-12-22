@@ -93,6 +93,30 @@ A target never used yet shows an empty state with the mascot at the foot of the
 stairs and where its first session will start: the latest weight at any target,
 with no step added.
 
+### When there isn't a tidy climb
+
+The mockup shows a lift that climbed for three months. The rest of the time:
+
+- **No climb yet:** the message is the weight itself ("215 lb now"), never a
+  loss. After a deload, the stairs show the way down and the message stays
+  neutral: "easing back to 197.5 lb".
+- **An assist machine:** less help is the climb, so its stairs go up as the
+  number goes down, and the message reads "15 lb less help".
+- **A bodyweight exercise with nothing added** has no weight to climb. Its stairs
+  are one tread, the beads still fill, and the message counts the final set:
+  "+3 reps since Sep 22".
+- **The same weight next time:** one label says both, "215 now and next".
+- **A target the plan no longer uses** stays in the chip after the plan's own, so
+  changing a target never hides the sessions logged at it.
+- **Many sessions:** the whole climb still fits, with no scrolling. Beads and
+  lines shrink together, down to 6 pt beads at about a year of weekly sessions.
+  The whole column over a bead takes the tap, so small ones stay easy to hit.
+- **Few steps:** a short climb sits in the middle of the chart, not along its
+  floor.
+
+The callout opens on the latest session. It goes under its bead or over it,
+wherever it doesn't cover one of the three labels.
+
 ### Why the final set
 
 The last set is where you're most tired, so it is where progress shows first and
@@ -112,9 +136,11 @@ with a ring, so a partly filled bead never relies on color alone.
 Labelled buttons on both screens are medallion buttons with the jelly press; see
 Buttons in the design tokens.
 
+"All 13" opens every session at the target as the same rows, newest first.
+
 ## Not wireframed yet
 
-- The Train tab's list of exercises and the full session list ("All 13")
+- The Train tab's list of exercises
 - Today before any plan is imported, which needs its own empty state
 - Mascot art; both screens have slots only
 
