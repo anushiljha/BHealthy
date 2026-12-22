@@ -90,6 +90,13 @@ Flowers are coral `#FF7A59` or white with a `#FFC93C` heart; a comeback's is gol
 `Scene.swift`. The token tests check the text on every sky, step and tile at
 4.5 : 1 or better.
 
+### The launch and the cat's eyes
+
+The same in both modes, since the launch screen has the icon's green whatever the
+mode: ground `#3F7D1F`, disc `#568F3A`, ring `#FFFFFF` with `#80AA6B` for the third
+still to fill. As the circle becomes an eye, the ring and pupil turn `#43332B` and
+the disc turns `#7FC25B`, with `#B4E07F` light at the bottom.
+
 ### Contrast
 
 Checked against WCAG AA: 4.5 : 1 for text, 3 : 1 for shapes that carry meaning.
@@ -325,6 +332,7 @@ specific to one element.
 | `bloom` | A new flower opening as the cat lands | `.bouncy(duration: 0.5, extraBounce: 0.1)` | Shown open |
 | `blink` | The cat's eyes, about every 7 s | Closed and open again in 0.2 s | None |
 | `wave` | The cat's arm, twice, as Home opens on a hello | 8° back and 9° forward, 0.5 s each way | A still arm |
+| `launch` | The icon's circle turning into the cat's eye, and the cat hopping back to its step | 1.48 s on one clock, beat by beat in `LaunchSequence.swift` and [the Home spec](specs/home.md#launch) | The mark holds 0.28 s, then crossfades |
 
 ## Haptics
 

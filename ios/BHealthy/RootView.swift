@@ -12,6 +12,7 @@ struct RootView: View {
     @Environment(PlanUpdateStore.self) private var updates
     @Environment(BackupStore.self) private var backup
     @Environment(TodayStore.self) private var today
+    @Environment(LaunchState.self) private var launch
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = TabName.home
 
@@ -20,6 +21,13 @@ struct RootView: View {
         content
             .shareSheet(for: backup.export?.url) { sent in
                 backup.finishExport(sent: sent)
+            }
+            // Home loads underneath, so the launch never holds it up.
+            .overlay {
+                if launch.isPlaying {
+                    LaunchView()
+                        .transition(.opacity)
+                }
             }
     }
 

@@ -427,7 +427,7 @@ the ruler's use here and the rest bar go once nothing shows them.
 - Swapping a lift after its first set, or for one the plan doesn't list.
 - Sets beyond the plan's number.
 - Logging a changed weight or count from the Lock Screen.
-- The final cat; the stand-in from Home is used.
+- New poses for the cat; the ones from Home are used.
 - Exercise demonstrations with posture tips.
 
 ## Done when

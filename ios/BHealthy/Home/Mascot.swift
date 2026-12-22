@@ -2,9 +2,9 @@ import DesignSystem
 import DesignTokens
 import SwiftUI
 
-/// The cat, in a pose. The art is a stand-in: each pose is a body and, when
-/// its eyes are open, an eyes layer over it that blinks. New drawings under
-/// the same names change no screen.
+/// The cat, in a pose. Each pose is a body and, when its eyes are open, an
+/// eyes layer over it that blinks. New drawings under the same names change
+/// no screen.
 struct Mascot: View {
     enum Pose: String {
         case idle, cheering, waving, umbrella, asleep, peeking
@@ -13,7 +13,26 @@ struct Mascot: View {
         /// The canvas the art is drawn on, in the art's own units. The cat is
         /// 140 of them wide; most poses leave room over it for an umbrella.
         var canvas: CGSize { self == .peeking ? CGSize(width: 140, height: 110) : CGSize(width: 176, height: 184) }
-        var name: String { "cat-\(rawValue)" }
+        /// How far the cat sits below its canvas's top, to leave that room.
+        private var spare: Double { self == .peeking ? 0 : 34 }
+        /// The middle of the eye on the left of the drawing, on the canvas. A
+        /// sleeping cat's head rests low, on its paws.
+        var leftEye: CGPoint {
+            self == .asleep ? CGPoint(x: 37, y: 103 + spare) : CGPoint(x: 49, y: 69 + spare)
+        }
+
+        /// One layer of the art, filling the space it's given.
+        func layer(_ suffix: String = "") -> some View {
+            Image("cat-\(rawValue)\(suffix)").resizable()
+        }
+
+        /// A point on the cat as a fraction of its canvas.
+        func anchor(x: Double, y: Double) -> UnitPoint {
+            UnitPoint(x: x / canvas.width, y: (y + spare) / canvas.height)
+        }
+
+        /// What the eyes close toward.
+        var eyeLine: UnitPoint { anchor(x: 70, y: 70) }
     }
 
     static let catUnits = 140.0
@@ -30,9 +49,9 @@ struct Mascot: View {
 
     var body: some View {
         ZStack {
-            layer("")
+            pose.layer()
             // A template, so its Zs take the color of the text around them.
-            if pose == .asleep { layer("-zs") }
+            if pose == .asleep { pose.layer("-zs") }
             if pose == .waving { arm }
             if pose.hasOpenEyes { eyes }
         }
@@ -48,13 +67,9 @@ struct Mascot: View {
         }
     }
 
-    private func layer(_ suffix: String) -> some View {
-        Image(pose.name + suffix).resizable()
-    }
-
     private var eyes: some View {
-        let pivot = anchor(x: 70, y: 70)
-        return layer("-eyes")
+        let pivot = pose.eyeLine
+        return pose.layer("-eyes")
             .keyframeAnimator(initialValue: CGFloat(1), trigger: blinks) { eyes, open in
                 eyes.scaleEffect(y: open, anchor: pivot)
             } keyframes: { _ in
@@ -67,8 +82,8 @@ struct Mascot: View {
 
     /// Waves twice when the pose appears.
     private var arm: some View {
-        let pivot = anchor(x: 95, y: 113)
-        return layer("-arm")
+        let pivot = pose.anchor(x: 95, y: 113)
+        return pose.layer("-arm")
             .keyframeAnimator(initialValue: Double.zero, trigger: waves) { arm, degrees in
                 arm.rotationEffect(.degrees(degrees), anchor: pivot)
             } keyframes: { _ in
@@ -80,12 +95,5 @@ struct Mascot: View {
                     CubicKeyframe(0, duration: 0.25)
                 }
             }
-    }
-
-    /// A point on the cat as a fraction of its canvas.
-    private func anchor(x: Double, y: Double) -> UnitPoint {
-        let canvas = pose.canvas
-        let spare = pose == .peeking ? 0 : 34.0
-        return UnitPoint(x: x / canvas.width, y: (y + spare) / canvas.height)
     }
 }

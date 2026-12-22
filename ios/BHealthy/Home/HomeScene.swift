@@ -218,7 +218,7 @@ private struct WeekSteps: View {
         let feet = layout.feet(on: reached)
         let scale = Sizes.sceneCat / Mascot.catUnits
         let canvas = model.pose.canvas
-        return Mascot(pose: model.pose, width: Sizes.sceneCat)
+        return SceneCat(pose: model.pose)
             .keyframeAnimator(initialValue: Hop(), trigger: hops) { cat, hop in
                 cat
                     .scaleEffect(x: hop.wide, y: hop.tall, anchor: .bottom)
@@ -255,6 +255,31 @@ private struct WeekSteps: View {
         var lift = 0.0
         var wide = 1.0
         var tall = 1.0
+    }
+}
+
+/// The cat on its step. A cold start's launch brings a cat of its own, which
+/// lands exactly here; this one takes over then, so its wave and its blinks
+/// start on the step.
+private struct SceneCat: View {
+    let pose: Mascot.Pose
+
+    @Environment(LaunchState.self) private var launch: LaunchState?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let scale = Sizes.sceneCat / Mascot.catUnits
+        ZStack {
+            if reduceMotion || launch?.isPlaying != true {
+                Mascot(pose: pose, width: Sizes.sceneCat)
+            }
+        }
+        .frame(width: pose.canvas.width * scale, height: pose.canvas.height * scale)
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .global)
+        } action: { frame in
+            launch?.place(pose, in: frame)
+        }
     }
 }
 
