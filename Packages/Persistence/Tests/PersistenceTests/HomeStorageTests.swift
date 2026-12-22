@@ -35,9 +35,16 @@ struct HomeStorageTests {
         let settingsV1 = """
             SELECT id, phase, gym, gym_day, picked_week_type, picked_week_left, last_backup_at FROM settings
             """
+        // The columns it had then: later migrations add more.
+        let selects = try queue.read { db in
+            try tables.map { table in
+                let columns = try db.columns(in: table).map(\.name).joined(separator: ", ")
+                return "SELECT \(columns) FROM \(table)"
+            }
+        }
         func rows() throws -> [[Row]] {
             try queue.read { db in
-                try tables.map { try Row.fetchAll(db, sql: "SELECT * FROM \($0)") }
+                try selects.map { try Row.fetchAll(db, sql: $0) }
                     + [try Row.fetchAll(db, sql: settingsV1)]
             }
         }
@@ -46,7 +53,7 @@ struct HomeStorageTests {
         #expect(before.allSatisfy { $0.count == 1 })
         let database = try AppDatabase(queue)
         #expect(try rows() == before)
-        #expect(try database.completedMigrations() == ["v1", "v2", "v3"])
+        #expect(try database.completedMigrations() == ["v1", "v2", "v3", "v4"])
         let added = try queue.read { db in
             try Row.fetchOne(db, sql: "SELECT your_name IS NULL AND goal_weight IS NULL AS empty FROM settings")
         }

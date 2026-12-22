@@ -44,8 +44,8 @@ struct TodayStorageTests {
         try await addSession(id: 1, day: "2026-12-14", finished: "2026-12-14 18:00:00.000")
         try await database.writer.write { db in
             try db.execute(sql: """
-                INSERT INTO session_exercise VALUES (10, 1, 0, 1, 'lat-pulldown', 'reps', 15, 15, 1, 2, 3);
-                INSERT INTO session_exercise VALUES (11, 1, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3);
+                INSERT INTO session_exercise VALUES (10, 1, 0, 1, 'lat-pulldown', 'reps', 15, 15, 1, 2, 3, NULL, 0, 0);
+                INSERT INTO session_exercise VALUES (11, 1, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3, NULL, 0, 0);
                 INSERT INTO logged_set VALUES (101, 11, 2, 100, 7, 2, NULL, '2026-12-14 17:20:00.000');
                 INSERT INTO logged_set VALUES (100, 11, 1, 100, 8, NULL, 'Felt easy', '2026-12-14 17:10:00.000');
                 INSERT INTO logged_set VALUES (102, 10, 1, 80, 15, 1, NULL, '2026-12-14 17:15:00.000');
@@ -103,7 +103,7 @@ struct TodayStorageTests {
         try await addSession(id: 1, day: "2026-12-17", finished: nil)
         try await database.writer.write { db in
             try db.execute(sql: """
-                INSERT INTO session_exercise VALUES (10, 1, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3);
+                INSERT INTO session_exercise VALUES (10, 1, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3, NULL, 0, 0);
                 INSERT INTO logged_set VALUES (100, 10, 1, 100, 8, NULL, NULL, '2026-12-17 17:10:00.000');
                 INSERT INTO logged_set VALUES (101, 10, 2, 100, 8, NULL, NULL, '2026-12-17 17:25:00.000');
                 """)
@@ -122,7 +122,7 @@ struct TodayStorageTests {
     @Test func aSessionLeftOpenWithNothingLoggedIsDropped() async throws {
         try await addSession(id: 1, day: "2026-12-17", finished: nil)
         try await database.writer.write { db in
-            try db.execute(sql: "INSERT INTO session_exercise VALUES (10, 1, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3)")
+            try db.execute(sql: "INSERT INTO session_exercise VALUES (10, 1, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3, NULL, 0, 0)")
         }
 
         #expect(try await database.settleOpenSession(before: try day("2026-12-18")))

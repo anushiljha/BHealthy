@@ -31,8 +31,8 @@ struct SchemaTests {
                 """)
         }
         #expect(tables == [
-            "body_weight", "exercise", "logged_set", "plan_version", "session",
-            "session_exercise", "set_drop", "settings", "weight_step",
+            "body_weight", "exercise", "kept_swap", "logged_set", "machine_load", "plan_version",
+            "session", "session_exercise", "set_drop", "settings", "weight_step",
         ])
     }
 

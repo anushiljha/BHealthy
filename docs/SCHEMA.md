@@ -4,10 +4,11 @@ Everything the app keeps lives in one SQLite file: the plans you imported, every
 session with its sets and drops, body weight and your settings. Only
 `Packages/Persistence` opens it (see [decision record 2](adr/0002-sqlite-with-grdb.md)).
 The tables are written by hand in SQL, in numbered migrations that are never
-edited once shipped. This page describes migrations 1 to 3, in
+edited once shipped. This page describes migrations 1 to 4, in
 `Packages/Persistence/Sources/Persistence/Migrations/`. Migrations 2 and 3 only add
 columns to `settings`: `your_name` and `goal_weight`, then `plan_url`,
-`plan_checked_at` and `plan_digest`.
+`plan_checked_at` and `plan_digest`. Migration 4 is for the new live session: three
+columns on `session_exercise`, and the tables `machine_load` and `kept_swap`.
 
 ## The tables at a glance
 
@@ -20,6 +21,8 @@ erDiagram
     session_exercise ||--o{ logged_set : "logs"
     logged_set ||--o{ set_drop : "trails"
     exercise ||--o{ weight_step : "steps at a gym"
+    exercise ||--o{ machine_load : "loads at a gym"
+    exercise ||--o{ kept_swap : "is swapped for"
 
     plan_version {
         INTEGER id PK
@@ -60,6 +63,9 @@ erDiagram
         INTEGER target_single
         INTEGER planned_sets_low
         INTEGER planned_sets_high
+        TEXT loaded_with "plates, pin or dumbbell"
+        INTEGER sets_skipped
+        INTEGER put_off "0 or 1"
     }
     logged_set {
         INTEGER id PK
@@ -81,6 +87,17 @@ erDiagram
         TEXT exercise_id PK, FK
         TEXT gym PK
         REAL step
+    }
+    machine_load {
+        TEXT exercise_id PK, FK
+        TEXT gym PK
+        TEXT loaded_with
+    }
+    kept_swap {
+        TEXT workout PK
+        TEXT gym PK
+        TEXT exercise_id PK, FK
+        TEXT swap_id FK
     }
     body_weight {
         TEXT day PK
@@ -179,6 +196,11 @@ and high are the same.
 A slot you skipped keeps its row with no sets. The engine already passes over an
 exercise with no sets when it looks for "last time".
 
+`loaded_with` is how the weight was counted that day, and empty in sessions from
+before migration 4. `sets_skipped` counts the sets passed over, and `put_off` is 1
+while the slot waits for the end. A swap for the day needs no column: the slot's
+`exercise_id` is the exercise you did.
+
 ### `logged_set`
 
 One row per set, written the moment it's logged. `number` counts from 1 within
@@ -201,6 +223,16 @@ Keyed by the set and its number, since nothing points at a drop.
 Your weight step for an exercise at a gym, written when you change it with the
 step pill. With no row, the step is the plan's `weight_step`. Keyed by the
 exercise and the gym, so each pair has at most one.
+
+### `machine_load`
+
+Whether an exercise loads with plates or a pin at a gym, written when you switch it
+in the lift's menu. With no row, the plan's `loaded_with` decides.
+
+### `kept_swap`
+
+A swap you kept: in this workout at this gym, `swap_id` is done in place of the
+plan's `exercise_id`. An exercise can't be swapped for itself.
 
 ### `body_weight`
 
@@ -245,8 +277,8 @@ little on every write:
 | An exercise's sessions | Exercise history, "last time", the Train tab's weights | `session_exercise_by_exercise`, on `exercise_id` |
 | A session's slots, a slot's sets, a set's drops | Drawing any braid, loading history for the engine | The unique keys `(session_id, block, slot)`, `(session_exercise_id, number)` and `set_drop`'s primary key, which double as indexes |
 
-`session.plan_version_id`, `exercise.last_plan_version_id` and
-`weight_step.exercise_id` get no index of their own: no screen looks them up that
+`session.plan_version_id`, `exercise.last_plan_version_id` and the exercises in
+`weight_step`, `machine_load` and `kept_swap` get no index of their own: no screen looks them up that
 way, and plan versions and exercises are never deleted, which is when SQLite
 would otherwise scan for rows pointing at them. A test checks with
 `EXPLAIN QUERY PLAN` that each query above uses its index.
@@ -292,7 +324,8 @@ only finished sessions deleted, real calendar days, single targets, no duplicate
 set numbers, typed columns, foreign keys that refuse orphans and protect history,
 deleting a session taking its sets and drops with it, one body weight a day, and
 each query path's index. Another test runs migration 2 on a version 1 database and
-checks that its rows are unchanged. These tests need Apple's SQLite build of GRDB, so they
+checks that its rows are unchanged, and another does the same for migration 4 on a
+version 3 database with a session in it. These tests need Apple's SQLite build of GRDB, so they
 run in the macOS CI job.
 
 ## How these were chosen
