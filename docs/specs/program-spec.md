@@ -5,7 +5,7 @@ rest, cues, swaps, drop-set rules, gyms, warm-ups and how effort changes week by
 week. A plan is written once as a JSON file, checked, and imported on the phone.
 The app never parses a plan from prose.
 
-This is version 1.1. It covers lifting only, which is all v0.1 needs.
+This is version 1.2. It covers lifting only, which is all v0.1 needs.
 
 | File | What it is |
 | --- | --- |
@@ -19,7 +19,7 @@ This is version 1.1. It covers lifting only, which is all v0.1 needs.
 
 | Key | Holds | Needed |
 | --- | --- | --- |
-| `spec_version` | `"1.1"`, or `"1.0"` for a file without `weekly_target` | Yes |
+| `spec_version` | `"1.2"`; `"1.1"` for a file without `loaded_with`, `"1.0"` for one without `weekly_target` either | Yes |
 | `name`, `notes` | The plan's name, and anything to show but not compute | Name |
 | `units` | `"lb"`; pounds are the only unit for now | Yes |
 | `restart_after_days_off` | Days off before the app asks to restart the rotation; 7 if left out | No |
@@ -80,6 +80,7 @@ slot.
 | --- | --- | --- |
 | `id`, `name` | Its id and the name the app shows | Needed |
 | `load` | What the logged weight means; see below | Needed |
+| `loaded_with` | What you load: `plates`, `pin` or `dumbbell` | A dumbbell for `per_hand`, else a pin |
 | `per_side` | Reps and times count for each side, as in a one-arm row | `false` |
 | `drop_sets` | A set may carry drops: lower weights done straight after, still one set | `false` |
 | `weight_step` | The starting step of the ± control: 0.5, 1, 2.5 or 5 lb | 5 |
@@ -88,7 +89,7 @@ slot.
 | `load` | The logged weight is | Used for |
 | --- | --- | --- |
 | `per_hand` | One dumbbell's weight | Dumbbell exercises |
-| `total` | Everything on the bar, the stack, or the one weight you hold | Barbells, machines, cables, a goblet squat |
+| `total` | Everything on the stack, or the one weight you hold. With `plates`, one side, without the bar | Barbells, machines, cables, a goblet squat |
 | `assistance` | Help from an assist machine, so lower is stronger | The assisted pull-up |
 | `bodyweight` | Any added weight, usually 0 | Push-ups, planks, dead bugs |
 
@@ -201,8 +202,8 @@ These were decided for the app, so no plan file can change them:
 ## Versions
 
 `spec_version` is major.minor. A minor version only adds optional fields, so
-older files stay valid; 1.1 added `weekly_target`. A major version may change or remove fields, and the app
-refuses a major version it doesn't know, saying why.
+older files stay valid; 1.1 added `weekly_target` and 1.2 `loaded_with`. A major
+version may change or remove fields, and the app refuses a major version it doesn't know, saying why.
 
 Unknown keys are errors, so a typo such as `"repz"` fails loudly instead of being
 ignored. The cost is that an app older than the file refuses it and asks to be

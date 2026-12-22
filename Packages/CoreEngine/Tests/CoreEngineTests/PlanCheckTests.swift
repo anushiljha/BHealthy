@@ -195,7 +195,7 @@ struct PlanCheckTests {
 
     @Test func anUnknownMinorVersionFails() throws {
         let problems = try Sample.problems { $0.set([.key("spec_version")], to: .string("1.9")) }
-        #expect(problems == ["spec_version: should be one of “1.0”, “1.1”"])
+        #expect(problems == ["spec_version: should be one of “1.0”, “1.1”, “1.2”"])
     }
 
     @Test func aWeeklyTargetIsOptionalAndItsFloorStaysUnderFull() throws {

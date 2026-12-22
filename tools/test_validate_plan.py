@@ -144,6 +144,17 @@ def test_unused_exercise_only_warns(plan: dict[str, Any]) -> None:
     assert any("'front-squat' is never used" in w for w in report.warnings)
 
 
+def test_loaded_with_is_optional(plan: dict[str, Any]) -> None:
+    for exercise in plan["exercises"]:
+        exercise.pop("loaded_with", None)
+    assert errors_for(plan) == []
+
+
+def test_unknown_loaded_with_fails(plan: dict[str, Any]) -> None:
+    plan["exercises"][0]["loaded_with"] = "barbell"
+    assert len(errors_for(plan)) == 1
+
+
 def test_weekly_target_is_optional(plan: dict[str, Any]) -> None:
     del plan["weekly_target"]
     plan["spec_version"] = "1.0"
