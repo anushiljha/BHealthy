@@ -244,7 +244,9 @@ struct HistoryPage: View {
             .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, Space.xxxl)
+        .padding(.vertical, Space.xl)
+        // The mascot's place only shows on a card: it's the page's own gray.
+        .card()
     }
 }
 

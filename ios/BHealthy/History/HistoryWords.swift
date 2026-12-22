@@ -59,7 +59,11 @@ struct HistoryWords {
     var headline: (number: String, unit: String, note: String) {
         let climb = history.climb
         guard let first = climb.first, let last = climb.last else {
-            return (pounds(history.next.weight ?? 0), "lb", "next time")
+            // Only lighter weeks so far.
+            guard let latest = history.entries.last else { return ("0", unit(0), "") }
+            return history.isUnloaded
+                ? ("\(latest.finalCount)", unit(latest.finalCount), "in a \(weekName(latest))")
+                : (pounds(latest.weight), isAssisted ? "lb help" : "lb", "in a \(weekName(latest))")
         }
         let since = "since \(date(first.day))"
         if history.isUnloaded {
@@ -128,11 +132,11 @@ struct HistoryWords {
         }
     }
 
-    /// The key's first entry: "final set 10 → 12".
+    /// The key's first entry: "final set 10 to 12".
     var fillKey: String {
         let target = model.target
         guard target.failsBelow < target.topFrom else { return "final set" }
-        return "final set \(target.failsBelow) → \(target.topFrom)"
+        return "final set \(target.failsBelow) to \(target.topFrom)"
     }
 
     // MARK: Recent

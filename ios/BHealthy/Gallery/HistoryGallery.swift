@@ -61,6 +61,7 @@ private struct Example: Identifiable {
 
     static func all(for program: Program, today: Day) -> [Example] {
         let slots = program.workouts.flatMap(\.blocks).flatMap(\.slots)
+        let lighter = RulesEngine(program: program).pickableWeekTypes.first?.id ?? program.weeks.defaultType
 
         func slot(where matches: (Exercise) -> Bool) -> (Exercise, Target)? {
             for slot in slots {
@@ -84,7 +85,7 @@ private struct Example: Identifiable {
                     day: today.adding(days: 7 * (index - made.count)),
                     phase: program.phases[0].id,
                     rotationWorkout: program.phases[0].rotation[0],
-                    weekType: program.weeks.defaultType,
+                    weekType: session.isLighter ? lighter : program.weeks.defaultType,
                     pickedWeek: session.isLighter,
                     exercises: [LoggedExercise(
                         exercise: exercise.id, target: target, plannedSets: IntRange(session.sets.count), sets: sets
