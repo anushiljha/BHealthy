@@ -22,7 +22,7 @@ steps, not outlines.
 | --- | --- | --- | --- |
 | `page` | Screen background | `#EEF0F3` | `#262421` |
 | `surface` | The open set band, the rest bar, cards | `#FFFFFF` | `#302D29` |
-| `control` | Round header buttons, superset medallions | `#FFFFFF` | `#36322E` |
+| `control` | Header buttons (Back, Finish), superset medallions | `#FFFFFF` | `#36322E` |
 | `field` | Fills inside a surface: the ± pill, unpicked RIR chips, rest-bar buttons, ring tracks | `#EEF0F3` | `#423D38` |
 | `fieldTyping` | Behind a number while it is typed | `#E4F0DA` | `#3E4A2C` |
 | `track` | Ribbon not reached yet, empty medallion rings, the outline of an unlogged bead | `#CBD1D8` | `#544D46` |

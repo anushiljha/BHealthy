@@ -8,7 +8,7 @@ import SwiftUI
 /// VoiceOver acts on a double tap, since holding is hard to do there.
 public struct HoldButton: View {
     public enum Kind: Sendable {
-        /// A capsule in the header: `field`, filling with `accentSoft`.
+        /// A capsule in the header: `control`, as the back button is, filling with `accentSoft`.
         case compact
         /// The main button's size: `ink`, filling with `accent`.
         case main(MedallionContent)
@@ -106,7 +106,7 @@ public struct HoldButton: View {
 
     private var colors: (fill: Color, progress: Color) {
         switch kind {
-        case .compact: (Color.field, Color.accentSoft)
+        case .compact: (Color.control, Color.accentSoft)
         case .main: (Color.ink, Color.accent)
         }
     }

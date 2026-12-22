@@ -40,7 +40,7 @@ struct BodyWeightSheet: View {
                 accessibilityName: "Body weight in pounds",
                 label: { "\(Int($0.rounded()))" }
             )
-            Button("Save \(oneDecimal(value)) lb") {
+            Button("Save \(oneDecimal(isTyping ? typedWeight ?? value : value)) lb") {
                 commitTyping()
                 save(value)
                 dismiss()
@@ -97,14 +97,18 @@ struct BodyWeightSheet: View {
         }
     }
 
-    /// Takes a typed number, kept on the ruler's scale.
+    /// The number typed so far, kept on the ruler's scale; nil if it isn't one.
+    private var typedWeight: Double? {
+        let cleaned = typed.replacingOccurrences(of: ",", with: ".")
+        guard let number = Double(cleaned), number.isFinite else { return nil }
+        let clamped = min(max(number, Self.range.lowerBound), Self.range.upperBound)
+        return (clamped / Self.step).rounded() * Self.step
+    }
+
     private func commitTyping() {
         guard isTyping else { return }
         isTyping = false
-        let cleaned = typed.replacingOccurrences(of: ",", with: ".")
-        guard let typedValue = Double(cleaned) else { return }
-        let clamped = min(max(typedValue, Self.range.lowerBound), Self.range.upperBound)
-        value = (clamped / Self.step).rounded() * Self.step
+        if let typedWeight { value = typedWeight }
     }
 
     /// "170.6": always one decimal, the ruler's step.
