@@ -106,6 +106,9 @@ The mockup shows a lift that climbed for three months. The rest of the time:
   are one tread, the beads still fill, and the message counts the final set:
   "+3 reps since Sep 22".
 - **The same weight next time:** one label says both, "215 now and next".
+- **A lift moved between plates and a pin** starts a new climb, since one side and
+  the full number don't compare. The page shows the sessions counted the way the
+  latest ordinary one was, and its header says which.
 - **A target the plan no longer uses** stays in the chip after the plan's own, so
   changing a target never hides the sessions logged at it.
 - **An exercise the plan no longer has** keeps its page. The stairs end at its

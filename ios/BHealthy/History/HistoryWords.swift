@@ -44,7 +44,7 @@ struct HistoryWords {
 
     /// How the weight is counted, under the exercise's name.
     var loadLine: String {
-        switch (model.exercise.load, model.exercise.defaultLoadedWith) {
+        switch (model.exercise.load, history.loadedWith) {
         case (.perHand, _): "One dumbbell’s weight"
         case (.total, .plates): "Plates on one side, without the bar"
         case (.total, .pin): "Total weight at the pin"
