@@ -4,7 +4,7 @@ import Observation
 import Persistence
 
 /// What Home and Today show and the choices made on them: the gym, the lighter
-/// week, the restart answer, body weight, your name and goal. The card and
+/// week, the restart answer, body weight and its unit, your name and goal. The card and
 /// Home's moment come from the rules engine each time they're drawn, from the
 /// latest snapshot of the database.
 @Observable
@@ -108,6 +108,12 @@ final class TodayStore {
     func setGoalWeight(_ pounds: Double?) async {
         await save { database in
             try await database.setGoalWeight(pounds)
+        }
+    }
+
+    func setBodyWeightUnit(_ unit: BodyWeightUnit) async {
+        await save { database in
+            try await database.setBodyWeightUnit(unit)
         }
     }
 

@@ -22,6 +22,8 @@ struct HomeModel {
     let stall: Stall?
     let weight: BodyWeightTrend?
     let goal: Double?
+    /// What body weight and its goal are shown in.
+    let weightUnit: BodyWeightUnit
     let name: String?
     /// How long today's finished session ran.
     let minutesToday: Int?
@@ -44,13 +46,14 @@ struct HomeModel {
         stall = nil
         weight = nil
         goal = nil
+        weightUnit = .pounds
         self.name = name
         minutesToday = nil
     }
 
     init(
         program: Program, input: TodayInput, weighIns: [WeighIn] = [],
-        goal: Double? = nil, name: String? = nil, minutesToday: Int? = nil
+        goal: Double? = nil, weightUnit: BodyWeightUnit = .pounds, name: String? = nil, minutesToday: Int? = nil
     ) {
         let engine = RulesEngine(program: program)
         let history = input.history
@@ -78,6 +81,7 @@ struct HomeModel {
         stall = engine.stall(history: history, today: input.today, steps: input.steps)
         weight = RulesEngine.bodyWeight(weighIns, today: input.today)
         self.goal = goal
+        self.weightUnit = weightUnit
         self.name = name
         self.minutesToday = minutesToday
     }

@@ -233,6 +233,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.rulerStepReps` | 24 per rep | The count ruler: reps, or 5 s, 10 m or 10 steps a step |
 | `size.rulerZone`, `size.rulerNotch` | Line 3 high; notch 8 wide | Over the ticks: the target range as an `accentZone` line, and last time's value as an `inkSoft` notch |
 | `size.switchHeight` | 44 high, pill inset 4 | A `field` track and a `control` pill that glides: the gym switch, and Train's Exercises and Sessions switch |
+| `size.unitSwitch` | 112 wide | The same switch between lb and kg, beside the goal weight |
 | `size.previewRow`, `size.previewMedallion`, `size.previewRibbon` | 44 a row, 32, 5 | Today's preview braid: a row per superset, its medallion ringed 3 pt, and the ribbon through them |
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
 | `size.island` | 42 wide at last time's volume, kept between 30 and 50 | Area follows the set's volume; drop islets 55% of their own size, at least 12. See the live-session spec. The drawing's own values (drip, flag, islet spacing) sit beside it in `Island` |
@@ -272,9 +273,9 @@ Pressing squashes the button (`jellyPress`); letting go wobbles it back
 arrow nudges forward (`arrowNudge`). The motion is visual only: haptics still
 follow the list below, so a plain tap stays silent.
 
-Ruler labels sit every pound for body weight's 0.1 lb steps, every 5 lb for steps
-of 0.5 or 1 lb, every 10 lb for 2.5 lb steps, every 25 lb for 5 lb steps, and
-every 2 reps.
+Ruler labels sit every whole pound or kilogram for body weight's 0.1 steps, every
+5 lb for steps of 0.5 or 1 lb, every 10 lb for 2.5 lb steps, every 25 lb for 5 lb
+steps, and every 2 reps.
 
 ## Icons
 

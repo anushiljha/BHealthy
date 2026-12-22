@@ -4,7 +4,7 @@ import DesignTokens
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The plan and its phase, your name and goal, backup and restore, and the app.
+/// The plan and its phase, your name, goal and body-weight unit, backup and restore, and the app.
 struct YouView: View {
     @Environment(PlanStore.self) private var plans
     @Environment(TodayStore.self) private var today

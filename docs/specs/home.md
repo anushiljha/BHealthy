@@ -147,6 +147,12 @@ Entries stay stored in pounds, so switching changes no history and no backup. Th
 choice is one more column in `settings`, `body_weight_unit`, set to `lb` until you
 change it. Lifts are always in pounds.
 
+A weight entered in kilograms is stored as its exact pounds, not rounded, so it
+reads back as the tenth you entered. Saving a weight or a goal without changing
+its number keeps the pounds it had: 180.5 lb reads as 81.9 kg, and turning that
+back would give 180.6. A goal still being typed when you switch is saved in the
+old unit first.
+
 ## Moments
 
 The first row that fits is the one shown.
@@ -294,15 +300,17 @@ The hop comes with the milestone haptic in moments 4 to 6, once.
   Phosphor's house.
 - **Today** loses its mascot note and its body-weight row. Its lighter-week card
   reads "LIGHTER · 1 LEFT" for a single lighter workout.
-- **You** gains a card with two optional fields: your name and your goal weight.
+- **You** gains a card with two optional fields, your name and your goal weight,
+  and the lb and kg switch beside the goal.
 - **Finish** returns to the tab the session was started from.
 
 ## Data
 
 **Migration 2** adds two columns to `settings`, both empty to start: `your_name`
 (text, 40 characters at most) and `goal_weight` (pounds, above 0). Everything else
-on Home is worked out from what is already stored. An older backup is brought
-forward on restore, as always.
+on Home is worked out from what is already stored. **Migration 5** adds
+`body_weight_unit`, `lb` or `kg`. An older backup is brought forward on restore, as
+always.
 
 **In `CoreEngine`,** as pure functions with no clock:
 
@@ -358,7 +366,9 @@ colors. The scene is 440 pt high under a sheet with a 32 pt corner.
   moment, and each pair where the higher one must win; and a plan with no weekly
   target.
 - A 1.0 plan file still imports, and the sample plan carries the new field.
-- Migration 2 runs on a copy of a version 1 database with its rows unchanged.
+- Migration 2 runs on a copy of a version 1 database with its rows unchanged, and
+  migration 5 on a copy of a version 4 one.
+- Switching between lb and kg any number of times changes no stored weight.
 - Home reaches the screen as fast as Today does now, checked in Instruments.
 
 ## How these were chosen

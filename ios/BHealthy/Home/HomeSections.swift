@@ -283,7 +283,7 @@ private struct WeightTile: View {
             chart
                 .frame(height: Self.chartHeight)
                 .accessibilityElement()
-                .accessibilityLabel(model.goal.map { "Goal \(pounds($0)) pounds" } ?? "")
+                .accessibilityLabel(model.goal.map { "Goal \(model.weightUnit.number($0)) \(model.weightUnit.spoken)" } ?? "")
                 .accessibilityHidden(model.goal == nil)
         }
         .frame(maxWidth: .infinity, minHeight: Sizes.weightTile, alignment: .leading)
@@ -310,7 +310,7 @@ private struct WeightTile: View {
             }
             if let goal = model.goal, let foot = plot.goalFoot {
                 TileFlag(foot: foot, height: 24)
-                Text(pounds(goal))
+                Text(model.weightUnit.number(goal))
                     .typeStyle(TypeScale.caption.weighted(.heavy))
                     .fixedSize()
                     .dynamicTypeSize(...DynamicTypeSize.large)

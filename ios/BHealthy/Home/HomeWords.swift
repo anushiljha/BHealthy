@@ -201,8 +201,9 @@ struct HomeWords {
 
     var weightTitle: String {
         guard let weight = model.weight else { return "Not logged yet" }
-        let shown = weight.average ?? weight.latest.pounds
-        return "\(shown.formatted(.number.precision(.fractionLength(1)))) lb"
+        let pounds = weight.average ?? weight.latest.pounds
+        let unit = model.weightUnit
+        return "\(unit.shown(pounds).formatted(.number.precision(.fractionLength(1)))) \(unit.symbol)"
     }
 
     var weightDetail: String {

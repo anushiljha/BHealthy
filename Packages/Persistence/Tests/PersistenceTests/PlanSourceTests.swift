@@ -35,7 +35,7 @@ struct PlanSourceTests {
         #expect(old.count == 2)
         let database = try AppDatabase(queue)
         #expect(try rows() == old)
-        #expect(try database.completedMigrations() == ["v1", "v2", "v3", "v4"])
+        #expect(try database.completedMigrations() == ["v1", "v2", "v3", "v4", "v5"])
         let empty = try queue.read { db in
             try Bool.fetchOne(db, sql: """
                 SELECT plan_url IS NULL AND plan_checked_at IS NULL AND plan_digest IS NULL FROM settings

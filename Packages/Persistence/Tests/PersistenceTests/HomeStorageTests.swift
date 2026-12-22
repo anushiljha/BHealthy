@@ -53,7 +53,7 @@ struct HomeStorageTests {
         #expect(before.allSatisfy { $0.count == 1 })
         let database = try AppDatabase(queue)
         #expect(try rows() == before)
-        #expect(try database.completedMigrations() == ["v1", "v2", "v3", "v4"])
+        #expect(try database.completedMigrations() == ["v1", "v2", "v3", "v4", "v5"])
         let added = try queue.read { db in
             try Row.fetchOne(db, sql: "SELECT your_name IS NULL AND goal_weight IS NULL AS empty FROM settings")
         }
