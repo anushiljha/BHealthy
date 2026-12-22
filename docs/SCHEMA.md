@@ -178,7 +178,7 @@ session starts; they are ids inside the session's plan version's document.
 - **Recently deleted** (question 147). Delete session sets `deleted_at` instead of
   removing the row. Only a finished session can be deleted. Every read of history
   skips deleted sessions; restoring one clears `deleted_at`; after 30 days the
-  app removes it for good, which takes its sets with it.
+  app removes it for good when it next opens, which takes its sets with it.
 
 ### `session_exercise`
 
