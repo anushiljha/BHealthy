@@ -137,47 +137,62 @@ final class TodayStore {
 
     // MARK: The session
 
-    /// Opens the session for `card`: Start saves a new one with every slot
-    /// the workout lays out, so Today can count against its planned sets;
-    /// Resume opens the one already going.
+    /// Opens the session for `card`. Start lays out every slot of the workout,
+    /// with your kept swaps in place, for the list to show; nothing is saved until
+    /// you start from there. Resume opens the one already going.
     func openSession(for card: TodayCard, program: Program, planVersionID: Int64?) async -> SessionStore? {
         guard let database else { return nil }
         do {
-            if case .ready(let next) = card {
-                guard let planVersionID, let workout = program.workout(next.workout) else { return nil }
-                let engine = RulesEngine(program: program)
-                var slots: [PlannedSlot] = []
-                for (blockIndex, block) in workout.blocks.enumerated() {
-                    for (slotIndex, slot) in block.slots.enumerated() {
-                        slots.append(PlannedSlot(
-                            block: blockIndex,
-                            slot: slotIndex,
-                            exercise: slot.exercise,
-                            target: slot.target,
-                            plannedSets: engine.plan(for: slot, week: next.week).sets
-                        ))
-                    }
-                }
-                _ = try await database.startSession(SessionStart(
+            let now = try await database.todaySnapshot()
+            snapshot = now
+            problem = nil
+            guard case .ready(let next) = card else {
+                return try await SessionStore.load(database: database, program: program)
+            }
+            let gym = self.gym(in: program).id
+            let plan = program.applying(keptSwaps: now.keptSwaps, gym: gym)
+            guard let planVersionID, let workout = plan.workout(next.workout) else { return nil }
+            return SessionStore(
+                starting: SessionStart(
                     planVersionID: planVersionID,
                     day: today,
                     phase: phase(in: program).id,
                     rotationWorkout: next.rotationWorkout,
                     workout: next.workout,
-                    gym: gym(in: program).id,
+                    gym: gym,
                     weekType: next.week.type.id,
                     pickedWeek: next.week.isPicked,
-                    slots: slots,
+                    slots: Self.slots(of: workout, in: plan, week: next.week, loads: now.machineLoads[gym] ?? [:]),
                     startedAt: .now
-                ))
-            }
-            let session = try await SessionStore.load(database: database, program: program)
-            snapshot = try await database.todaySnapshot()
-            problem = nil
-            return session
+                ),
+                program: plan,
+                database: database,
+                history: now.finished.map(\.logged),
+                steps: now.weightSteps[gym] ?? [:]
+            )
         } catch {
             problem = "The session didn't open: \(error.localizedDescription)"
             return nil
+        }
+    }
+
+    /// Every slot of `workout` as this week sets it. `loads` is your plates or pin
+    /// per exercise at the gym.
+    static func slots(
+        of workout: Workout, in program: Program, week: PlanWeek, loads: [String: Exercise.LoadedWith]
+    ) -> [PlannedSlot] {
+        let engine = RulesEngine(program: program)
+        return workout.blocks.enumerated().flatMap { blockIndex, block in
+            block.slots.enumerated().map { slotIndex, slot in
+                PlannedSlot(
+                    block: blockIndex,
+                    slot: slotIndex,
+                    exercise: slot.exercise,
+                    target: slot.target,
+                    plannedSets: engine.plan(for: slot, week: week).sets,
+                    loadedWith: program.exercise(slot.exercise)?.loadedWith(picked: loads[slot.exercise])
+                )
+            }
         }
     }
 

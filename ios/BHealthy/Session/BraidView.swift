@@ -304,7 +304,7 @@ private struct SetRow: View {
                 Text(last.map { words.numbers(weight: $0.weight, count: $0.count, slot: slot) } ?? words.target(slot.live.target))
                     .typeStyle(TypeScale.body)
                     .foregroundStyle(.inkSoft)
-                Text(upNext ? "up next" : (last == nil ? "target" : "last time"))
+                Text(store.isSkipped(position) ? "skipped" : upNext ? "up next" : (last == nil ? "target" : "last time"))
                     .typeStyle(TypeScale.footnote)
                     .foregroundStyle(upNext ? Color.accentText : Color.inkSoft)
             }
@@ -349,7 +349,7 @@ private struct SetRow: View {
             let result = store.result(weight: logged.weight, count: logged.count, at: position)
             return words.spoken(set: logged, result: result, slot: slot, number: position.set)
         }
-        var text = "\(slot.tag) set \(position.set), not done yet"
+        var text = "\(slot.tag) set \(position.set), \(store.isSkipped(position) ? "skipped" : "not done yet")"
         if let last = store.lastTime(position) {
             text += ", last time \(words.numbers(weight: last.weight, count: last.count, slot: slot))"
         }

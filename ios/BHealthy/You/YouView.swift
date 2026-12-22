@@ -219,6 +219,11 @@ struct YouView: View {
                 linkRow("Home's moments", icon: .home)
             }
             NavigationLink {
+                SessionGallery()
+            } label: {
+                linkRow("Live session", icon: .rest)
+            }
+            NavigationLink {
                 LaunchGallery()
             } label: {
                 linkRow("Launch", icon: .home)
