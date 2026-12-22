@@ -30,7 +30,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import validate_plan
+# Isolated mode (python -I) leaves this folder off the path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import validate_plan  # noqa: E402
 
 PUBLISHED_NAME = "plan.json"
 

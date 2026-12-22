@@ -9,6 +9,8 @@ from __future__ import annotations
 import copy
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -119,6 +121,15 @@ def test_a_folder_with_anything_else_in_it_is_refused(folder: Path, capsys: pyte
 def test_a_broken_published_plan_can_be_replaced(folder: Path) -> None:
     (folder / "plan.json").write_text("{", encoding="utf-8")
     assert publish_plan.publish(SAMPLE_PATH, folder) == 0
+    assert (folder / "plan.json").read_bytes() == SAMPLE_PATH.read_bytes()
+
+
+def test_it_runs_from_the_command_line_in_isolated_mode(folder: Path) -> None:
+    tool = Path(publish_plan.__file__)
+    run = subprocess.run(
+        [sys.executable, "-I", str(tool), str(SAMPLE_PATH), str(folder)], capture_output=True, text=True, cwd=folder.parent
+    )
+    assert run.returncode == 0, run.stderr
     assert (folder / "plan.json").read_bytes() == SAMPLE_PATH.read_bytes()
 
 
