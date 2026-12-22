@@ -13,6 +13,8 @@ struct WarmupView: View {
     @State private var fresh: Int?
     @State private var cheers = 0
     @State private var isCheering = false
+    /// As tall as the card's content, once it's known.
+    @State private var cardHeight: CGFloat?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -64,12 +66,18 @@ struct WarmupView: View {
     // MARK: The card
 
     private var card: some View {
-        // The card scrolls only where the text is too large to fit.
-        ViewThatFits(in: .vertical) {
+        // As tall as what's on it, and scrolls only where large text doesn't fit.
+        ScrollView {
             cardContent
-            ScrollView { cardContent }
-                .scrollIndicators(.hidden)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    cardHeight = height
+                }
         }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: cardHeight)
         .background {
             UnevenRoundedRectangle(topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet, style: .continuous)
                 .fill(.sheet)

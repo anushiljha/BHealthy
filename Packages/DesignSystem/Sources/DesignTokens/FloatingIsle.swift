@@ -46,7 +46,7 @@ public enum FloatingIsle {
     /// Where the cat's feet go.
     public static let feet = (x: 47.0, y: 42.0)
     /// The part of the turf left for plants.
-    static let planted = 118.0...228.0
+    static let planted = 118.0...220.0
 
     /// The spots of one lift's own island, from the left: one row up to six, two
     /// rows past that, filled front row last.
@@ -69,23 +69,31 @@ public enum FloatingIsle {
     }
 
     /// The spots of a small island shared by a block's lifts, a row each with the
-    /// first at the back. `counts` is each lift's planned sets.
+    /// first at the back. Each row stands in the gaps of the one behind, so no
+    /// plant hides another. `counts` is each lift's planned sets.
     public static func rows(_ counts: [Int]) -> [[IsleSpot]] {
         let step = counts.count > 1 ? min(16, 28 / Double(counts.count - 1)) : 0
-        let first = turf.y - step * Double(counts.count - 1) / 2
+        let back = turf.y - step * Double(counts.count - 1) / 2
+        // How many gaps wide the widest row is, with the shift of the next one.
+        let gaps = Double(max(1, (counts.max() ?? 1) - 1)) + (counts.count > 1 ? 0.5 : 0)
+        let room = planted.upperBound - planted.lowerBound
+        let gap = min(44, room / gaps)
+        let left = planted.lowerBound + (room - gap * gaps) / 2
         return counts.enumerated().map { index, count in
-            row(
-                of: count, y: first + step * Double(index),
-                from: planted.lowerBound + (index.isMultiple(of: 2) ? 0 : 12),
-                scale: counts.count > 1 ? 0.75 : 0.84
-            )
+            let shift = index.isMultiple(of: 2) ? 0 : gap / 2
+            return (0..<max(0, count)).map { place in
+                IsleSpot(
+                    x: left + shift + gap * Double(place), y: back + step * Double(index),
+                    scale: counts.count > 1 ? 0.75 : 0.84
+                )
+            }
         }
     }
 
     /// `count` spots at the same height, evenly apart but never far.
     private static func row(of count: Int, y: Double, from left: Double, scale: Double) -> [IsleSpot] {
         guard count > 0 else { return [] }
-        let right = planted.upperBound - 8
+        let right = planted.upperBound
         let gap = count > 1 ? min(34, (right - left) / Double(count - 1)) : 0
         return (0..<count).map { IsleSpot(x: left + gap * Double($0), y: y, scale: scale) }
     }

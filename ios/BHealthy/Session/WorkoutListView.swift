@@ -33,6 +33,7 @@ struct WorkoutListView: View {
                     .padding(.vertical, Space.l)
             }
             .scrollIndicators(.hidden)
+            .mask { edgeFade }
             footer
         }
         .foregroundStyle(.ink)
@@ -45,6 +46,17 @@ struct WorkoutListView: View {
                 },
                 keepGoing: { isAskingToFinish = false }
             )
+        }
+    }
+
+    /// Rows fade out under the header and over the button instead of being cut.
+    private var edgeFade: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                .frame(height: Space.s)
+            Rectangle()
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: Space.xl)
         }
     }
 
@@ -100,7 +112,6 @@ struct WorkoutListView: View {
             Text("\(counted(setsDone, "set", "sets")) done")
                 .typeStyle(TypeScale.footnote)
                 .foregroundStyle(.skySoft)
-                .frame(minHeight: Sizes.touch, alignment: .top)
         } else {
             HStack(spacing: Space.m) {
                 let gym = words.gymName(store.live.gym)
@@ -189,18 +200,23 @@ struct WorkoutListView: View {
         }
     }
 
+    @ViewBuilder
     private func warmupRow(_ warmup: Warmup) -> some View {
         let step = flow.warmupStep
-        return Button {
-            Task { await flow.openWarmup() }
-        } label: {
-            RowLabel(name: "Warm-up", isOpen: false, hasMore: step != nil) {
-                Text(words.warmupLine(warmup, run: flow.run, step: step, lighterSets: flow.lighterSets.count))
-                    .typeStyle(TypeScale.footnote)
-            }
+        let label = RowLabel(name: "Warm-up", isOpen: false, hasMore: step != nil) {
+            Text(words.warmupLine(warmup, run: flow.run, step: step, lighterSets: flow.lighterSets.count))
+                .typeStyle(TypeScale.footnote)
         }
-        .buttonStyle(.plain)
-        .disabled(step == nil)
+        if step == nil {
+            label.accessibilityElement(children: .combine)
+        } else {
+            Button {
+                Task { await flow.openWarmup() }
+            } label: {
+                label
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     /// The plants a block's lifts have grown, a row per lift.
@@ -247,7 +263,6 @@ struct WorkoutListView: View {
             mainButton
         }
         .padding(.horizontal, Space.inset)
-        .padding(.top, Space.s)
         .padding(.bottom, Space.s)
     }
 
@@ -406,6 +421,8 @@ private struct LiftRow: View {
     let toggle: () -> Void
     let act: (Choice) -> Void
 
+    private static let standsOut = TypeScale.footnote.weighted(.heavy)
+
     private var state: SessionLift.State { slot.live.lift.state }
 
     var body: some View {
@@ -430,10 +447,10 @@ private struct LiftRow: View {
         case .toDo:
             Text(words.plan(slot)).typeStyle(TypeScale.footnote)
         case .halfDone(let setsLeft):
-            Text(words.setsLeft(setsLeft)).typeStyle(TypeScale.footnote.weighted(.bold))
+            Text(words.setsLeft(setsLeft)).typeStyle(Self.standsOut).foregroundStyle(.ink)
         case .putOff:
             HStack(spacing: Space.xs) {
-                Text("Later").typeStyle(TypeScale.footnote.weighted(.bold))
+                Text("Later").typeStyle(Self.standsOut).foregroundStyle(.ink)
                 Text(words.plan(slot)).typeStyle(TypeScale.footnote)
             }
         case .finished:

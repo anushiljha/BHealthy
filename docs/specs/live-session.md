@@ -379,10 +379,9 @@ type sizes are the ones that exist: `numberTyping` on the weight, `number` for r
 | `skySoft` | Small text on the sky | `#5B2E14` | `#E4EEE9` |
 
 The token tests check every text at 4.5 : 1. `dotLater` falls short of that on part
-of the sky, so it colors only the dot; `Later` and `2 sets left` stand out by being
-bold. The empty paw prints and the sun's
-ring (2.5 : 1) fall short of the 3 : 1 for shapes, which is allowed because a number
-beside them says the same thing.
+of the sky, so it colors only the dot; `Later` and `2 sets left` stand out in heavier
+`ink`. The empty paw prints and the sun's ring (2.5 : 1) fall short of the 3 : 1 for
+shapes, which is allowed because a number beside them says the same thing.
 
 ## Data
 

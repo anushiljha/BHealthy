@@ -25,6 +25,10 @@ struct FloatingIsleTests {
         #expect(rows.joined().allSatisfy { reach($0) < 1 && $0.x > FloatingIsle.feet.x + 40 })
         // The back row is drawn first, so a later one stands in front.
         #expect(zip(rows, rows.dropFirst()).allSatisfy { back, front in back[0].y < front[0].y })
+        // And in a gap, not right in front of what's behind it.
+        for (back, front) in zip(rows, rows.dropFirst()) {
+            #expect(front.allSatisfy { spot in back.allSatisfy { abs($0.x - spot.x) >= 9 } })
+        }
     }
 
     @Test func aPairNeverGrowsTheSamePlant() {
