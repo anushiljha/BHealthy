@@ -61,7 +61,8 @@ private struct Example: Identifiable {
 
     static func all(for program: Program, today: Day) -> [Example] {
         let slots = program.workouts.flatMap(\.blocks).flatMap(\.slots)
-        let lighter = RulesEngine(program: program).pickableWeekTypes.first?.id ?? program.weeks.defaultType
+        // The sample plan has no lighter week to pick, so its examples skip it.
+        let lighter = RulesEngine(program: program).pickableWeekTypes.first?.id
 
         func slot(where matches: (Exercise) -> Bool) -> (Exercise, Target)? {
             for slot in slots {
@@ -74,6 +75,7 @@ private struct Example: Identifiable {
             _ name: String, _ found: (Exercise, Target)?, from start: Double, _ made: [Made], showing: Target? = nil
         ) -> Example? {
             guard let (exercise, target) = found else { return nil }
+            let made = made.filter { !$0.isLighter || lighter != nil }
             let room = Double(target.topFrom - target.failsBelow)
             let direction: Double = exercise.load == .assistance ? -1 : 1
             let sessions = made.enumerated().map { index, session in
@@ -85,7 +87,7 @@ private struct Example: Identifiable {
                     day: today.adding(days: 7 * (index - made.count)),
                     phase: program.phases[0].id,
                     rotationWorkout: program.phases[0].rotation[0],
-                    weekType: session.isLighter ? lighter : program.weeks.defaultType,
+                    weekType: session.isLighter ? lighter ?? program.weeks.defaultType : program.weeks.defaultType,
                     pickedWeek: session.isLighter,
                     exercises: [LoggedExercise(
                         exercise: exercise.id, target: target, plannedSets: IntRange(session.sets.count), sets: sets
@@ -113,14 +115,16 @@ private struct Example: Identifiable {
         let loaded = slot { $0.load == .total }
         let other = Target(.reps, IntRange(25, 30))
         return [
-            example("A climb with a lighter week", loaded, from: 215, climb),
+            example(lighter == nil ? "A climb" : "A climb with a lighter week", loaded, from: 215, climb),
             example("The first session", loaded, from: 215, Array(climb.prefix(1))),
             example("The same weight three times", loaded, from: 215, Array(climb.prefix(2)) + [Made(steps: 0, sets: [0.5, 0.5])]),
             example("Failed sets, easing back", loaded, from: 215, stuck),
             example("Nearly a year", loaded, from: 100, year),
             example("A target not used yet", loaded, from: 215, climb, showing: other),
             example("Never done", loaded, from: 0, []),
-            example("Only a lighter week", loaded, from: 215, [Made(steps: 0, sets: [1, 1], isLighter: true)]),
+            lighter == nil
+                ? nil
+                : example("Only a lighter week", loaded, from: 215, [Made(steps: 0, sets: [1, 1], isLighter: true)]),
             example("Dumbbells", slot { $0.load == .perHand }, from: 30, climb),
             example("An assist machine", slot { $0.load == .assistance }, from: 80, climb),
             example("Nothing added", slot { $0.load == .bodyweight }, from: 0, Array(climb.prefix(3)).map {
