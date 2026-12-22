@@ -38,7 +38,7 @@ public enum Sizes {
     /// The gap between the rest bar and the main button.
     public static let restBarGap = 10.0
     public static let ribbon = 7.0
-    /// Line width of every ring: medallions, rest timer, warm-up.
+    /// Line width of every ring: medallions and the rest timer.
     public static let ring = 4.0
     public static let bead = 14.0
     public static let beadEditing = 20.0
@@ -63,9 +63,7 @@ public enum Sizes {
     public static let setRowWithDrops = 82.0
     /// How far a set's island sits from the ribbon's middle, either side.
     public static let islandOffset = 53.0
-    /// The ring in the session header that counts the warm-up, and the one
-    /// on the rest bar that drains.
-    public static let warmupRing = 40.0
+    /// The ring on the rest bar that drains.
     public static let restRing = 36.0
     /// The bottom bar fades from `page` to clear over this height.
     public static let bottomFade = 14.0
@@ -111,6 +109,24 @@ public enum Sizes {
     public static let climbTile = 152.0
     public static let nudgeTile = 112.0
     public static let weightTile = 148.0
+    /// The whole-workout list: an island beside its lifts, the least a row is
+    /// high, and the cat on the island you're at.
+    public static let listIsle = 112.0
+    public static let listRow = 104.0
+    public static let listCat = 42.0
+    /// The least width of a choice under a lift, such as "Change set 1".
+    public static let listChoice = 100.0
+    /// The dots of the trail between islands, middle to middle.
+    public static let trailDot = 4.0
+    public static let trailGap = 9.0
+    /// The live session's own island, at its widest, and the cat on it.
+    public static let stageIsle = 270.0
+    public static let stageCat = 92.0
+    /// The room the scene likes above the card, the least it keeps, and the sun
+    /// at rest.
+    public static let stage = 250.0
+    public static let stageShortest = 104.0
+    public static let sunResting = 42.0
     /// An icon in the tab bar.
     public static let tabIcon = 24.0
 }

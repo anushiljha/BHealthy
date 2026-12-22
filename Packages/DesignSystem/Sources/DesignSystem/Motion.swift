@@ -43,6 +43,9 @@ public enum Motion {
     public static let hopDuration = 0.6
     /// A flower opens as the cat lands.
     public static var bloom: Animation { .bouncy(duration: 0.5, extraBounce: 0.1) }
+    /// A plant grows on the live session's island.
+    public static var grow: Animation { .bouncy(duration: growDuration, extraBounce: 0.15) }
+    public static let growDuration = 0.65
     /// The cat blinks about this often, in seconds.
     public static let blinkEvery = 7.0
 
