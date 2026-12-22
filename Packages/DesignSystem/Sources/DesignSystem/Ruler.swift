@@ -93,8 +93,12 @@ public struct Ruler: View {
         }
         .frame(height: Sizes.ruler + marksHeight)
         .onAppear {
+            // Coming back into view can find the position kept. Marking a move
+            // that never comes would swallow the next real one.
+            let target = index(of: value)
+            guard target != position else { return }
             isFollowingValue = true
-            position = index(of: value)
+            position = target
         }
         .onChange(of: position) { _, newPosition in
             guard let newPosition else { return }

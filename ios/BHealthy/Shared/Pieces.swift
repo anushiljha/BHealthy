@@ -1,6 +1,7 @@
 import DesignSystem
 import DesignTokens
 import SwiftUI
+import UIKit
 
 extension View {
     /// A `surface` card with the card radius, the app's one container.
@@ -15,6 +16,18 @@ extension View {
         padding(.horizontal, Space.inset)
             .padding(.vertical, Space.xl)
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Selects a text field's whole text as its keyboard opens, so the first
+    /// digit typed replaces the old number. For a view with one text field.
+    func selectsAllWhenFocused() -> some View {
+        onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+            guard let field = note.object as? UITextField else { return }
+            // The system places the cursor just after this, so select next.
+            Task { @MainActor in
+                field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
+            }
+        }
     }
 }
 

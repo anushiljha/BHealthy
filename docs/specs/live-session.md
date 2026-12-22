@@ -66,7 +66,10 @@ A superset alternates sides by exercise; an exercise on its own alternates by se
 - The exercise's tag and name (`A1 · Barbell back squat`) and `SET 3 OF 3`.
 - The slot's cue from the plan, in `inkSoft`.
 - **Weight × reps**, large. Tapping one selects it; tapping the selected one
-  again opens the keyboard. The weight step pill (`±2.5`) sits beside the
+  again opens the keyboard with the whole number selected, so typing replaces
+  it. While typing, a bar on the keyboard with **Done** takes the bottom bar's
+  place; Done, picking another number or logging the set all keep what was
+  typed. The weight step pill (`±2.5`) sits beside the
   weight and cycles 5, 2.5, 1 and 0.5 lb for this exercise at this gym.
 - **The ruler** under them: a fixed marker over a sliding scale, for whichever
   number is selected. It marks last time's value and, for reps, the target range.
