@@ -63,7 +63,7 @@ extension AppDatabase {
 
     /// The sessions `filter` picks, with their exercises, sets and drops: four
     /// queries in all, however many sessions there are.
-    private static func sessions(_ db: Database, where filter: String) throws -> [StoredSession] {
+    static func sessions(_ db: Database, where filter: String) throws -> [StoredSession] {
         let sessionRows = try Row.fetchAll(db, sql: """
             SELECT id, day, phase, rotation_workout, workout, gym, week_type, picked_week,
                    started_at, finished_at
