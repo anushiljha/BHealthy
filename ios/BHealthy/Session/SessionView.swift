@@ -30,7 +30,11 @@ struct SessionView: View {
                         .frame(height: Sizes.bottomFade)
                         .allowsHitTesting(false)
                 }
-            SessionBottomBar(store: store, words: words)
+            if let field = store.typing {
+                TypingBar(store: store, field: field)
+            } else {
+                SessionBottomBar(store: store, words: words)
+            }
         }
         .background(.page)
         .onAppear {
@@ -210,6 +214,44 @@ private struct SessionBottomBar: View {
                 Task { await store.finish() }
             }
         }
+    }
+}
+
+/// Sits on the keyboard in place of the bottom bar while a number is typed:
+/// the number pad has no return key, and the band needs the room.
+private struct TypingBar: View {
+    let store: SessionStore
+    let field: SessionStore.Field
+
+    private var hint: String {
+        switch field {
+        case .weight, .dropWeight: "Weight in lb"
+        case .count, .dropCount: "How many"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: Space.m) {
+            Text(hint)
+                .typeStyle(TypeScale.callout)
+                .foregroundStyle(.inkSoft)
+            Spacer(minLength: Space.s)
+            Button {
+                store.commitTyping()
+            } label: {
+                Text("Done")
+                    .typeStyle(TypeScale.callout.weighted(.bold))
+                    .foregroundStyle(.inkOnFill)
+                    .padding(.horizontal, Space.xl)
+                    .frame(minHeight: Sizes.touch)
+                    .background(.accent, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, Space.inset)
+        .padding(.vertical, Space.s)
+        .background(.page)
     }
 }
 

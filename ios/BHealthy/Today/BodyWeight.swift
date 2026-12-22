@@ -69,6 +69,7 @@ struct BodyWeightSheet: View {
                 .padding(.horizontal, Space.m)
                 .background(.fieldTyping, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
                 .fixedSize()
+                .selectsAllWhenFocused()
                 .onSubmit(commitTyping)
         } else {
             Button {

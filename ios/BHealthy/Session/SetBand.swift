@@ -14,15 +14,10 @@ struct SetBand: View {
     let position: SetPosition
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var typing: SessionStore.Field?
-    @State private var typed = ""
     @FocusState private var typingFocused: Bool
     @State private var isWritingNote = false
     @State private var noteText = ""
     @FocusState private var noteFocused: Bool
-
-    /// The most the weight ruler goes to.
-    private static let maxWeight = 1000.0
 
     var body: some View {
         if let slot = store.slot(position) {
@@ -35,14 +30,14 @@ struct SetBand: View {
             }
             .padding(.leading, Sizes.bandRail + Space.l)
             .padding(.trailing, Space.inset)
-            .padding(.vertical, Space.l)
+            // Clear of the ribbon, which crosses the band's top and bottom.
+            .padding(.vertical, Space.xxl)
             .frame(maxWidth: .infinity, alignment: .leading)
             .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion), value: store.mode)
             .onChange(of: typingFocused) { _, focused in
-                if !focused { commitTyping(slot) }
+                if !focused { store.commitTyping() }
             }
             .onChange(of: position) {
-                typing = nil
                 isWritingNote = false
             }
         }
@@ -158,7 +153,7 @@ struct SetBand: View {
         let step = store.step(for: slot)
         return Ruler(
             value: value,
-            in: 0...Self.maxWeight,
+            in: 0...SessionStore.maxWeight,
             step: step,
             labelEvery: Self.labelEvery(step),
             accessibilityName: "Weight in pounds",
@@ -276,8 +271,8 @@ struct SetBand: View {
     @ViewBuilder
     private func number(_ field: SessionStore.Field, slot: SessionSlot, large: Bool) -> some View {
         let isSelected = store.field == field
-        if typing == field {
-            TextField("", text: $typed)
+        if store.typing == field {
+            TextField("", text: $store.typed)
                 .keyboardType(isWeight(field) ? .decimalPad : .numberPad)
                 .focused($typingFocused)
                 .typeStyle(large ? TypeScale.numberTyping : TypeScale.headline)
@@ -286,21 +281,15 @@ struct SetBand: View {
                 .padding(.horizontal, Space.s)
                 .background(.fieldTyping, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
                 .fixedSize()
+                .selectsAllWhenFocused()
                 .onAppear { typingFocused = true }
-                .onSubmit { commitTyping(slot) }
-                .toolbar {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button("Done") { typingFocused = false }
-                    }
-                }
+                .onSubmit { store.commitTyping() }
         } else {
             Button {
                 if isSelected {
-                    typed = text(field)
-                    typing = field
-                    typingFocused = true
+                    store.startTyping(field, text: text(field))
                 } else {
+                    store.commitTyping()
                     store.field = field
                 }
             } label: {
@@ -390,26 +379,6 @@ struct SetBand: View {
         case .dropCount(let index):
             guard store.draft.drops.indices.contains(index) else { return }
             store.draft.drops[index].count = max(0, store.draft.drops[index].count + countStep)
-        }
-    }
-
-    /// Takes a typed number, kept to what the ruler allows.
-    private func commitTyping(_ slot: SessionSlot) {
-        guard let field = typing else { return }
-        typing = nil
-        let cleaned = typed.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
-        guard let value = Double(cleaned), value.isFinite, value >= 0 else { return }
-        switch field {
-        case .weight:
-            store.draft.weight = min(value, Self.maxWeight)
-        case .count:
-            store.draft.count = Int(value.rounded())
-        case .dropWeight(let index):
-            guard store.draft.drops.indices.contains(index) else { return }
-            store.draft.drops[index].weight = min(value, Self.maxWeight)
-        case .dropCount(let index):
-            guard store.draft.drops.indices.contains(index) else { return }
-            store.draft.drops[index].count = Int(value.rounded())
         }
     }
 

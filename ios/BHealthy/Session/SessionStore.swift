@@ -83,6 +83,10 @@ final class SessionStore: Identifiable {
     private(set) var mode = Mode.editing
     var draft = Draft(weight: 0, count: 0, drops: [])
     var field = Field.weight
+    /// The number being typed, and its text so far. It lives here rather than
+    /// in the band so that logging takes a number still being typed.
+    private(set) var typing: Field?
+    var typed = ""
     private(set) var rest: Rest?
     /// False until the rest reaches the bottom of its window; the next set
     /// pulses "up next" from then on.
@@ -238,6 +242,7 @@ final class SessionStore: Identifiable {
     /// opens the slot's next, since a slot's sets are logged in order.
     func open(_ position: SetPosition) {
         guard let slot = slot(position) else { return }
+        typing = nil
         let target = position.set > slot.live.sets.count + 1
             ? SetPosition(block: position.block, slot: position.slot, set: slot.live.sets.count + 1)
             : position
@@ -263,6 +268,45 @@ final class SessionStore: Identifiable {
         field = .weight
     }
 
+    // MARK: Typing a number
+
+    /// The most a weight can be, typed or on the ruler.
+    static let maxWeight = 1000.0
+
+    /// Opens the keyboard on `field`, starting from `text`.
+    func startTyping(_ field: Field, text: String) {
+        commitTyping()
+        self.field = field
+        typed = text
+        typing = field
+    }
+
+    /// Takes the typed number, kept to what the ruler allows. Anything that
+    /// isn't a number leaves the old one in place.
+    func commitTyping() {
+        guard let field = typing else { return }
+        typing = nil
+        let cleaned = typed.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
+        guard let value = Double(cleaned), value.isFinite, value >= 0 else { return }
+        let weight = min(value, Self.maxWeight)
+        let count = Int(min(value, Self.maxCount).rounded())
+        switch field {
+        case .weight:
+            draft.weight = weight
+        case .count:
+            draft.count = count
+        case .dropWeight(let index):
+            guard draft.drops.indices.contains(index) else { return }
+            draft.drops[index].weight = weight
+        case .dropCount(let index):
+            guard draft.drops.indices.contains(index) else { return }
+            draft.drops[index].count = count
+        }
+    }
+
+    /// More than any count: the longest ruler, for steps, ends at 5,000.
+    private static let maxCount = 100_000.0
+
     func step(for slot: SessionSlot) -> Double {
         steps[slot.exercise.id] ?? slot.exercise.defaultStep
     }
@@ -270,6 +314,7 @@ final class SessionStore: Identifiable {
     // MARK: The main button
 
     func performMain() async {
+        commitTyping()
         switch mainAction {
         case .log: await logSelected()
         case .save: await saveSelected()
@@ -352,6 +397,7 @@ final class SessionStore: Identifiable {
     /// there was one, else about a fifth easier, with the set's count.
     func addDrop() {
         guard let slot = slot(selected), slot.exercise.allowsDropSets else { return }
+        commitTyping()
         let index = draft.drops.count
         let before = draft.drops.last?.weight ?? draft.weight
         let lastTimeDrops = lastTime(selected)?.drops ?? []
@@ -366,6 +412,7 @@ final class SessionStore: Identifiable {
     }
 
     func removeDrop(_ index: Int) {
+        commitTyping()
         guard draft.drops.indices.contains(index) else { return }
         draft.drops.remove(at: index)
         field = .weight
