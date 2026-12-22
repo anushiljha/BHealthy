@@ -7,7 +7,7 @@ enum ProgramSchema {
         {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "$id": "https://github.com/anushiljha/BHealthy/blob/main/docs/specs/program.schema.json",
-          "title": "BHealthy program spec 1.1",
+          "title": "BHealthy program spec 1.2",
           "description": "A training plan the app can import. The rules are explained in program-spec.md next to this file. Checks that need the whole file, such as ids that must exist, live in tools/validate_plan.py.",
           "type": "object",
           "additionalProperties": false,
@@ -20,7 +20,7 @@ enum ProgramSchema {
             },
             "spec_version": {
               "description": "The version of this format the file is written in.",
-              "enum": ["1.0", "1.1"]
+              "enum": ["1.0", "1.1", "1.2"]
             },
             "name": { "$ref": "#/$defs/name" },
             "notes": { "$ref": "#/$defs/notes" },
@@ -435,8 +435,12 @@ enum ProgramSchema {
                 "id": { "$ref": "#/$defs/id" },
                 "name": { "$ref": "#/$defs/name" },
                 "load": {
-                  "description": "What the logged weight means. per_hand: one dumbbell's weight. total: everything on the bar, stack or single weight. assistance: help from an assist machine, so lower is stronger. bodyweight: any added weight, usually 0.",
+                  "description": "What the logged weight means. per_hand: one dumbbell's weight. total: everything on the stack, or the single weight you hold; one side where it loads with plates. assistance: help from an assist machine, so lower is stronger. bodyweight: any added weight, usually 0.",
                   "enum": ["per_hand", "total", "assistance", "bodyweight"]
+                },
+                "loaded_with": {
+                  "description": "What you load, and so what the weight is drawn as. Left out, per_hand means a dumbbell and anything else a pin. A total exercise loaded with plates is counted one side, without the bar.",
+                  "enum": ["plates", "pin", "dumbbell"]
                 },
                 "per_side": {
                   "description": "Reps and times count for each side, such as a one-arm row.",

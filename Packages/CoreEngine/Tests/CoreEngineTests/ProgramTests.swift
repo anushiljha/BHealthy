@@ -14,8 +14,14 @@ struct ProgramTests {
         let data = try Data(contentsOf: repoRoot.appendingPathComponent("samples/sample-plan.json"))
         let program = try Program.decode(from: data)
 
-        #expect(program.specVersion == "1.1")
+        #expect(program.specVersion == "1.2")
         #expect(program.weeklyTarget == WeeklyTarget(floor: 2, full: 3))
+        // Written in the file, then filled in from the load.
+        #expect(program.exercise("barbell-back-squat")?.defaultLoadedWith == .plates)
+        #expect(program.exercise("goblet-squat")?.defaultLoadedWith == .dumbbell)
+        #expect(program.exercise("db-bench-press")?.loadedWith == nil)
+        #expect(program.exercise("db-bench-press")?.defaultLoadedWith == .dumbbell)
+        #expect(program.exercise("lat-pulldown")?.defaultLoadedWith == .pin)
         #expect(program.restartDays == 7)
         #expect(program.phases.first?.rotation == ["a", "b", "c"])
         #expect(program.defaultGym?.id == "main")
