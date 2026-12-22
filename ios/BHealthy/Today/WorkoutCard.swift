@@ -17,6 +17,8 @@ struct WorkoutCard: View {
     var answer: (RestartAnswer) -> Void = { _ in }
     var startPickedWeek: (WeekType) -> Void = { _ in }
     var endPickedWeek: () -> Void = {}
+    /// An exercise's name was tapped.
+    var openHistory: (HistoryLink) -> Void = { _ in }
     /// Shown on the done card when a backup is overdue.
     var backupReminder: BackupReminder?
     var backUp: () -> Void = {}
@@ -74,7 +76,7 @@ struct WorkoutCard: View {
             .padding(.top, Space.l)
         }
         if let workout = program.workout(next.workout) {
-            PreviewBraid(workout: workout, words: words)
+            PreviewBraid(workout: workout, words: words, openHistory: openHistory)
                 .padding(.top, Space.m)
         }
         Button("Start \(words.workoutName(next.workout))", action: start)
@@ -125,7 +127,7 @@ struct WorkoutCard: View {
     private func doneToday(_ done: DoneToday) -> some View {
         title(words.workoutName(done.session.workout), line: words.doneLine(done, minutes: minutesToday))
         if let workout = program.workout(done.session.workout) {
-            PreviewBraid(workout: workout, words: words, isDone: true)
+            PreviewBraid(workout: workout, words: words, isDone: true, openHistory: openHistory)
                 .padding(.top, Space.m)
         }
         if !done.goingUp.isEmpty {
@@ -135,17 +137,25 @@ struct WorkoutCard: View {
                 .padding(.top, Space.l)
             VStack(spacing: 0) {
                 ForEach(done.goingUp, id: \.exercise) { step in
-                    HStack {
-                        Text(words.exerciseName(step.exercise))
-                            .typeStyle(TypeScale.body)
-                            .foregroundStyle(.ink)
-                        Spacer(minLength: Space.s)
-                        Text(words.change(step))
-                            .typeStyle(TypeScale.body)
-                            .foregroundStyle(.accentText)
+                    Button {
+                        guard let logged = done.session.exercises.first(where: { $0.exercise == step.exercise })
+                        else { return }
+                        openHistory(HistoryLink(exercise: step.exercise, target: logged.target))
+                    } label: {
+                        HStack {
+                            Text(words.exerciseName(step.exercise))
+                                .typeStyle(TypeScale.body)
+                                .foregroundStyle(.ink)
+                            Spacer(minLength: Space.s)
+                            Text(words.change(step))
+                                .typeStyle(TypeScale.body)
+                                .foregroundStyle(.accentText)
+                        }
+                        .frame(minHeight: Sizes.touch)
                     }
-                    .frame(minHeight: Sizes.touch)
+                    .buttonStyle(JellyButtonStyle())
                     .accessibilityElement(children: .combine)
+                    .accessibilityHint("Opens its history")
                 }
             }
         }
@@ -172,7 +182,7 @@ struct WorkoutCard: View {
     private func sessionOpen(_ session: LoggedSession) -> some View {
         title(words.workoutName(session.workout), line: words.openLine(session))
         if let workout = program.workout(session.workout) {
-            PreviewBraid(workout: workout, words: words)
+            PreviewBraid(workout: workout, words: words, openHistory: openHistory)
                 .padding(.top, Space.m)
         }
         Button("Resume \(words.workoutName(session.workout))", action: start)

@@ -12,8 +12,28 @@ struct TodayView: View {
     @Environment(BackupStore.self) private var backup
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var session: SessionStore?
+    @State private var history: HistoryLink?
 
     var body: some View {
+        NavigationStack {
+            page
+                .toolbarVisibility(.hidden, for: .navigationBar)
+                .navigationDestination(item: $history) { link in
+                    HistoryView(link)
+                }
+        }
+        .fullScreenCover(item: $session, onDismiss: {
+            Task {
+                await store.refresh()
+                // A plan published during the workout was waiting for this.
+                await updates.check()
+            }
+        }) { session in
+            SessionView(store: session)
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
                 VStack(alignment: .leading, spacing: Space.xxs) {
@@ -34,15 +54,6 @@ struct TodayView: View {
             .pageInsets()
         }
         .background(.page)
-        .fullScreenCover(item: $session, onDismiss: {
-            Task {
-                await store.refresh()
-                // A plan published during the workout was waiting for this.
-                await updates.check()
-            }
-        }) { session in
-            SessionView(store: session)
-        }
     }
 
     @ViewBuilder
@@ -68,6 +79,7 @@ struct TodayView: View {
                 Task { await store.startPickedWeek(type, in: phase) }
             },
             endPickedWeek: { Task { await store.endPickedWeek() } },
+            openHistory: { history = $0 },
             backupReminder: BackupReminder.due(
                 lastBackup: backup.lastBackupAt.map { Day.on($0) },
                 firstSession: store.snapshot?.finished.first?.logged.day,

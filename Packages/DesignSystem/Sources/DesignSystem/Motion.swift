@@ -46,6 +46,14 @@ public enum Motion {
     /// The cat blinks about this often, in seconds.
     public static let blinkEvery = 7.0
 
+    /// The history staircase draws itself in, its fill rising under it.
+    public static var climbDraw: Animation { .easeOut(duration: 1.2) }
+    public static var climbFill: Animation { .easeOut(duration: 0.8) }
+    public static let climbFillRise = 20.0
+    /// The history chart's callout pops up from a little smaller.
+    public static let calloutPopDuration = 0.3
+    public static let calloutPopScale = 0.85
+
     /// The animation to run, or nil to jump straight to the end, when Reduce
     /// Motion is on.
     public static func allowed(_ animation: Animation, reduceMotion: Bool) -> Animation? {

@@ -9,6 +9,8 @@ public enum Icon: String, Sendable, CaseIterable {
     case logSet = "check"
     case next = "arrow-right"
     case back = "caret-left"
+    case more = "caret-right"
+    case switchTarget = "arrows-down-up"
     case add = "plus"
     case remove = "minus"
     case close = "x"

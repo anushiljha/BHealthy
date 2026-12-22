@@ -214,6 +214,11 @@ struct YouView: View {
                 linkRow("Today's states", icon: .today)
             }
             NavigationLink {
+                HistoryGallery()
+            } label: {
+                linkRow("Exercise history", icon: .train)
+            }
+            NavigationLink {
                 HomeMomentsGallery()
             } label: {
                 linkRow("Home's moments", icon: .home)

@@ -156,6 +156,37 @@ private struct MedallionButtonBody<Label: View>: View {
     }
 }
 
+/// The jelly press on its own, for a chip or a name that draws its own shape.
+public struct JellyButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(Rectangle())
+            .modifier(JellyEffect(isPressed: configuration.isPressed))
+    }
+}
+
+/// A bead on the history chart. The whole column it stands in takes the tap,
+/// so a crowded chart stays easy to hit; only the bead squashes.
+public struct BeadColumnButtonStyle: ButtonStyle {
+    let y: Double
+
+    /// - Parameter y: the bead's middle, from the column's top.
+    public init(y: Double) {
+        self.y = y
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        GeometryReader { proxy in
+            configuration.label
+                .modifier(JellyEffect(isPressed: configuration.isPressed, pressedScale: Motion.jellyPressScaleBead))
+                .position(x: proxy.size.width / 2, y: y)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
 struct ButtonColors {
     let fill: Color
     let label: Color
