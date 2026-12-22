@@ -264,16 +264,16 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.mascotNote` | 64 | The mascot beside the live session's two-line note |
 | `size.scene` | 440 | Home's scene at its shortest, under a sheet with a 32 pt corner |
 | `size.detailButton` | 64 | A main or secondary button with a second line |
-| `size.sceneCat`, `size.peekingCat` | 110, 116 | The cat on Home's steps, and over the edge of a tile |
-| `size.stepMedallion` | 26 | The workout's letter on a reached step |
-| `size.climbTile`, `size.nudgeTile`, `size.weightTile` | 152, 112, 148 | Home's tiles |
-| `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
 | `size.listIsle`, `size.listRow`, `size.listCat` | 112 wide, 104 high, 42 | The whole-workout list: an island, the least its row takes, and the cat on it |
 | `size.listChoice` | 100 | The least width of a choice under a lift |
 | `size.trailDot`, `size.trailGap` | 4, 9 | The trail's dots, and how far apart they are |
 | `size.stageIsle`, `size.stageCat` | 270, 92 | The one island over the card, and the cat on it |
 | `size.stage`, `size.stageShortest` | 250, 104 | The room above the card; under 250 the island shrinks with it |
 | `size.sunResting` | 42 | The sun while no rest runs |
+| `size.sceneCat`, `size.peekingCat` | 110, 116 | The cat on Home's steps, and over the edge of a tile |
+| `size.stepMedallion` | 26 | The workout's letter on a reached step |
+| `size.climbTile`, `size.nudgeTile`, `size.weightTile` | 152, 112, 148 | Home's tiles |
+| `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
 | `size.icon` | 20 | An icon in a button medallion, a row or a header |
 | `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's mascot slot |
 | `size.tabIcon` | 24 | An icon in the tab bar: regular, or fill for the selected tab |
