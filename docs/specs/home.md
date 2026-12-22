@@ -220,25 +220,56 @@ flat vector in the app's asset catalog, in a body layer and an eyes layer, behin
 one `Mascot` view that takes a pose. Swapping the drawings later touches no
 screen.
 
-The first set is a stand-in. The final cat gets its own references, and the
-artwork stays all rights reserved, as the README says for all mascot art.
+It is a ginger tabby with a white muzzle, bib and mitts, a cream tip to its tail,
+green eyes and one ear clipped straight across. The clipped ear and the green eyes
+are what make it this cat and no other, so every pose keeps them. The artwork stays
+all rights reserved, as the README says for all mascot art.
 
 ## Launch
 
-Built last, once the final cat's look is settled, because the two meet:
+On a cold start the icon opens into the app, and its circle turns out to be the
+cat's eye. Coming back to an app still in memory shows none of this, so it never
+plays between sets.
 
-- The launch screen is the app icon's green with its medallion, so the icon seems
-  to open into it. It shows on a cold start only.
-- The medallion then becomes part of the scene. The leading idea is that it turns
-  into the cat's eye. The full sequence stays under 1.5 s, a tap skips it, and
-  with Reduce Motion it is a crossfade.
+| Seconds | What happens |
+| --- | --- |
+| Before 0 | iOS shows the launch screen: the icon's green with its circle, in dark mode too. The app's first frame is the same picture, and holds until Home has loaded underneath |
+| 0 to 0.44 | The B squeezes into a slit and the ring closes round it: an eye |
+| 0.34 to 0.8 | The green opens from the eye outward, onto Home. The cat is right up against the glass; it moves back until its whole face shows, and its pupils widen |
+| 0.82 to 0.98 | It blinks |
+| 1.02 to 1.48 | It hops back to its step, and lands with a small squash |
 
-Until then, Home appears as soon as it has loaded.
+- **It is the day's own cat.** The launch draws the pose Home is about to show. On
+  a rest day the cat opens its eyes, sees it's you, blinks and is asleep again; in
+  the rain it brings the umbrella; after a good week it lands cheering.
+- **It ends as Home.** The last frame is Home's cat, on its step at its size, so
+  nothing fades or jumps. Its wave and its blinks start from there.
+- **A tap skips it**, with a short crossfade.
+- **With Reduce Motion** the mark holds for 0.28 s, then crossfades into Home.
+- **It never holds Home up.** Home loads underneath, and VoiceOver reads it from
+  the start. If there is no cat to go to within 2 s, because the database didn't
+  open, the mark fades and shows what's there.
+
+Every frame is worked out from the time alone, by `LaunchSequence` in
+`DesignTokens`. The tests check that the first frame is the launch screen, that the
+eye is exactly where the mark was, and that the last frame is Home's cat.
+
+### Why this one
+
+- **Drawing the cat as shapes in every frame** would be sharp at any size, but it
+  means keeping every pose twice. The launch scales one picture instead, drawn at
+  the size it has while the face holds still.
+- **A film or a Rive file** couldn't land on a step that moves with the week, and
+  Rive would be a second dependency.
+- **A longer hold on the mark** was the first idea (about a second). iOS already
+  shows the launch screen while the app loads, so holding it again only adds
+  waiting.
 
 ## Motion
 
 Home holds still, so the few things that move mean something:
 
+- on a cold start, [the launch](#launch);
 - the cat blinks about every 7 s, and waves twice in moments 2 and 8;
 - coming back from a finished workout, the cat hops up to its new step once
   (0.6 s), the step brightens, and a new flower opens;

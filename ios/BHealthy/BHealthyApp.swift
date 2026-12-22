@@ -7,6 +7,8 @@ struct BHealthyApp: App {
     @State private var plans: PlanStore
     @State private var today: TodayStore
     @State private var backup: BackupStore
+    /// Made once per cold start, so the launch never plays between sets.
+    @State private var launch = LaunchState()
 
     init() {
         FontRegistry.registerFonts()
@@ -24,6 +26,7 @@ struct BHealthyApp: App {
                 .environment(plans)
                 .environment(today)
                 .environment(backup)
+                .environment(launch)
                 .task {
                     await plans.load()
                     await backup.load()

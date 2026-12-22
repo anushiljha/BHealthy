@@ -186,6 +186,11 @@ struct YouView: View {
             } label: {
                 linkRow("Home's moments", icon: .home)
             }
+            NavigationLink {
+                LaunchGallery()
+            } label: {
+                linkRow("Launch", icon: .home)
+            }
             #endif
         }
         .card()

@@ -41,6 +41,15 @@ public struct RGBA: Sendable, Equatable {
         )
     }
 
+    /// A color part of the way from this one to another.
+    public func mixed(with other: RGBA, by part: Double) -> RGBA {
+        func mix(_ start: Double, _ end: Double) -> Double { start + (end - start) * part }
+        return RGBA(
+            red: mix(red, other.red), green: mix(green, other.green),
+            blue: mix(blue, other.blue), alpha: mix(alpha, other.alpha)
+        )
+    }
+
     /// Relative luminance as WCAG 2 defines it: 0 for black, 1 for white.
     public var relativeLuminance: Double {
         func linear(_ channel: Double) -> Double {
