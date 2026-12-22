@@ -2,9 +2,10 @@ import CoreEngine
 import DesignTokens
 
 /// What opens an exercise's history: the exercise, and the target it was
-/// tapped at.
+/// tapped at. It carries the exercise itself, since the plan may not have it
+/// any more.
 nonisolated struct HistoryLink: Hashable {
-    let exercise: String
+    let exercise: Exercise
     let target: Target
 }
 
@@ -46,9 +47,13 @@ struct HistoryModel {
     }
 
     func chart(width: Double) -> ClimbChart {
-        ClimbChart(
+        // With no next time, the stairs stay level past the last session, and
+        // the view leaves that part out.
+        let next = history.next.map { $0.weight ?? 0 }
+            ?? history.climb.last?.weight ?? entries.last?.weight ?? 0
+        return ClimbChart(
             sessions: entries.map { ClimbChart.Session(weight: $0.weight, isAside: $0.isPickedWeek) },
-            next: history.next.weight ?? 0,
+            next: next,
             step: step,
             width: width,
             lowerIsBetter: exercise.load == .assistance

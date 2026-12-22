@@ -28,7 +28,9 @@ struct ClimbChartView: View {
             ZStack(alignment: .topLeading) {
                 stairs(chart)
                 labels(chart)
-                nextBead(chart)
+                if model.history.next != nil {
+                    nextBead(chart)
+                }
                 beads(chart)
                 callout(chart)
             }
@@ -54,11 +56,13 @@ struct ClimbChartView: View {
             .opacity(isDrawn ? 1 : 0)
             .offset(y: isDrawn ? 0 : Motion.climbFillRise)
             .animation(Motion.allowed(Motion.climbFill, reduceMotion: reduceMotion), value: isDrawn)
-        Path(chart.nextStep)
-            .stroke(.accent, style: StrokeStyle(
-                lineWidth: chart.nextWidth, lineCap: .round, lineJoin: .round,
-                dash: ClimbChart.nextDash.map { CGFloat($0) }
-            ))
+        if model.history.next != nil {
+            Path(chart.nextStep)
+                .stroke(.accent, style: StrokeStyle(
+                    lineWidth: chart.nextWidth, lineCap: .round, lineJoin: .round,
+                    dash: ClimbChart.nextDash.map { CGFloat($0) }
+                ))
+        }
         ForEach(chart.stems.indices, id: \.self) { index in
             Path { path in
                 path.addLines(chart.stems[index].map { CGPoint(x: $0.x, y: $0.y) })
@@ -86,7 +90,7 @@ struct ClimbChartView: View {
                 if let place = chart.nowLabel, let last = model.history.climb.last {
                     label("\(pounds(last.weight)) now", at: place, color: .ink)
                 }
-                if let next = model.history.next.weight {
+                if let next = model.history.next?.weight {
                     label("\(pounds(next)) \(chart.isLevel ? "now and next" : "next")", at: chart.nextLabel, color: .accentText)
                 }
             }

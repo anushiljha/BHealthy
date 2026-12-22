@@ -243,7 +243,7 @@ public struct Slot: Decodable, Sendable, Equatable {
     }
 }
 
-public struct Exercise: Decodable, Sendable {
+public struct Exercise: Decodable, Sendable, Hashable {
     /// What a logged weight means for this exercise.
     public enum Load: String, Decodable, Sendable {
         /// One dumbbell's weight.

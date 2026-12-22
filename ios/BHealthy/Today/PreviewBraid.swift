@@ -82,7 +82,8 @@ struct PreviewBraid: View {
 
     private func name(_ slot: Slot, in row: Row, alignment: Alignment) -> some View {
         Button {
-            openHistory(HistoryLink(exercise: slot.exercise, target: slot.target))
+            guard let exercise = words.program.exercise(slot.exercise) else { return }
+            openHistory(HistoryLink(exercise: exercise, target: slot.target))
         } label: {
             Text(words.exerciseName(slot.exercise))
                 .typeStyle(TypeScale.callout)

@@ -4,34 +4,35 @@ import DesignTokens
 import SwiftUI
 
 /// One exercise's history (docs/specs/today-and-history.md), opened from its
-/// name on Today.
+/// name on Today. It shows one the plan has dropped too.
 struct HistoryView: View {
     @Environment(PlanStore.self) private var plans
     @Environment(TodayStore.self) private var store
     @State private var target: Target
 
-    private let exerciseID: String
+    private let link: HistoryLink
 
     init(_ link: HistoryLink) {
-        exerciseID = link.exercise
+        self.link = link
         _target = State(initialValue: link.target)
     }
 
     var body: some View {
-        if let program = plans.program, let exercise = program.exercise(exerciseID) {
+        if let program = plans.program {
             HistoryPage(
                 model: HistoryModel(
                     program: program,
-                    exercise: exercise,
+                    // The plan's own words for it first, since a new version may
+                    // have changed them.
+                    exercise: program.exercise(link.exercise.id) ?? link.exercise,
                     target: target,
-                    step: store.snapshot?.weightSteps[store.gym(in: program).id]?[exerciseID],
+                    step: store.snapshot?.weightSteps[store.gym(in: program).id]?[link.exercise.id],
                     sessions: store.snapshot?.finished.map(\.logged) ?? [],
                     today: store.today
                 ),
                 pick: { target = $0 }
             )
         } else {
-            // A plan that arrived meanwhile dropped it.
             Color.page.ignoresSafeArea()
         }
     }

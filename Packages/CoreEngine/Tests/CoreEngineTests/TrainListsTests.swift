@@ -140,8 +140,8 @@ struct TrainListsTests {
 
     @Test func yourStepShapesWhatComesNext() throws {
         let done = [session(day(2026, 12, 7), exercises: [logged([(100, 8), (100, 8), (100, 8)])])]
-        #expect(try row("squat", in: try list(done)).history.next.weight == 105)
-        #expect(try row("squat", in: try list(steps: ["squat": 2.5], done)).history.next.weight == 102.5)
+        #expect(try row("squat", in: try list(done)).history.next?.weight == 105)
+        #expect(try row("squat", in: try list(steps: ["squat": 2.5], done)).history.next?.weight == 102.5)
     }
 
     // MARK: Sessions

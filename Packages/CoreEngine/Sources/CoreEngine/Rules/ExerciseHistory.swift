@@ -36,8 +36,9 @@ public struct ExerciseHistory: Sendable, Equatable {
     public let target: Target
     /// Every session at this target with a logged set, oldest first.
     public let entries: [Entry]
-    /// What the next ordinary session starts from.
-    public let next: Suggestion
+    /// What the next ordinary session starts from. Nil when no workout has the
+    /// exercise any more, so there is no next time.
+    public let next: Suggestion?
 
     /// The sessions the climb is made of.
     public var climb: [Entry] { entries.filter { !$0.isPickedWeek } }
@@ -104,7 +105,9 @@ extension RulesEngine {
             load: exercise.load,
             target: target,
             entries: entries,
-            next: suggestion(for: exercise, target: target, week: ordinaryWeek, step: step, history: history)
+            next: program.uses(exercise.id)
+                ? suggestion(for: exercise, target: target, week: ordinaryWeek, step: step, history: history)
+                : nil
         )
     }
 
@@ -130,6 +133,16 @@ extension RulesEngine {
             workout.blocks.contains { block in
                 block.slots.contains { $0.exercise == exercise && $0.target == target }
             }
+        }
+    }
+}
+
+extension Program {
+    /// Whether any workout asks for `exercise` or offers it as a swap. The plan
+    /// can list one that none does.
+    public func uses(_ exercise: String) -> Bool {
+        workouts.flatMap(\.blocks).flatMap(\.slots).contains {
+            $0.exercise == exercise || $0.swaps.contains(exercise)
         }
     }
 }
