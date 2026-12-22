@@ -108,6 +108,9 @@ The mockup shows a lift that climbed for three months. The rest of the time:
 - **The same weight next time:** one label says both, "215 now and next".
 - **A target the plan no longer uses** stays in the chip after the plan's own, so
   changing a target never hides the sessions logged at it.
+- **An exercise the plan no longer has** keeps its page. The stairs end at its
+  last session, with no dashed step, and the message says "no longer in your
+  plan" where next time's weight would be.
 - **Many sessions:** the whole climb still fits, with no scrolling. Beads and
   lines shrink together, down to 6 pt beads at about a year of weekly sessions.
   The whole column over a bead takes the tap, so small ones stay easy to hit.

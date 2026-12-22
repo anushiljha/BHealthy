@@ -114,6 +114,10 @@ private struct Example: Identifiable {
         let stuck = [Made(steps: 0, sets: [1, 1, 1])] + (0..<4).map { _ in Made(steps: 1, sets: [0.5, 0, -1]) }
         let loaded = slot { $0.load == .total }
         let other = Target(.reps, IntRange(25, 30))
+        // No plan has this one, as when a new version drops an exercise.
+        let dropped = try? JSONDecoder().decode(
+            Exercise.self, from: Data(#"{ "id": "dropped-lift", "name": "Dropped lift", "load": "total" }"#.utf8)
+        )
         return [
             example(lighter == nil ? "A climb" : "A climb with a lighter week", loaded, from: 215, climb),
             example("The first session", loaded, from: 215, Array(climb.prefix(1))),
@@ -122,6 +126,7 @@ private struct Example: Identifiable {
             example("Nearly a year", loaded, from: 100, year),
             example("A target not used yet", loaded, from: 215, climb, showing: other),
             example("Never done", loaded, from: 0, []),
+            example("No longer in the plan", dropped.flatMap { old in loaded.map { (old, $0.1) } }, from: 215, climb),
             lighter == nil
                 ? nil
                 : example("Only a lighter week", loaded, from: 215, [Made(steps: 0, sets: [1, 1], isLighter: true)]),

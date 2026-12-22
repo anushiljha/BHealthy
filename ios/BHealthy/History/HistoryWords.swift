@@ -72,7 +72,8 @@ struct HistoryWords {
             return ("\(last.finalCount)", unit(last.finalCount), "in your final set")
         }
         guard let gain = history.gain, gain > 0 else {
-            return (pounds(last.weight), isAssisted ? "lb help" : "lb", climb.count > 1 ? "now" : "on \(date(last.day))")
+            let isCurrent = climb.count > 1 && history.next != nil
+            return (pounds(last.weight), isAssisted ? "lb help" : "lb", isCurrent ? "now" : "on \(date(last.day))")
         }
         return isAssisted ? (pounds(gain), "lb less help", since) : ("+\(pounds(gain))", "lb", since)
     }
@@ -85,13 +86,15 @@ struct HistoryWords {
     }
 
     /// What comes next: "next time", then "227.5 lb". The second part is the
-    /// one that stands out.
+    /// one that stands out, and it's empty once the plan has dropped the
+    /// exercise.
     var nextLine: (lead: String, value: String) {
-        switch history.next.reason {
+        guard let next = history.next else { return ("no longer in your plan", "") }
+        switch next.reason {
         case .topReached: return ("time for a", "harder version")
-        case .deload: return ("easing back to", weight(history.next.weight ?? 0) ?? "")
+        case .deload: return ("easing back to", weight(next.weight ?? 0) ?? "")
         default:
-            guard let weight = weight(history.next.weight ?? 0) else {
+            guard let weight = weight(next.weight ?? 0) else {
                 return ("next time", "\(target(model.target)) again")
             }
             return ("next time", weight)
@@ -161,11 +164,12 @@ struct HistoryWords {
     /// "Workout B uses this target. Its first step starts from your latest
     /// weight, 225 lb."
     var emptyLine: String {
+        guard let next = history.next else { return "It's no longer in your plan." }
         let names = model.workouts.map(\.name)
         let uses = names.isEmpty
             ? ""
             : "\(names.formatted(.list(type: .and))) \(names.count == 1 ? "uses" : "use") this target. "
-        guard let latest = history.next.weight, latest > 0 else {
+        guard let latest = next.weight, latest > 0 else {
             return uses + "Your first session here sets the first step."
         }
         return uses + "Its first step starts from your latest weight, \(pounds(latest)) lb."
@@ -179,7 +183,7 @@ struct HistoryWords {
         guard let first = climb.first, let last = climb.last else {
             return "\(counted(history.entries.count, "session", "sessions")), all in lighter weeks"
         }
-        let next = "\(nextLine.lead) \(nextLine.value)"
+        let next = nextLine.value.isEmpty ? nextLine.lead : "\(nextLine.lead) \(nextLine.value)"
         if history.isUnloaded {
             return "Final sets from \(first.finalCount) on \(date(first.day)) to "
                 + "\(last.finalCount) \(unit(last.finalCount)) on \(date(last.day)), \(next)"

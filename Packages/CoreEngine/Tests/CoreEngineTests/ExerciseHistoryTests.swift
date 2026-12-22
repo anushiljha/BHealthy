@@ -28,7 +28,7 @@ struct ExerciseHistoryTests {
         #expect(history.entries.map(\.weight) == [100, 105, 105, 110])
         #expect(history.gain == 10)
         #expect(history.stepsUp == 2)
-        #expect(history.next.weight == 115)
+        #expect(history.next?.weight == 115)
     }
 
     @Test func eachSessionIsComparedWithTheOneBefore() throws {
@@ -44,7 +44,7 @@ struct ExerciseHistoryTests {
         let history = try squats(weekly([[(100, 7), (100, 7), (100, 7)]]))
         #expect(history.gain == nil)
         #expect(history.stepsUp == 0)
-        #expect(history.next.weight == 100)
+        #expect(history.next?.weight == 100)
     }
 
     @Test func aDropInWeightIsNoStepUp() throws {
@@ -112,8 +112,38 @@ struct ExerciseHistoryTests {
             session(day(2026, 10, 5), exercises: [logged("squat", other, [(80, 12), (80, 12), (80, 12)])]),
         ])
         #expect(history.entries.isEmpty)
-        #expect(history.next.reason == .fromOtherTarget)
-        #expect(history.next.weight == 80)
+        #expect(history.next?.reason == .fromOtherTarget)
+        #expect(history.next?.weight == 80)
+    }
+
+    @Test func anExerciseThePlanDroppedHasNoNextTime() throws {
+        // Workout A does planks where it did squats, and nothing offers squats.
+        let engine = try TestPlan.engine {
+            $0.replacingOccurrences(of: #""exercise": "squat""#, with: #""exercise": "plank""#)
+        }
+        let squat = try TestPlan.engine().exerciseNamed("squat")
+        let done = weekly([[(100, 8), (100, 8)], [(105, 8), (105, 8)]])
+        let history = engine.exerciseHistory(for: squat, target: squatTarget, step: 5, history: done)
+        #expect(history.entries.map(\.weight) == [100, 105])
+        #expect(history.gain == 5)
+        #expect(history.next == nil)
+        #expect(engine.targets(for: "squat", history: done) == [squatTarget])
+        #expect(engine.workouts(with: "squat", at: squatTarget).isEmpty)
+    }
+
+    @Test func aSwapIsStillInThePlan() throws {
+        let engine = try TestPlan.engine {
+            $0.replacingOccurrences(
+                of: #""exercise": "squat", "sets": 3, "reps": [6, 8] }"#,
+                with: #""exercise": "plank", "sets": 3, "reps": [6, 8], "swaps": ["squat"] }"#
+            )
+        }
+        #expect(engine.program.uses("squat"))
+        let history = engine.exerciseHistory(
+            for: try engine.exerciseNamed("squat"), target: squatTarget, step: 5,
+            history: weekly([[(100, 7), (100, 7)]])
+        )
+        #expect(history.next?.weight == 100)
     }
 
     @Test func aFailedSetAnywhereMarksTheSession() throws {

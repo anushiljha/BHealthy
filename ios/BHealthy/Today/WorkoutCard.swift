@@ -138,9 +138,10 @@ struct WorkoutCard: View {
             VStack(spacing: 0) {
                 ForEach(done.goingUp, id: \.exercise) { step in
                     Button {
-                        guard let logged = done.session.exercises.first(where: { $0.exercise == step.exercise })
+                        guard let logged = done.session.exercises.first(where: { $0.exercise == step.exercise }),
+                              let exercise = program.exercise(step.exercise)
                         else { return }
-                        openHistory(HistoryLink(exercise: step.exercise, target: logged.target))
+                        openHistory(HistoryLink(exercise: exercise, target: logged.target))
                     } label: {
                         HStack {
                             Text(words.exerciseName(step.exercise))
