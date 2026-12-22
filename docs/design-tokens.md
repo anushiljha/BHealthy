@@ -90,6 +90,23 @@ Flowers are coral `#FF7A59` or white with a `#FFC93C` heart; a comeback's is gol
 `Scene.swift`. The token tests check the text on every sky, step and tile at
 4.5 : 1 or better.
 
+### The live session's islands
+
+On Home's sunset, or its night in dark mode.
+
+| Token | Used for | Light | Dark |
+| --- | --- | --- | --- |
+| `turf`, `turfShine`, `turfLip` | An island's grass | `#97D163`, `#B7E58B`, `#5C9E33` | `#6E9A40`, `#86B454`, `#4A6E2A` |
+| `earth`, `earthShade` | Under it | `#8C5A41`, `#6E4331` | `#5A463C`, `#43332B` |
+| `soil` | A set or warm-up move to go | `#3C5A14` at 30% | `#141E08` at 40% |
+| `stone`, `stoneShine` | A skipped one | `#8F877B`, `#BDB5A8` | the same |
+| `trail` | The dots between islands, and the lines between lifts | `#501E00` at 16% | white at 13% |
+| `skySoft` | Small text on the sky | `#5B2E14` | `#E4EEE9` |
+
+The plants are drawings in the asset catalog, the same in both modes: a pine, a
+tulip, a sunflower, a mushroom, a berry bush, and the warm-up's sprout.
+`FloatingIsle` in `DesignTokens` says where each stands.
+
 ### The launch and the cat's eyes
 
 The same in both modes, since the launch screen has the icon's green whatever the
@@ -225,7 +242,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.mainButton` | 60 high | Full width, `radius.button` |
 | `size.restBar` | 52 high | Capsule, sits 10 pt above the main button |
 | `size.ribbon` | 7 | Ribbon line width, round ends |
-| `size.ring` | 4 | Line width of every ring: medallions, rest timer, warm-up |
+| `size.ring` | 4 | Line width of every ring: medallions and the rest timer |
 | `size.bead` | 14, or 20 for the set being edited | |
 | `size.medallion` | 64 for the current and next superset, 52 after that | |
 | `size.ruler` | 48 high | 12 pt per weight step whatever the step, 24 pt per rep; marker 3 × 24 |
@@ -240,7 +257,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.setRow` | 56 a set, 82 with drops | A set's row on the braid; the island's middle is 26 from its top |
 | `size.islandOffset` | 53 | The island's middle, either side of the ribbon |
 | `size.bandRail` | 22 | Where the ribbon runs down the open band's leading edge |
-| `size.warmupRing`, `size.restRing` | 40, 36 | The warm-up ring in the session header; the draining ring on the rest bar |
+| `size.restRing` | 36 | The draining ring on the rest bar |
 | `size.bottomFade` | 14 | The bottom bar's fade over the braid |
 | `size.mascotRest` | 56 | The mascot beside the rest bar |
 | `size.mascotSlot` | 96 | The mascot in an empty state, beside its duotone icon. An empty circle in `field` until the art exists |
@@ -251,6 +268,12 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.stepMedallion` | 26 | The workout's letter on a reached step |
 | `size.climbTile`, `size.nudgeTile`, `size.weightTile` | 152, 112, 148 | Home's tiles |
 | `size.historyBead` | 18 on the chart and in Recent; 24 for a final set in Recent | Ring 2.5 pt wide |
+| `size.listIsle`, `size.listRow`, `size.listCat` | 112 wide, 104 high, 42 | The whole-workout list: an island, the least its row takes, and the cat on it |
+| `size.listChoice` | 100 | The least width of a choice under a lift |
+| `size.trailDot`, `size.trailGap` | 4, 9 | The trail's dots, and how far apart they are |
+| `size.stageIsle`, `size.stageCat` | 270, 92 | The one island over the card, and the cat on it |
+| `size.stage`, `size.stageShortest` | 250, 104 | The room above the card; under 250 the island shrinks with it |
+| `size.sunResting` | 42 | The sun while no rest runs |
 | `size.icon` | 20 | An icon in a button medallion, a row or a header |
 | `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's mascot slot |
 | `size.tabIcon` | 24 | An icon in the tab bar: regular, or fill for the selected tab |
@@ -331,6 +354,7 @@ specific to one element.
 | `calloutPop` | The session callout on the history chart | From 85% size and clear, 0.3 s with a little overshoot | Appears in place |
 | `hop` | The cat hopping up to its new step on Home, which brightens as it lands | 0.6 s, 18 pt high, with a squash at each end | Crossfade, no hop |
 | `bloom` | A new flower opening as the cat lands | `.bouncy(duration: 0.5, extraBounce: 0.1)` | Shown open |
+| `grow` | A plant coming up on the live session's island | `.bouncy(duration: 0.65, extraBounce: 0.15)`, from its root | Appears |
 | `blink` | The cat's eyes, about every 7 s | Closed and open again in 0.2 s | None |
 | `wave` | The cat's arm, twice, as Home opens on a hello | 8° back and 9° forward, 0.5 s each way | A still arm |
 | `launch` | The icon's circle turning into the cat's eye, and the cat hopping back to its step | 1.48 s on one clock, beat by beat in `LaunchSequence.swift` and [the Home spec](specs/home.md#launch) | The mark holds 0.28 s, then crossfades |

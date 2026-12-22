@@ -65,6 +65,10 @@ struct SessionView: View {
         .onChange(of: plans.stored?.id) {
             Task { await layOutAgain() }
         }
+        .onChange(of: today.today) {
+            // Left on the list past midnight.
+            Task { await layOutAgain() }
+        }
     }
 
     // MARK: Before it starts
@@ -85,7 +89,8 @@ struct SessionView: View {
         }
     }
 
-    /// Lays the session out again while it isn't started, for a new gym or plan.
+    /// Lays the session out again while it isn't started, for a new gym,
+    /// plan or day.
     private func layOutAgain() async {
         guard !flow.store.isStarted else { return }
         guard let program = plans.program,

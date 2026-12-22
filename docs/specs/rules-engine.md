@@ -229,11 +229,11 @@ Weights round to the nearest multiple of the step: with a 5 lb step, 46 becomes
 ## Warm-up ramp-up
 
 When the workout's warm-up has `ramp_up`, the engine works out its weights for the
-workout's first exercise: each step's percent of today's starting weight, rounded
-to the step, at the reps written. A step that rounds to 0, or to the working
-weight or more, is left out, and so is one that lands on the same weight as the
-step before. With no starting weight yet, or on a bodyweight or assistance
-exercise, the checklist shows the percents without weights.
+lift you start with, the workout's first unless you pick another: each step's
+percent of today's starting weight, rounded to the step, at the reps written. A
+step that rounds to 0, or to the working weight or more, is left out, and so is one
+that lands on the same weight as the step before. With no starting weight yet, or
+on a bodyweight or assistance exercise, there are no lighter sets.
 
 ## Later: RIR calibration
 
