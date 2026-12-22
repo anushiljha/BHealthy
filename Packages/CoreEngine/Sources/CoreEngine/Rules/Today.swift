@@ -155,6 +155,7 @@ extension RulesEngine {
                 target: entry.target,
                 week: week,
                 step: steps[exercise.id] ?? exercise.defaultStep,
+                loadedWith: entry.loadedWith,
                 history: history
             )
             guard suggestion.reason == .addStep, let weight = suggestion.weight else { continue }

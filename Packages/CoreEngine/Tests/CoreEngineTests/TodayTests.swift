@@ -93,6 +93,15 @@ struct TodayTests {
         #expect(today.goingUp == [StepUp(exercise: "squat", change: 2.5)])
     }
 
+    @Test func goingUpCountsPlatesTheWayTheyWereLogged() throws {
+        let done = session(monday, exercises: [logged(with: .plates, [(90, 8), (90, 8), (90, 8)])])
+        guard case .doneToday(let today) = try card(history: [done], on: monday) else {
+            Issue.record("Expected the done-today card.")
+            return
+        }
+        #expect(today.goingUp == [StepUp(exercise: "squat", change: 5)])
+    }
+
     @Test func anAssistMachineGoesUpByTakingHelpAway() throws {
         let done = session(monday, "c", exercises: [
             logged("assisted-pull-up", Target(.reps, IntRange(6, 10)), [(40, 10), (40, 10), (40, 10)]),

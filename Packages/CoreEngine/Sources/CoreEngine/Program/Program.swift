@@ -18,7 +18,7 @@ public struct Program: Decodable, Sendable {
     public let rest: Rest
     public let gyms: [Gym]
     public let warmups: [Warmup]?
-    public let workouts: [Workout]
+    public internal(set) var workouts: [Workout]
     public let exercises: [Exercise]
 
     /// Reads a plan file's JSON.
@@ -185,27 +185,27 @@ public struct Workout: Decodable, Sendable, Equatable {
     public let name: String
     public let minutes: Int?
     public let warmup: String?
-    public let blocks: [Block]
+    public internal(set) var blocks: [Block]
     public let finisher: String?
     public let notes: String?
 }
 
 /// One exercise done as straight sets, or two or more done as a superset.
 public struct Block: Decodable, Sendable, Equatable {
-    public let slots: [Slot]
+    public internal(set) var slots: [Slot]
     /// Replaces the plan's rest for this block.
     public let rest: Rest?
 }
 
 /// One exercise's place in a block.
 public struct Slot: Decodable, Sendable, Equatable {
-    public let exercise: String
+    public internal(set) var exercise: String
     public let sets: IntRange
     public let target: Target
     public let rir: IntRange?
     public let lastSetRIR: IntRange?
-    public let cue: String?
-    public let swaps: [String]
+    public internal(set) var cue: String?
+    public internal(set) var swaps: [String]
 
     // Matched after the snake_case conversion: "last_set_rir" arrives as
     // "lastSetRir".
@@ -275,6 +275,15 @@ public struct Exercise: Decodable, Sendable {
     /// What it loads with until you switch it at a gym.
     public var defaultLoadedWith: LoadedWith {
         loadedWith ?? (load == .perHand ? .dumbbell : .pin)
+    }
+
+    /// Whether `entry`'s weights count the same thing as a weight loaded with
+    /// `loadedWith`. With plates a `total` is one side, otherwise the full
+    /// number, so the two never compare. A session from before the app kept this
+    /// is read the way the exercise is counted now.
+    func counts(_ entry: LoggedExercise, as loadedWith: LoadedWith) -> Bool {
+        guard load == .total, let then = entry.loadedWith else { return true }
+        return (then == .plates) == (loadedWith == .plates)
     }
 
     /// The step the weight control starts with, until you change it.

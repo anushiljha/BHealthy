@@ -42,18 +42,24 @@ extension RulesEngine {
     /// the target, then add the step.
     ///
     /// History is per exercise and target. Sessions in a picked week are
-    /// skipped unless they're all there is. `step` is your step for this
-    /// exercise at today's gym.
+    /// skipped unless they're all there is. Sessions that counted the weight
+    /// another way are always skipped: one side never follows a full number.
+    ///
+    /// `step` is your step for this exercise at today's gym, and `loadedWith`
+    /// what it loads with there, or nil for the plan's own.
     public func suggestion(
         for exercise: Exercise,
         target: Target,
         week: PlanWeek,
         step: Double,
+        loadedWith: Exercise.LoadedWith? = nil,
         history: [LoggedSession]
     ) -> Suggestion {
+        let loadedWith = loadedWith ?? exercise.defaultLoadedWith
         var done: [(picked: Bool, entry: LoggedExercise)] = []
         for session in history where session.counts {
-            for entry in session.exercises where entry.exercise == exercise.id && !entry.sets.isEmpty {
+            for entry in session.exercises
+            where entry.exercise == exercise.id && !entry.sets.isEmpty && exercise.counts(entry, as: loadedWith) {
                 done.append((session.pickedWeek, entry))
             }
         }

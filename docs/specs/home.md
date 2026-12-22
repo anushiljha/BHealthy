@@ -321,7 +321,7 @@ always.
 | `steadyWeeks(history:today:target:)` | The count, and the count a full week would bring back |
 | `garden(history:target:)` | Good weeks and comebacks, ever |
 | `homeMoment(_:)` | The moment, from the same inputs as Today's card |
-| `climbs(history:today:)` and `stall(history:today:)` | The two sections' lifts |
+| `climbs(history:today:)` and `stall(history:today:)` | The two sections' lifts, over sessions that counted the weight the same way |
 | `nextRise(in:week:history:)` | The lift that goes up today, for the news |
 | `lighterOne(for:pick:history:)` | Whether "Make it a lighter one" shows, and is on |
 | `bodyWeight(_:today:)` | The 7-day average and its line |
