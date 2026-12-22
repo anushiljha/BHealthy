@@ -41,13 +41,22 @@ public struct PlannedSlot: Sendable, Equatable {
     public var exercise: String
     public var target: Target
     public var plannedSets: IntRange
+    /// What it loads with today, or nil for a bodyweight lift.
+    public var loadedWith: Exercise.LoadedWith?
+    /// Sets passed over before the session started.
+    public var skippedSets: Int
 
-    public init(block: Int, slot: Int, exercise: String, target: Target, plannedSets: IntRange) {
+    public init(
+        block: Int, slot: Int, exercise: String, target: Target, plannedSets: IntRange,
+        loadedWith: Exercise.LoadedWith? = nil, skippedSets: Int = 0
+    ) {
         self.block = block
         self.slot = slot
         self.exercise = exercise
         self.target = target
         self.plannedSets = plannedSets
+        self.loadedWith = loadedWith
+        self.skippedSets = skippedSets
     }
 }
 
@@ -79,6 +88,34 @@ public struct LiveSession: Sendable, Equatable {
     }
 }
 
+extension LiveSession {
+    /// The session `start` would save, before it's saved: the whole-workout list
+    /// shows it from here. Its ids are placeholders, each slot's the place it
+    /// has in the list.
+    public init(before start: SessionStart) {
+        self.init(
+            id: 0,
+            planVersionID: start.planVersionID,
+            day: start.day,
+            phase: start.phase,
+            rotationWorkout: start.rotationWorkout,
+            workout: start.workout,
+            gym: start.gym,
+            weekType: start.weekType,
+            pickedWeek: start.pickedWeek,
+            startedAt: start.startedAt,
+            finishedAt: nil,
+            slots: start.slots.enumerated().map { index, slot in
+                LiveSlot(
+                    id: Int64(index), block: slot.block, slot: slot.slot, exercise: slot.exercise,
+                    target: slot.target, plannedSets: slot.plannedSets, loadedWith: slot.loadedWith,
+                    skippedSets: slot.skippedSets, isPutOff: false, sets: []
+                )
+            }
+        )
+    }
+}
+
 public struct LiveSlot: Sendable, Equatable {
     /// The session_exercise row.
     public let id: Int64
@@ -87,8 +124,22 @@ public struct LiveSlot: Sendable, Equatable {
     public let exercise: String
     public let target: Target
     public let plannedSets: IntRange
+    /// What it loads with today. Nil for a bodyweight lift, and in sessions from
+    /// before the app kept it.
+    public let loadedWith: Exercise.LoadedWith?
+    public let skippedSets: Int
+    /// Waiting until every other lift is over.
+    public let isPutOff: Bool
     /// Numbered from 1, in order.
     public let sets: [LiveSet]
+
+    /// The slot as the engine's order reads it.
+    public var lift: SessionLift {
+        SessionLift(
+            block: block, slot: slot, planned: plannedSets.high,
+            logged: sets.count, skipped: skippedSets, isPutOff: isPutOff
+        )
+    }
 
     /// The sets as the rules engine reads them.
     public var loggedSets: [LoggedSet] {
@@ -117,6 +168,9 @@ public enum SessionError: Error, Sendable, Equatable {
     case alreadyOpen
     /// The session or set isn't there any more.
     case notFound
+    /// A lift with a logged set keeps its exercise, so no set ends up under the
+    /// wrong one.
+    case hasSets
 }
 
 extension AppDatabase {
@@ -146,14 +200,15 @@ extension AppDatabase {
                     sql: """
                         INSERT INTO session_exercise (session_id, block, slot, exercise_id,
                             target_kind, target_low, target_high, target_single,
-                            planned_sets_low, planned_sets_high)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            planned_sets_low, planned_sets_high, loaded_with, sets_skipped)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                     arguments: [
                         sessionID, slot.block, slot.slot, slot.exercise,
                         slot.target.kind.rawValue, slot.target.range.low, slot.target.range.high,
                         slot.target.range.isSingle ? 1 : 0,
                         slot.plannedSets.low, slot.plannedSets.high,
+                        slot.loadedWith?.rawValue, min(max(0, slot.skippedSets), slot.plannedSets.high),
                     ]
                 )
             }
@@ -173,7 +228,8 @@ extension AppDatabase {
 
     // MARK: Sets
 
-    /// Saves a set the moment it's logged, numbered after the slot's last.
+    /// Saves a set the moment it's logged, numbered after the slot's last. In a
+    /// slot with every set over it takes the place of a skipped one.
     public func logSet(
         inSlot slotID: Int64, weight: Double, count: Int, drops: [Drop], at date: Date
     ) async throws -> LiveSession {
@@ -190,6 +246,14 @@ extension AppDatabase {
                 arguments: [slotID, number, weight, count, date]
             )
             try Self.saveDrops(db, drops, forSet: db.lastInsertedRowID)
+            try db.execute(
+                sql: """
+                    UPDATE session_exercise
+                    SET sets_skipped = max(0, min(sets_skipped, planned_sets_high - ?))
+                    WHERE id = ?
+                    """,
+                arguments: [number, slotID]
+            )
             return try Self.liveSession(db, id: sessionID)
         }
     }
@@ -249,6 +313,59 @@ extension AppDatabase {
             for id in later {
                 try db.execute(sql: "UPDATE logged_set SET number = number - 1 WHERE id = ?", arguments: [id])
             }
+            return try Self.liveSession(db, id: sessionID)
+        }
+    }
+
+    // MARK: Skipping, putting off and swapping
+
+    /// Passes over `count` of a slot's sets, at most the ones not logged. 0 puts
+    /// them all back.
+    public func skipSets(_ count: Int, inSlot slotID: Int64) async throws -> LiveSession {
+        try await writer.write { db in
+            let sessionID = try Self.sessionID(db, ofSlot: slotID)
+            try db.execute(
+                sql: """
+                    UPDATE session_exercise
+                    SET sets_skipped = max(0, min(?, planned_sets_high - (
+                        SELECT count(*) FROM logged_set WHERE session_exercise_id = session_exercise.id
+                    )))
+                    WHERE id = ?
+                    """,
+                arguments: [count, slotID]
+            )
+            return try Self.liveSession(db, id: sessionID)
+        }
+    }
+
+    /// Makes a slot wait until every other lift is over, or takes that back.
+    public func setPutOff(_ isPutOff: Bool, inSlot slotID: Int64) async throws -> LiveSession {
+        try await writer.write { db in
+            let sessionID = try Self.sessionID(db, ofSlot: slotID)
+            try db.execute(
+                sql: "UPDATE session_exercise SET put_off = ? WHERE id = ?", arguments: [isPutOff ? 1 : 0, slotID]
+            )
+            return try Self.liveSession(db, id: sessionID)
+        }
+    }
+
+    /// Does `exercise` in a slot for today, at the slot's own sets and target.
+    /// Only before its first logged set.
+    public func swapExercise(
+        inSlot slotID: Int64, for exercise: String, loadedWith: Exercise.LoadedWith?
+    ) async throws -> LiveSession {
+        try await writer.write { db in
+            let sessionID = try Self.sessionID(db, ofSlot: slotID)
+            let hasSets = try Bool.fetchOne(
+                db, sql: "SELECT EXISTS (SELECT 1 FROM logged_set WHERE session_exercise_id = ?)", arguments: [slotID]
+            ) ?? false
+            if hasSets {
+                throw SessionError.hasSets
+            }
+            try db.execute(
+                sql: "UPDATE session_exercise SET exercise_id = ?, loaded_with = ? WHERE id = ?",
+                arguments: [exercise, loadedWith?.rawValue, slotID]
+            )
             return try Self.liveSession(db, id: sessionID)
         }
     }
@@ -401,12 +518,13 @@ extension AppDatabase {
 
         let slots = try Row.fetchAll(db, sql: """
             SELECT id, block, slot, exercise_id, target_kind, target_low, target_high, target_single,
-                   planned_sets_low, planned_sets_high
+                   planned_sets_low, planned_sets_high, loaded_with, sets_skipped, put_off
             FROM session_exercise
             WHERE session_id = ?
             ORDER BY block, slot
             """, arguments: [id]).map { slotRow in
             let slotID: Int64 = slotRow["id"]
+            let putOff: Int = slotRow["put_off"]
             return LiveSlot(
                 id: slotID,
                 block: slotRow["block"],
@@ -414,6 +532,9 @@ extension AppDatabase {
                 exercise: slotRow["exercise_id"],
                 target: try target(slotRow),
                 plannedSets: IntRange(slotRow["planned_sets_low"], slotRow["planned_sets_high"]),
+                loadedWith: loadedWith(slotRow),
+                skippedSets: slotRow["sets_skipped"],
+                isPutOff: putOff == 1,
                 sets: sets[slotID] ?? []
             )
         }

@@ -30,7 +30,7 @@ extension AppDatabase {
     /// version drops keeps its row and its history; its older version number
     /// is how Train knows it's no longer in the plan. Settings that name a
     /// phase, gym or week type the new version lacks go back to the plan's
-    /// own defaults.
+    /// own defaults, and a kept swap it no longer lists is dropped.
     ///
     /// A plan that came from the address by itself brings its `source`, saved
     /// in the same transaction, so the plan and what's known about it agree.
@@ -65,6 +65,7 @@ extension AppDatabase {
             }
 
             try Self.resetSettings(db, for: plan.program)
+            try Self.dropKeptSwaps(db, notIn: plan.program)
             if let source {
                 try Self.setPlanSource(db, source)
             }
