@@ -73,4 +73,14 @@ struct KeptSwapTests {
         let rise = engine.nextRise(in: workout, week: try engine.week("normal"), history: history)
         #expect(rise == NextRise(exercise: "db-press", weight: 45))
     }
+
+    @Test func aPlanAllowsOnlyASwapItStillLists() throws {
+        let program = try program()
+        #expect(program.allows(kept("db-press")))
+        #expect(!program.allows(kept("plank")))
+        #expect(!program.allows(kept("db-press", for: "squat")))
+        #expect(!program.allows(kept("db-press", workout: "b")))
+        #expect(!program.allows(kept("db-press", workout: "gone")))
+        #expect(!program.allows(kept("db-press", gym: "gone")))
+    }
 }

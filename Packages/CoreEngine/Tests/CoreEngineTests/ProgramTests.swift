@@ -69,4 +69,15 @@ struct ProgramTests {
         }
         #expect(throws: DecodingError.self) { try TestPlan.program(noTarget) }
     }
+
+    @Test(arguments: [
+        ("Lat pulldown", "lat pulldown"), ("Romanian deadlift", "Romanian deadlift"),
+        ("T-bar row", "T-bar row"), ("EZ-bar curl", "EZ-bar curl"), ("Plank", "plank"),
+    ])
+    func aNameFitsInASentence(name: String, expected: String) throws {
+        let program = try TestPlan.program {
+            $0.replacingOccurrences(of: #""name": "Lat pulldown""#, with: "\"name\": \"\(name)\"")
+        }
+        #expect(try #require(program.exercise("pulldown")).nameInSentence == expected)
+    }
 }

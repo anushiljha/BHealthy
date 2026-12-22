@@ -178,9 +178,10 @@ extension LoggedSession {
         }
     }
 
-    /// The most sets the plan asked for that day: the top of each slot's range.
+    /// The most sets the plan asked for that day, the top of each slot's range,
+    /// less the ones you skipped.
     public var plannedSetCount: Int {
-        exercises.reduce(0) { $0 + $1.plannedSets.high }
+        exercises.reduce(0) { $0 + $1.plannedSets.high - $1.skippedSets }
     }
 }
 

@@ -16,6 +16,15 @@ public struct KeptSwap: Hashable, Sendable {
 }
 
 extension Program {
+    /// Whether this plan still has room for `kept`: its workout and gym, and a slot
+    /// there that names the exercise and lists the swap.
+    public func allows(_ kept: KeptSwap) -> Bool {
+        guard gym(kept.gym) != nil, let workout = workout(kept.workout) else { return false }
+        return workout.blocks.contains { block in
+            block.slots.contains { $0.exercise == kept.exercise && $0.swaps.contains(kept.swap) }
+        }
+    }
+
     /// The plan as you do it at `gym`, with your kept swaps in place. Today, Home
     /// and the session all start from this, so they agree.
     ///

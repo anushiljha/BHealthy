@@ -153,6 +153,17 @@ struct TodayTests {
         #expect(workout.plannedSetCount == 6)
     }
 
+    @Test func aSkippedSetComesOffTheTotal() {
+        var workout = session(monday, "a", exercises: [
+            logged(planned: IntRange(3), [(100, 8)]),
+            logged("plank", Target(.seconds, IntRange(30, 45)), planned: IntRange(2, 3), []),
+        ])
+        workout.exercises[0].skippedSets = 2
+        workout.exercises[1].skippedSets = 3
+        #expect(workout.loggedSetCount == 1)
+        #expect(workout.plannedSetCount == 1)
+    }
+
     @Test func aWorkoutsLetterAndShape() throws {
         let program = try TestPlan.program()
         #expect(try #require(program.workout("a")).letter == "A")

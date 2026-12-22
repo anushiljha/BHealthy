@@ -24,6 +24,29 @@ public struct SessionLift: Sendable, Equatable {
         logged + skipped >= planned
     }
 
+    /// The sets still to do.
+    public var setsLeft: Int {
+        max(0, planned - logged - skipped)
+    }
+
+    /// Where the lift stands, for its line in the whole-workout list.
+    public var state: State {
+        if isFinished { return logged > 0 ? .finished : .skipped }
+        if logged + skipped > 0 { return .halfDone(setsLeft: setsLeft) }
+        return isPutOff ? .putOff : .toDo
+    }
+
+    public enum State: Sendable, Equatable {
+        case toDo
+        /// Under way, put off or not.
+        case halfDone(setsLeft: Int)
+        case putOff
+        /// Every set is over, and at least one was logged.
+        case finished
+        /// Every set was passed over.
+        case skipped
+    }
+
     /// The set it's at. A skipped set keeps its number, so with one logged and
     /// one skipped this is set 3.
     var nextSet: SetPosition {

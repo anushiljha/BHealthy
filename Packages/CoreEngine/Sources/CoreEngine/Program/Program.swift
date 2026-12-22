@@ -277,6 +277,17 @@ public struct Exercise: Decodable, Sendable {
         loadedWith ?? (load == .perHand ? .dumbbell : .pin)
     }
 
+    /// What it loads with at a gym where you picked `picked`, or nothing. Only a
+    /// `total` can move between plates and a pin, and a bodyweight lift loads
+    /// with nothing.
+    public func loadedWith(picked: LoadedWith?) -> LoadedWith? {
+        switch load {
+        case .bodyweight: nil
+        case .total: picked ?? defaultLoadedWith
+        case .perHand, .assistance: defaultLoadedWith
+        }
+    }
+
     /// Whether `entry`'s weights count the same thing as a weight loaded with
     /// `loadedWith`. With plates a `total` is one side, otherwise the full
     /// number, so the two never compare. A session from before the app kept this
@@ -295,4 +306,18 @@ public struct Exercise: Decodable, Sendable {
     public var allowsDropSets: Bool {
         dropSets ?? false
     }
+
+    /// The name inside a sentence: "Back to lat pulldown". Names that start with
+    /// a person, a place or an initial keep their capital.
+    public var nameInSentence: String {
+        let firstWord = name.prefix { !$0.isWhitespace }
+        let isInitial = !(firstWord.dropFirst().first?.isLowercase ?? false)
+        guard let first = name.first, !isInitial, !Self.properNames.contains(String(firstWord)) else { return name }
+        return first.lowercased() + name.dropFirst()
+    }
+
+    private static let properNames: Set<String> = [
+        "Arnold", "Bulgarian", "Copenhagen", "Jefferson", "Nordic", "Pallof", "Pendlay", "Romanian", "Smith",
+        "Spanish", "Turkish", "Zercher", "Zottman",
+    ]
 }
