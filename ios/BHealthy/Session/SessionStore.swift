@@ -347,16 +347,21 @@ final class SessionStore: Identifiable {
         show(nextSet(of: slot), mode: .takingBack(number), draft: start(of: slot), addsWeight: false)
     }
 
-    /// Goes back from changing a set to the one that was open, as you left it, or
-    /// to the next one to do. Returns whether there is one.
+    /// Goes back from changing a set to the one that was open, or to the next one to
+    /// do. Numbers you had already changed there stay; untouched ones start afresh,
+    /// so they follow a weight you just corrected. Returns whether there is one.
     @discardableResult
     func goBack() -> Bool {
         guard mode != .logging else { return true }
         let paused = self.paused
         self.paused = nil
         if let paused, let slot = slots.first(where: { $0.number == paused.lift }), !slot.live.lift.isFinished {
-            show(nextSet(of: slot), mode: .logging, draft: paused.draft, addsWeight: paused.addsWeight)
-            opened = paused.opened
+            if paused.draft == paused.opened {
+                open(slot)
+            } else {
+                show(nextSet(of: slot), mode: .logging, draft: paused.draft, addsWeight: paused.addsWeight)
+                opened = paused.opened
+            }
             return true
         }
         guard let next = next(after: lastLogged).flatMap({ slot($0) }) else {

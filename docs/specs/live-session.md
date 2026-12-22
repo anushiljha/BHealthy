@@ -122,7 +122,8 @@ time: the sun is the rest timer here, so there has to be one.
 - **The main button:** `Log set 2`.
 
 A set opens at the engine's weight and last time's count, as it does today: the
-suggestion for the first set, then the weight of the set before.
+suggestion for the first set, then the weight of the set before. Correct that set,
+and the open one follows, unless you had already changed its numbers.
 
 ### The weight
 
