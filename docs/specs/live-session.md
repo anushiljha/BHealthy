@@ -254,8 +254,11 @@ off the session's total, so "5 of 24 sets logged" stays honest. In the engine
 they're sets that weren't done, which already means the weight doesn't go up next
 time if too few were.
 
-**A swap** lists the plan's own, best first, and takes over the sets and target.
-It keeps its own history, so it opens at its own last weight.
+**A swap** takes over the lift's sets and target. The sheet shows the plan's own
+swaps, best first, each with the drawing of what you'd load and what you did last
+time: a dumbbell, `Goblet squat`, `40 × 10`. So the pick is about what's free and
+what you know, not a list of names. A swap keeps its own history and opens at its
+own last weight.
 
 - It lasts for today. **Keep it from now on** makes it stick for this workout at
   this gym. The plan's file never changes. Swapping back with the same switch on
