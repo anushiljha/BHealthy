@@ -250,6 +250,10 @@ plays between sets.
   the start. If there is no cat to go to within 2 s, because the database didn't
   open, the mark fades and shows what's there.
 
+- **The greens may differ a touch.** In the simulator iOS draws the launch screen a
+  little brighter than the color it's given, in sRGB and Display P3 alike, and
+  fades between the two over 0.2 s. Nothing here corrects it, since a phone may not
+  do the same.
 - **A busy phone pauses it, never skips it.** Its clock counts the time it has been
   on screen, at most 0.05 s a frame, and the cat is drawn behind the green while the
   mark still holds, so the slow first drawing isn't seen.
