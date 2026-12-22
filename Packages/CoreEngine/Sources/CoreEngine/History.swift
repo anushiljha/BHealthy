@@ -47,12 +47,19 @@ public struct LoggedExercise: Sendable, Equatable {
     public var target: Target
     /// The slot's sets that day, after the week's cap.
     public var plannedSets: IntRange
+    /// What it loaded with that day, which says what its weights count. Nil in
+    /// sessions from before the app kept it.
+    public var loadedWith: Exercise.LoadedWith?
     public var sets: [LoggedSet]
 
-    public init(exercise: String, target: Target, plannedSets: IntRange, sets: [LoggedSet]) {
+    public init(
+        exercise: String, target: Target, plannedSets: IntRange,
+        loadedWith: Exercise.LoadedWith? = nil, sets: [LoggedSet]
+    ) {
         self.exercise = exercise
         self.target = target
         self.plannedSets = plannedSets
+        self.loadedWith = loadedWith
         self.sets = sets
     }
 }

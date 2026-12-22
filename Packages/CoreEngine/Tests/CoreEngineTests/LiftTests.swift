@@ -85,6 +85,32 @@ struct LiftTests {
         #expect(stall.easesTo == 90)
     }
 
+    @Test func aSwitchFromPlatesToAPinIsNeitherAClimbNorAStall() throws {
+        let engine = try TestPlan.engine()
+        func squat(_ offset: Int, _ loadedWith: Exercise.LoadedWith, _ weight: Double) -> LoggedSession {
+            session(start.adding(days: offset), exercises: [logged(with: loadedWith, [(weight, 7), (weight, 7), (weight, 7)])])
+        }
+        let today = start.adding(days: 20)
+        let switched = [squat(0, .plates, 90), squat(3, .pin, 180)]
+        #expect(engine.climbs(history: switched, today: today).isEmpty)
+        #expect(engine.stall(history: [squat(0, .plates, 90), squat(3, .pin, 90)], today: today) == nil)
+
+        let climb = try #require(engine.climbs(history: switched + [squat(6, .pin, 185)], today: today).first)
+        #expect(climb.points.map(\.weight) == [180, 185])
+        let stall = try #require(engine.stall(history: [squat(0, .plates, 90), squat(3, .plates, 90)], today: today))
+        #expect(stall.weight == 90 && stall.sessions == 2)
+    }
+
+    @Test func theNewsFollowsWhatALiftLoadsWithAtThisGym() throws {
+        let engine = try TestPlan.engine()
+        let workout = try #require(engine.program.workout("a"))
+        let week = try engine.week("normal")
+        let history = [session(start, exercises: [logged(with: .plates, [(90, 8), (90, 8), (90, 8)])])]
+        #expect(engine.nextRise(in: workout, week: week, history: history) == nil)
+        let rise = engine.nextRise(in: workout, week: week, history: history, loads: ["squat": .plates])
+        #expect(rise == NextRise(exercise: "squat", weight: 95))
+    }
+
     @Test func theNewsIsTheFirstLiftThatAddsAStep() throws {
         let engine = try TestPlan.engine()
         let workout = try #require(engine.program.workout("a"))

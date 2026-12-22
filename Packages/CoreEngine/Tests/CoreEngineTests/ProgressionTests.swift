@@ -13,6 +13,7 @@ struct ProgressionTests {
         week: String = "normal",
         picked: Bool = false,
         step: Double = 5,
+        loadedWith: Exercise.LoadedWith? = nil,
         history: [LoggedSession],
         engine: RulesEngine? = nil
     ) throws -> Suggestion {
@@ -22,6 +23,7 @@ struct ProgressionTests {
             target: target,
             week: try engine.week(week, picked: picked),
             step: step,
+            loadedWith: loadedWith,
             history: history
         )
     }
@@ -193,6 +195,55 @@ struct ProgressionTests {
     @Test func ignoresOtherExercises() throws {
         let other = logged("pulldown", Target(.reps, IntRange(10, 12)), [(120, 12)])
         #expect(try suggest(history: sessions(other)).reason == .findWorkingWeight)
+    }
+
+    // MARK: - Plates or a pin
+
+    @Test func oneSideNeverFollowsAFullNumber() throws {
+        let pin = logged(with: .pin, [(180, 8), (180, 8), (180, 7)])
+        #expect(try suggest(loadedWith: .plates, history: sessions(pin)).reason == .findWorkingWeight)
+
+        let plates = logged(with: .plates, [(90, 8), (90, 8), (90, 8)])
+        #expect(try suggest(loadedWith: .plates, history: sessions(pin, plates)).weight == 95)
+        // Back on the pin, it picks up from the last session there.
+        let back = try suggest(loadedWith: .pin, history: sessions(pin, plates))
+        #expect(back == Suggestion(weight: 180, reason: .same, lastTime: pin))
+    }
+
+    @Test func thePlanSaysWhatItLoadsWithUntilYouSwitchIt() throws {
+        let plates = logged(with: .plates, [(90, 8), (90, 8), (90, 8)])
+        #expect(try suggest(history: sessions(plates)).reason == .findWorkingWeight)
+
+        let platePlan = try TestPlan.engine {
+            $0.replacingOccurrences(
+                of: #""name": "Squat", "load": "total""#, with: #""name": "Squat", "load": "total", "loaded_with": "plates""#
+            )
+        }
+        #expect(try suggest(history: sessions(plates), engine: platePlan).weight == 95)
+    }
+
+    @Test func anOlderSessionIsReadTheWayItIsCountedNow() throws {
+        let older = logged([(100, 8), (100, 8), (100, 8)])
+        for loadedWith in [Exercise.LoadedWith.plates, .pin, .dumbbell] {
+            #expect(try suggest(loadedWith: loadedWith, history: sessions(older)).weight == 105)
+        }
+    }
+
+    @Test func onlyATotalIsCountedOneSide() throws {
+        // Added weight is the full number whatever it's made of.
+        let target = Target(.seconds, IntRange(30, 45))
+        let plates = logged("plank", target, with: .plates, [(25, 30)])
+        #expect(try suggest("plank", target: target, loadedWith: .dumbbell, history: sessions(plates)).weight == 25)
+        // And a pin and a dumbbell both show all of it.
+        let pin = logged(with: .pin, [(50, 7)])
+        #expect(try suggest(loadedWith: .dumbbell, history: sessions(pin)).weight == 50)
+    }
+
+    @Test func failedSetsOnThePinDontDeloadThePlates() throws {
+        let plates = logged(with: .plates, [(90, 5), (90, 5), (90, 5)])
+        let pin = logged(with: .pin, [(90, 5), (90, 5), (90, 5)])
+        #expect(try suggest(loadedWith: .plates, history: sessions(pin, plates)).reason == .same)
+        #expect(try suggest(loadedWith: .plates, history: sessions(plates, pin, plates)).reason == .deload)
     }
 
     @Test func takesTheWeightMostSetsUsed() throws {
