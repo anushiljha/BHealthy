@@ -35,9 +35,16 @@ struct HomeStorageTests {
         let settingsV1 = """
             SELECT id, phase, gym, gym_day, picked_week_type, picked_week_left, last_backup_at FROM settings
             """
+        // The columns it had then: later migrations add more.
+        let selects = try queue.read { db in
+            try tables.map { table in
+                let columns = try db.columns(in: table).map(\.name).joined(separator: ", ")
+                return "SELECT \(columns) FROM \(table)"
+            }
+        }
         func rows() throws -> [[Row]] {
             try queue.read { db in
-                try tables.map { try Row.fetchAll(db, sql: "SELECT * FROM \($0)") }
+                try selects.map { try Row.fetchAll(db, sql: $0) }
                     + [try Row.fetchAll(db, sql: settingsV1)]
             }
         }

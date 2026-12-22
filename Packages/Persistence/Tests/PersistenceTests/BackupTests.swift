@@ -33,7 +33,7 @@ struct BackupTests {
                                          week_type, picked_week, started_at, finished_at)
                     VALUES (?, 1, ?, 'full-body', 'a', 'a', 'main', 'normal', 0,
                             ? || ' 17:00:00.000', ? || ' 18:00:00.000');
-                    INSERT INTO session_exercise VALUES (?, ?, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3);
+                    INSERT INTO session_exercise VALUES (?, ?, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3, NULL, 0, 0);
                     INSERT INTO logged_set (session_exercise_id, number, weight, count, logged_at)
                         VALUES (?, 1, 100, 8, ? || ' 17:10:00.000');
                     """, arguments: [index + 1, day, day, day, index + 1, index + 1, index + 1, day])
