@@ -49,7 +49,7 @@ suggestion for each exercise.
 ## Exercise history
 
 One exercise at one target, because the engine keeps history per exercise and
-target. It opens from an exercise's name on Today, from the live session's braid,
+target. It opens from an exercise's name on Today, from its menu in the live session,
 and from the Train tab's list of exercises.
 
 The screen has to read at a glance: you should see the climb before reading a

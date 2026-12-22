@@ -141,6 +141,12 @@ A **goal weight** can be typed on the You tab. It appears as a flag with its
 number at the end of a dotted path, and nothing more: no pounds to go, no date,
 no color for up or down. The cat never reacts to body weight.
 
+**Pounds or kilograms.** A switch beside the goal weight on the You tab, lb or kg.
+The tile, the Log sheet and the goal then read and take that unit, in steps of 0.1.
+Entries stay stored in pounds, so switching changes no history and no backup. The
+choice is one more column in `settings`, `body_weight_unit`, set to `lb` until you
+change it. Lifts are always in pounds.
+
 ## Moments
 
 The first row that fits is the one shown.
@@ -355,9 +361,10 @@ a total, so a missed week costs the count and leaves everything else standing.
 **No mood question.** Asking how you feel was considered. It adds a step before
 every workout, and the log already says when a session was hard or a while ago.
 
-**Start goes straight to the workout.** Opening Today first was the other option;
-it adds a tap to the thing done most. The gym switch, the preview and the
-lighter week stay on Today.
+**Start opens the workout, not Today.** Opening Today first was the other option; it
+adds a screen before the thing done most. The preview and the
+lighter week stay on Today; the gym can be switched there and on the workout's
+list.
 
 **Rejected:** activity rings, a day streak, points and levels, a month calendar,
 quotes, reminders that play on guilt, and rain on the day of the hard session
