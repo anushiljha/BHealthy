@@ -248,7 +248,8 @@ public struct Exercise: Decodable, Sendable {
     public enum Load: String, Decodable, Sendable {
         /// One dumbbell's weight.
         case perHand = "per_hand"
-        /// Everything on the bar or the stack, or the one weight you hold.
+        /// Everything on the stack, or the one weight you hold. Loaded with
+        /// plates, one side without the bar.
         case total
         /// Help from an assist machine, so lower is stronger.
         case assistance
@@ -256,13 +257,25 @@ public struct Exercise: Decodable, Sendable {
         case bodyweight
     }
 
+    /// What you load, which says how the weight is drawn and counted.
+    public enum LoadedWith: String, Decodable, Sendable {
+        case plates, pin, dumbbell
+    }
+
     public let id: String
     public let name: String
     public let load: Load
+    /// From version 1.2 on. `defaultLoadedWith` fills it in.
+    public let loadedWith: LoadedWith?
     public let perSide: Bool?
     public let dropSets: Bool?
     public let weightStep: Double?
     public let notes: String?
+
+    /// What it loads with until you switch it at a gym.
+    public var defaultLoadedWith: LoadedWith {
+        loadedWith ?? (load == .perHand ? .dumbbell : .pin)
+    }
 
     /// The step the weight control starts with, until you change it.
     public var defaultStep: Double {

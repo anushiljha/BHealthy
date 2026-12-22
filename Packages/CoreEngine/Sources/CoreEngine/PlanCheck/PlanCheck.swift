@@ -12,7 +12,7 @@ public enum PlanCheck {
     /// or an attack.
     public static let maxBytes = 1_000_000
 
-    /// The major version of the format this app reads: files say "1.0" or "1.1".
+    /// The major version of the format this app reads: files say "1.0" to "1.2".
     public static let formatMajorVersion = 1
 
     public static func check(_ data: Data) throws(PlanRejection) -> CheckedPlan {
