@@ -108,6 +108,17 @@ struct LiftChoiceStorageTests {
         #expect(logged.slots[0].lift.setsLeft == 1)
     }
 
+    @Test func aSkippedSetTakenBackLeavesTheOnesToGo() async throws {
+        let session = try await database.startSession(try await plan())
+        let squat = session.slots[0].id
+        _ = try await database.skipSets(1, inSlot: squat)
+        let logged = try await database.logSet(
+            inSlot: squat, weight: 90, count: 8, drops: [], replacingSkipped: true, at: at(5)
+        )
+        #expect(logged.slots[0].skippedSets == 0)
+        #expect(logged.slots[0].lift.setsLeft == 2)
+    }
+
     // MARK: Putting off and swapping
 
     @Test func aLiftPutOffWaitsUntilTakenBack() async throws {
@@ -152,6 +163,22 @@ struct LiftChoiceStorageTests {
         #expect(try await database.todaySnapshot().machineLoads == ["main": ["lat-pulldown": .plates]])
 
         try await database.setMachineLoad(.pin, planLoad: .pin, exercise: "lat-pulldown", gym: "main")
+        #expect(try await database.machineLoads().isEmpty)
+    }
+
+    @Test func switchingALiftsLoadChangesTheSessionAndStays() async throws {
+        let session = try await database.startSession(try await plan())
+        let pulldown = session.slots[1].id
+        _ = try await database.logSet(inSlot: pulldown, weight: 45, count: 12, drops: [], at: at(5))
+
+        let plates = try await database.switchLoad(.plates, planLoad: .pin, inSlot: pulldown)
+        #expect(plates.slots.map(\.loadedWith) == [.plates, .plates, nil])
+        #expect(plates.slots[1].sets.map(\.weight) == [45])
+        #expect(try await database.machineLoads() == ["main": ["lat-pulldown": .plates]])
+
+        // Back to the plan's own, so there's nothing left to keep.
+        let pin = try await database.switchLoad(.pin, planLoad: .pin, inSlot: pulldown)
+        #expect(pin.slots[1].loadedWith == .pin)
         #expect(try await database.machineLoads().isEmpty)
     }
 

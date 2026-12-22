@@ -1,5 +1,6 @@
 import CoreEngine
 import DesignSystem
+import DesignTokens
 import Observation
 import Persistence
 
@@ -15,10 +16,15 @@ final class SessionFlow {
     private(set) var store: SessionStore
     private(set) var screen: Screen
     private(set) var run: WarmupRun
+    /// The lift whose new plant is growing while the cat cheers, by its number.
+    /// The card has already moved on; the scene follows when this ends.
+    private(set) var cheeredLift: Int?
     /// The lift you asked to start with, by its block and slot.
     private var asked: (block: Int, slot: Int)?
     /// True while a tap that starts the session is still saving.
     private var isStarting = false
+    /// Where a set was opened to change it, to go back there.
+    private var changedFrom = Screen.lift
 
     init(store: SessionStore) {
         self.store = store
@@ -62,6 +68,7 @@ final class SessionFlow {
 
     func showList() {
         store.commitTyping()
+        store.goBack()
         screen = .list
     }
 
@@ -91,10 +98,10 @@ final class SessionFlow {
         screen = .warmup
     }
 
-    /// Opens a logged set to change it.
-    func change(_ position: SetPosition) {
-        store.open(position)
-        screen = .lift
+    /// Goes straight to a lift in the scene's sky.
+    func hop(to slot: SessionSlot) async {
+        cheeredLift = nil
+        await openLift(at: slot.position)
     }
 
     private func start() async -> Bool {
@@ -107,8 +114,87 @@ final class SessionFlow {
     private func openLift(at place: (block: Int, slot: Int)) async {
         guard let slot = slot(at: place) else { return }
         await store.stopWaiting(slot)
-        store.open(store.nextSet(of: slot))
+        // The lift on the card says where you are from here on.
+        asked = nil
+        if store.openSlot?.number != slot.number || store.mode != .logging { store.open(slot) }
         screen = .lift
+    }
+
+    // MARK: The lift
+
+    /// The lifts the scene shows. While a new plant grows its lift stays in the
+    /// middle, with the one the card has moved on to beside it.
+    var sceneLifts: [(place: LiftStage.Place, slot: SessionSlot)] {
+        let cheered = cheeredLift.flatMap { number in store.slots.first { $0.number == number } }
+        guard let middle = cheered ?? store.openSlot else { return [] }
+        var lifts: [(place: LiftStage.Place, slot: SessionSlot)] = [(.middle, middle)]
+        guard store.mode == .logging, store.typing == nil else { return lifts }
+        let open = store.openSlot.flatMap { $0.number == middle.number ? nil : $0 }
+        let next = (open ?? store.upNext).flatMap { $0.number == middle.number ? nil : $0 }
+        let waiting = store.waiting(besides: [middle.number, next?.number ?? middle.number])
+        if let next { lifts.append((.next, next)) }
+        if let waiting { lifts.append((.waiting, waiting)) }
+        return lifts
+    }
+
+    /// Logs the open set. The next one's card opens at once, so nothing you tap
+    /// meanwhile is lost, while the plant grows and the cat cheers. Log itself
+    /// waits for that, so tapping it twice can't log a set of the next lift.
+    func log() async {
+        guard cheeredLift == nil, let lift = store.openSlot?.number else { return }
+        cheeredLift = lift
+        guard await store.logOpenSet() else {
+            cheeredLift = nil
+            return
+        }
+        try? await Task.sleep(for: .seconds(Motion.growDuration))
+        guard cheeredLift == lift else { return }
+        cheeredLift = nil
+        if screen == .lift { listWhenOver() }
+    }
+
+    func skipSet() async {
+        guard cheeredLift == nil else { return }
+        await store.skipOpenSet()
+        listWhenOver()
+    }
+
+    /// With nothing left to do, the list has the button that finishes.
+    private func listWhenOver() {
+        if store.mode == .logging, store.here == nil { screen = .list }
+    }
+
+    // MARK: Changing a set
+
+    func change(_ position: SetPosition) {
+        beginChange()
+        store.change(position)
+    }
+
+    /// Opens a skipped set, the `number`th on its lift's island, to log it after all.
+    func takeBack(_ number: Int, of slot: SessionSlot) {
+        beginChange()
+        store.takeBack(number, of: slot)
+    }
+
+    private func beginChange() {
+        cheeredLift = nil
+        if store.mode == .logging { changedFrom = screen }
+        screen = .lift
+    }
+
+    func saveChange() async {
+        if await store.saveChange() { endChange() }
+    }
+
+    func removeSet() async {
+        if await store.removeOpenSet() { endChange() }
+    }
+
+    /// Back to where you were, with nothing changed since the last save.
+    func endChange() {
+        let isSomethingLeft = store.goBack()
+        screen = changedFrom == .list || !isSomethingLeft ? .list : .lift
     }
 
     // MARK: The warm-up

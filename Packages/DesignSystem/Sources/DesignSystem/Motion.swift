@@ -18,8 +18,6 @@ public enum Motion {
     /// Where `emerge` starts and `sink` ends: 66 pt lower, at 60% of the size.
     public static let emergeOffset = 66.0
     public static let emergeScale = 0.6
-    /// A set's island rises into place once it's logged.
-    public static var islandRise: Animation { .bouncy(duration: 0.55) }
     /// A button squashes while it's held.
     public static var jellyPress: Animation { .easeOut(duration: 0.1) }
     /// What most animations become with Reduce Motion on.
@@ -30,13 +28,12 @@ public enum Motion {
     public static var hold: Animation { .linear(duration: holdDuration) }
     /// Let go early, the fill eases back.
     public static var holdRelease: Animation { .easeOut(duration: 0.2) }
-    /// The pulse around the up-next island: a ring growing to 2.2× while it
-    /// fades from 55% to clear, every 2.4 s.
+
+    /// A pulse: a ring growing to 2.2× while it fades from 55% to clear, every
+    /// 2.4 s.
     public static var breathe: Animation { .easeOut(duration: 2.4).repeatForever(autoreverses: false) }
     public static let breatheScale = 2.2
     public static let breatheOpacity = 0.55
-    /// The scroll to the set you tapped.
-    public static var scrollToSet: Animation { .smooth(duration: 0.35) }
 
     /// The cat hops up to its new step, and the step brightens.
     public static var hop: Animation { .smooth(duration: hopDuration) }
@@ -46,6 +43,17 @@ public enum Motion {
     /// A plant grows on the live session's island.
     public static var grow: Animation { .bouncy(duration: growDuration, extraBounce: 0.15) }
     public static let growDuration = 0.65
+    /// Islands move between the sky and the middle, while the cat leaps across.
+    public static var glide: Animation { .spring(duration: glideDuration, bounce: 0.15) }
+    public static let glideDuration = 0.65
+    /// How high the cat leaps, in points.
+    public static let leapHeight = 54.0
+    /// The numbers either side of a turning plate or dumbbell come in, and go
+    /// again as it settles.
+    public static var reveal: Animation { .easeOut(duration: 0.16) }
+    public static var settle: Animation { .bouncy(duration: 0.34) }
+    /// A plate's or a dumbbell's size while its weight turns.
+    public static let turningScale = 0.965
     /// The cat blinks about this often, in seconds.
     public static let blinkEvery = 7.0
 

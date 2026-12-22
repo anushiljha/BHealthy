@@ -228,10 +228,11 @@ extension AppDatabase {
 
     // MARK: Sets
 
-    /// Saves a set the moment it's logged, numbered after the slot's last. In a
-    /// slot with every set over it takes the place of a skipped one.
+    /// Saves a set the moment it's logged, numbered after the slot's last. With
+    /// `replacingSkipped`, or in a slot with every set over, it takes the place of
+    /// a skipped one.
     public func logSet(
-        inSlot slotID: Int64, weight: Double, count: Int, drops: [Drop], at date: Date
+        inSlot slotID: Int64, weight: Double, count: Int, drops: [Drop], replacingSkipped: Bool = false, at date: Date
     ) async throws -> LiveSession {
         try await writer.write { db in
             let sessionID = try Self.sessionID(db, ofSlot: slotID)
@@ -249,10 +250,10 @@ extension AppDatabase {
             try db.execute(
                 sql: """
                     UPDATE session_exercise
-                    SET sets_skipped = max(0, min(sets_skipped, planned_sets_high - ?))
+                    SET sets_skipped = max(0, min(sets_skipped - ?, planned_sets_high - ?))
                     WHERE id = ?
                     """,
-                arguments: [number, slotID]
+                arguments: [replacingSkipped ? 1 : 0, number, slotID]
             )
             return try Self.liveSession(db, id: sessionID)
         }
@@ -457,7 +458,7 @@ extension AppDatabase {
         }
     }
 
-    private static func sessionID(_ db: Database, ofSlot slotID: Int64) throws -> Int64 {
+    static func sessionID(_ db: Database, ofSlot slotID: Int64) throws -> Int64 {
         guard let id = try Int64.fetchOne(
             db, sql: "SELECT session_id FROM session_exercise WHERE id = ?", arguments: [slotID]
         ) else { throw SessionError.notFound }

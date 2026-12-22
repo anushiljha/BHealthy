@@ -40,7 +40,7 @@ struct SessionView: View {
                 WarmupView(flow: flow, words: words)
                     .transition(.opacity)
             case .lift:
-                LiftView(store: flow.store, words: words, showList: flow.showList)
+                LiftView(flow: flow, words: words)
                     .transition(.opacity)
             }
         }

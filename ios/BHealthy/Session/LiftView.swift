@@ -3,34 +3,56 @@ import DesignSystem
 import DesignTokens
 import SwiftUI
 
-/// The lift you're on: the header, the braid with the open set's band, and the
-/// bottom bar with the rest bar and the main button. It stays until the lift's
-/// own card (docs/specs/live-session.md) replaces it.
+/// One lift at a time (docs/specs/live-session.md): the top row, the scene with
+/// its island, the set logged last, and the card you log on.
 struct LiftView: View {
-    let store: SessionStore
+    let flow: SessionFlow
     let words: SessionWords
-    let showList: () -> Void
 
     @AppStorage("restAlertAsked") private var restAlertAsked = false
     @State private var isAskingForAlerts = false
+    @State private var isMenuOpen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var store: SessionStore { flow.store }
+
+    /// Where the strip's set is, while the strip shows: not while the card is
+    /// changing a set or taking a number.
+    private var lastSet: SetPosition? {
+        store.mode == .logging && store.typing == nil ? store.lastLogged : nil
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            SessionHeader(store: store, words: words, showList: showList)
-            BraidView(store: store, words: words)
-                .overlay(alignment: .bottom) {
-                    // The braid fades out under the bottom bar.
-                    LinearGradient(colors: [Color.page.opacity(0), .page], startPoint: .top, endPoint: .bottom)
-                        .frame(height: Sizes.bottomFade)
-                        .allowsHitTesting(false)
+            topRow
+            VStack(spacing: -Radius.sheet) {
+                LiftScene(flow: flow, words: words)
+                    .frame(minHeight: Sizes.stageShortest, maxHeight: .infinity)
+                    .overlay(alignment: .bottom) { restBar }
+                if let lastSet, let set = store.loggedSet(lastSet), let slot = store.slot(lastSet) {
+                    LastSetStrip(
+                        set: set, slot: slot, result: store.result(of: set, at: lastSet), words: words,
+                        open: { flow.change(lastSet) },
+                        setRIR: { rir in Task { await store.setRIR(rir, at: lastSet) } }
+                    )
+                    .id(set.id)
+                    .transition(.opacity)
+                    .layoutPriority(2)
                 }
-            if let field = store.typing {
-                TypingBar(store: store, field: field)
-            } else {
-                SessionBottomBar(store: store, words: words)
+                if let slot = store.openSlot {
+                    SheetCard {
+                        LiftCard(flow: flow, slot: slot, words: words, openMenu: { isMenuOpen = true })
+                    }
+                }
+            }
+            .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion), value: lastSet)
+            .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion), value: store.typing)
+        }
+        .sheet(isPresented: $isMenuOpen) {
+            if let slot = store.openSlot {
+                LiftMenu(flow: flow, slot: slot, words: words, close: { isMenuOpen = false })
             }
         }
-        .background(.page)
         .task {
             guard !restAlertAsked else { return }
             if await RestAlert.shouldAsk() {
@@ -46,153 +68,43 @@ struct LiftView: View {
             }
         }
     }
-}
 
-/// The way back to the list, the workout's name with its week and gym, and
-/// Finish, which saves after a 1.2 s hold.
-private struct SessionHeader: View {
-    let store: SessionStore
-    let words: SessionWords
-    let showList: () -> Void
-
-    var body: some View {
-        HStack(spacing: Space.m) {
-            Button(action: showList) {
-                Icon.back.image()
-                    .resizable()
-                    .frame(width: Sizes.icon, height: Sizes.icon)
-                    .foregroundStyle(.ink)
-                    .frame(width: Sizes.touch, height: Sizes.touch)
-                    .background(.control, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("The whole workout")
-
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                Text(words.workoutName(store.live.workout))
-                    .typeStyle(TypeScale.headline)
-                    .foregroundStyle(.ink)
-                    .lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-                Text(words.subtitle(week: store.week, gym: store.live.gym))
-                    .typeStyle(TypeScale.footnote)
-                    .foregroundStyle(.inkSoft)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            HoldButton("Finish", kind: .compact, haptic: .workoutSaved) {
-                Task { await store.finish() }
-            }
+    private var topRow: some View {
+        HStack(spacing: 0) {
+            SkyButton(.back, "The whole workout", action: flow.showList)
+            LiftDots(slots: store.slots, here: store.openSlot?.number, showList: flow.showList)
+                .frame(maxWidth: .infinity)
+            SkyButton(.menu, "The lift's menu") { isMenuOpen = true }
+                .disabled(store.typing != nil)
         }
-        .padding(.horizontal, Space.inset)
-        .padding(.vertical, Space.s)
+        .padding(.horizontal, Space.s)
+        .padding(.top, Space.s)
     }
-}
 
-/// The fixed bottom bar: the mascot and the rest bar while resting, then the
-/// main button.
-private struct SessionBottomBar: View {
-    let store: SessionStore
-    let words: SessionWords
+    // MARK: Rest
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        VStack(spacing: Sizes.restBarGap) {
-            if let problem = store.problem {
-                Text(problem)
-                    .typeStyle(TypeScale.footnote)
-                    .foregroundStyle(.warn)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if let rest = store.rest {
+    /// The rest bar over the foot of the scene, clear of the plants, until the sun
+    /// takes the rest over.
+    private var restBar: some View {
+        ZStack {
+            if let rest = store.rest, store.typing == nil {
                 RestBar(store: store, rest: rest, words: words)
                     .id(rest.id)
                     .transition(restTransition)
             }
-            mainButton
         }
         .padding(.horizontal, Space.inset)
-        .padding(.bottom, Space.s)
-        .background(.page)
+        .padding(.bottom, Radius.sheet + Space.s)
         .animation(reduceMotion ? Motion.crossfade : (store.rest == nil ? Motion.sink : Motion.emerge), value: store.rest?.id)
     }
 
-    /// `emerge` out of the main button, `sink` back into it; a crossfade with
-    /// Reduce Motion on.
+    /// `emerge` out of the card, `sink` back into it; a crossfade with Reduce
+    /// Motion on.
     private var restTransition: AnyTransition {
         guard !reduceMotion else { return .opacity }
         return .offset(y: Motion.emergeOffset)
             .combined(with: .scale(scale: Motion.emergeScale, anchor: .bottom))
             .combined(with: .opacity)
-    }
-
-    @ViewBuilder
-    private var mainButton: some View {
-        switch store.mainAction {
-        case .log(let position):
-            if let slot = store.slot(position) {
-                Button(words.logLabel(position, slot: slot)) { Task { await store.performMain() } }
-                    .medallion(.main, .letter(slot.tag), trailing: .logSet)
-            }
-        case .save(let position):
-            if let slot = store.slot(position) {
-                Button(words.saveLabel(position, slot: slot)) { Task { await store.performMain() } }
-                    .medallion(.main, .letter(slot.tag), trailing: .logSet)
-            }
-        case .next(let next):
-            if let slot = store.slot(next) {
-                let blockSize = store.slots.filter { $0.live.block == next.block }.count
-                let letter = next.block == store.selected.block ? slot.tag : Workout.blockLetter(next.block)
-                Button(words.nextLabel(to: next, from: store.selected, slot: slot, blockSize: blockSize)) {
-                    Task { await store.performMain() }
-                }
-                .medallion(.main, .letter(letter))
-            }
-        case .finish:
-            HoldButton("Hold to finish", kind: .main(.icon(.logSet)), haptic: .workoutSaved) {
-                Task { await store.finish() }
-            }
-        }
-    }
-}
-
-/// Sits on the keyboard in place of the bottom bar while a number is typed:
-/// the number pad has no return key, and the band needs the room.
-private struct TypingBar: View {
-    let store: SessionStore
-    let field: SessionStore.Field
-
-    private var hint: String {
-        switch field {
-        case .weight, .dropWeight: "Weight in lb"
-        case .count, .dropCount: "How many"
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: Space.m) {
-            Text(hint)
-                .typeStyle(TypeScale.callout)
-                .foregroundStyle(.inkSoft)
-            Spacer(minLength: Space.s)
-            Button {
-                store.commitTyping()
-            } label: {
-                Text("Done")
-                    .typeStyle(TypeScale.callout.weighted(.bold))
-                    .foregroundStyle(.inkOnFill)
-                    .padding(.horizontal, Space.xl)
-                    .frame(minHeight: Sizes.touch)
-                    .background(.accent, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, Space.inset)
-        .padding(.vertical, Space.s)
-        .background(.page)
     }
 }
 

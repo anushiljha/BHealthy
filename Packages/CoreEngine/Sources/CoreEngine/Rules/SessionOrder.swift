@@ -49,7 +49,7 @@ public struct SessionLift: Sendable, Equatable {
 
     /// The set it's at. A skipped set keeps its number, so with one logged and
     /// one skipped this is set 3.
-    var nextSet: SetPosition {
+    public var nextSet: SetPosition {
         SetPosition(block: block, slot: slot, set: logged + skipped + 1)
     }
 }
@@ -77,6 +77,15 @@ extension RulesEngine {
             return (position.set, hadItsTurn ? 1 : 0, position.slot)
         }
         return choices.filter { $0.block == block }.map(\.nextSet).min { rank($0) < rank($1) }
+    }
+
+    /// The set that comes once `lift`'s next one is logged: the island that waits in
+    /// the sky while a set is open.
+    public static func setAfter(_ lift: SessionLift, in lifts: [SessionLift]) -> SetPosition? {
+        var lifts = lifts
+        guard let index = lifts.firstIndex(where: { $0.block == lift.block && $0.slot == lift.slot }) else { return nil }
+        lifts[index].logged += 1
+        return nextSet(in: lifts, after: lift.nextSet)
     }
 
     /// Rest in seconds after `last`, the set just logged, or nil when nothing is

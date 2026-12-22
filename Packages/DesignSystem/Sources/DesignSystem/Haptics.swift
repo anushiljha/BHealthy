@@ -11,42 +11,68 @@ public enum Haptics {
         switch moment {
         case .setLogged:
             UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 0.7)
-        case .rulerStep, .stepChanged:
+        case .rulerStep:
             UISelectionFeedbackGenerator().selectionChanged()
         case .supersetDone:
-            TapPattern.shared.play(taps: 2, gap: 0.1, intensity: 0.5)
+            HapticPattern.shared.play([.tap(0.5), .tap(0.5, at: 0.1)])
         case .restOver:
-            TapPattern.shared.play(taps: 2, gap: 0.12, intensity: 1)
+            HapticPattern.shared.play([.tap(1), .tap(1, at: 0.12)])
+        case .plateLanded:
+            HapticPattern.shared.play([.tap(1, sharpness: 0.1), .rumble(0.4, sharpness: 0.1, lasting: 0.08)])
+        case .dumbbellLanded:
+            HapticPattern.shared.play([.tap(0.8, sharpness: 0.4), .tap(0.45, sharpness: 0.4, at: 0.09)])
+        case .pinLanded:
+            HapticPattern.shared.play([.tap(0.8, sharpness: 1)])
         case .workoutSaved, .milestone:
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
     }
 }
 
-/// Plays a few quick taps with Core Haptics, which the simple generators
-/// can't space out.
+/// One beat of a haptic: a tap, or a rumble that lasts.
+private struct Beat {
+    let intensity: Float
+    let sharpness: Float
+    let start: TimeInterval
+    /// Nil for a tap.
+    let duration: TimeInterval?
+
+    static func tap(_ intensity: Float, sharpness: Float = 0.6, at start: TimeInterval = 0) -> Beat {
+        Beat(intensity: intensity, sharpness: sharpness, start: start, duration: nil)
+    }
+
+    static func rumble(_ intensity: Float, sharpness: Float, lasting duration: TimeInterval) -> Beat {
+        Beat(intensity: intensity, sharpness: sharpness, start: 0, duration: duration)
+    }
+
+    var event: CHHapticEvent {
+        let parameters = [
+            CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
+            CHHapticEventParameter(parameterID: .hapticSharpness, value: sharpness),
+        ]
+        guard let duration else {
+            return CHHapticEvent(eventType: .hapticTransient, parameters: parameters, relativeTime: start)
+        }
+        return CHHapticEvent(
+            eventType: .hapticContinuous, parameters: parameters, relativeTime: start, duration: duration
+        )
+    }
+}
+
+/// Plays a few beats with Core Haptics, for what the simple generators can't
+/// space out or shape.
 @MainActor
-private final class TapPattern {
-    static let shared = TapPattern()
+private final class HapticPattern {
+    static let shared = HapticPattern()
 
     private var engine: CHHapticEngine?
 
-    func play(taps: Int, gap: TimeInterval, intensity: Float) {
+    func play(_ beats: [Beat]) {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
         do {
             let engine = try self.engine ?? makeEngine()
             try engine.start()
-            let events = (0..<taps).map { index in
-                CHHapticEvent(
-                    eventType: .hapticTransient,
-                    parameters: [
-                        CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
-                        CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.6),
-                    ],
-                    relativeTime: Double(index) * gap
-                )
-            }
-            let pattern = try CHHapticPattern(events: events, parameters: [])
+            let pattern = try CHHapticPattern(events: beats.map(\.event), parameters: [])
             try engine.makePlayer(with: pattern).start(atTime: CHHapticTimeImmediate)
         } catch {
             // A haptic that can't play is skipped; the screen still shows

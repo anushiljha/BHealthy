@@ -21,16 +21,11 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case accent
     case accentText
     case accentSoft
-    case accentZone
     case warn
     case overlayOnAccent
     case overlayOnInk
     case ringOnInk
     case accentWash
-    case island
-    case islandCliff
-    case islandWarn
-    case islandWarnCliff
     case sheet
     case climbTile
     case climbHill
@@ -52,6 +47,17 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case stoneShine
     case trail
     case skySoft
+    /// The dot of a lift put off. Too faint for text on part of the sky.
+    case dotLater
+    // The lift's card: the last set, what you load, and the reps.
+    case strip
+    case iron
+    case onIron
+    case ironSoft
+    case onIronSoft
+    case pin
+    case paw
+    case pawEmpty
 
     public func value(in appearance: Appearance) -> RGBA {
         let (light, dark) = pair
@@ -74,16 +80,11 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .accent: (RGBA(hex: 0x3F7D1F), RGBA(hex: 0xB8E86B))
         case .accentText: (RGBA(hex: 0x356B19), RGBA(hex: 0xB8E86B))
         case .accentSoft: (RGBA(hex: 0xE2EED8), RGBA(hex: 0xB8E86B, alpha: 0.22))
-        case .accentZone: (RGBA(hex: 0x3F7D1F, alpha: 0.5), RGBA(hex: 0xB8E86B, alpha: 0.55))
         case .warn: (RGBA(hex: 0xC2410C), RGBA(hex: 0xFFA574))
         case .overlayOnAccent: (RGBA(hex: 0xFFFFFF, alpha: 0.18), RGBA(hex: 0x16140F, alpha: 0.12))
         case .overlayOnInk: (RGBA(hex: 0xFFFFFF, alpha: 0.12), RGBA(hex: 0x16140F, alpha: 0.10))
         case .ringOnInk: (RGBA(hex: 0xFFFFFF, alpha: 0.25), RGBA(hex: 0x16140F, alpha: 0.22))
         case .accentWash: (RGBA(hex: 0xEAF3E3), RGBA(hex: 0xB8E86B, alpha: 0.13))
-        case .island: (RGBA(hex: 0xC6E0AE), RGBA(hex: 0x9CC75A))
-        case .islandCliff: (RGBA(hex: 0x3F7D1F), RGBA(hex: 0x5A7A2C))
-        case .islandWarn: (RGBA(hex: 0xF6D3BF), RGBA(hex: 0xE8946A))
-        case .islandWarnCliff: (RGBA(hex: 0xC2410C), RGBA(hex: 0x9A5230))
         case .sheet: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0x262421))
         case .climbTile: (RGBA(hex: 0xDDF3C8), RGBA(hex: 0x35452A))
         case .climbHill: (RGBA(hex: 0xA5DA78), RGBA(hex: 0x5A7F35))
@@ -104,6 +105,15 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .stoneShine: (RGBA(hex: 0xBDB5A8), RGBA(hex: 0xBDB5A8))
         case .trail: (RGBA(hex: 0x501E00, alpha: 0.16), RGBA(hex: 0xFFFFFF, alpha: 0.13))
         case .skySoft: (RGBA(hex: 0x5B2E14), RGBA(hex: 0xE4EEE9))
+        case .dotLater: (RGBA(hex: 0x9C3D0C), RGBA(hex: 0xFFB27F))
+        case .strip: (RGBA(hex: 0xFFF1DF), RGBA(hex: 0x1B1917))
+        case .iron: (RGBA(hex: 0x3B3F49), RGBA(hex: 0x57504A))
+        case .onIron: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0xFFFFFF))
+        case .ironSoft: (RGBA(hex: 0xA9AEB8), RGBA(hex: 0x3F3A35))
+        case .onIronSoft: (RGBA(hex: 0x0B0B0C), RGBA(hex: 0xFFFFFF))
+        case .pin: (RGBA(hex: 0xE8603C), RGBA(hex: 0xE8603C))
+        case .paw: (RGBA(hex: 0xE07A2C), RGBA(hex: 0xFFAD66))
+        case .pawEmpty: (RGBA(hex: 0xD5D9DF), RGBA(hex: 0x544D46))
         }
     }
 }

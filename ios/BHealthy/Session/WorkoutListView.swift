@@ -505,7 +505,7 @@ private struct LiftRow: View {
 // MARK: - Finish
 
 /// Asked when lifts are left: what isn't done, then the two ways on.
-private struct FinishQuestion: View {
+struct FinishQuestion: View {
     let lifts: [SessionSlot]
     let words: SessionWords
     let finish: () -> Void
