@@ -88,6 +88,12 @@ list being read can't change under you.
 you import a different file by hand, that one stays until something new is
 published.
 
+**Choices made on the phone stay on the phone.** An update never writes to the
+published file, and it keeps your gym, your weight steps and, once swaps are
+built, any swap you chose to keep, for as long as the new plan still has the
+exercises it names. A kept swap that no longer fits is dropped, and the notice
+says so. How swaps are stored belongs to the live session's spec.
+
 ### The notice
 
 One line in a `surface` strip above the tab bar, on whichever tab is open. It never
