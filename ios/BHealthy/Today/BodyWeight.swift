@@ -1,28 +1,35 @@
+import CoreEngine
 import DesignSystem
 import DesignTokens
 import SwiftUI
 
-/// The ruler, opened at the last entry, in steps of 0.1 lb. Tapping the
+/// The ruler, opened at the last entry, in steps of 0.1 lb or kg. Tapping the
 /// number types it instead.
 struct BodyWeightSheet: View {
-    let save: (Double) -> Void
+    private let unit: BodyWeightUnit
+    /// The last entry, in pounds.
+    private let start: Double?
+    private let save: (Double) -> Void
 
-    /// Where the ruler opens when nothing has been logged yet.
-    static let firstGuess = 150.0
-    static let range = 50.0...600.0
-    static let step = 0.1
-    /// A label every pound: ten steps of 0.1 lb.
-    static let labelEvery = 10
+    /// Where the ruler opens when nothing has been logged yet, in pounds.
+    private static let firstGuess = 150.0
+    /// A label every whole pound or kilogram: ten steps of 0.1.
+    private static let labelEvery = 10
 
+    /// In `unit`, as the ruler shows it.
     @State private var value: Double
     @State private var isTyping = false
     @State private var typed = ""
     @FocusState private var fieldFocused: Bool
     @Environment(\.dismiss) private var dismiss
 
-    init(startingAt start: Double?, save: @escaping (Double) -> Void) {
+    /// `start` and what `save` gets are in pounds, as stored; the sheet shows
+    /// and takes `unit`.
+    init(startingAt start: Double?, in unit: BodyWeightUnit, save: @escaping (Double) -> Void) {
+        self.unit = unit
+        self.start = start
         self.save = save
-        _value = State(initialValue: start ?? Self.firstGuess)
+        _value = State(initialValue: unit.shown(start ?? Self.firstGuess))
     }
 
     var body: some View {
@@ -34,15 +41,15 @@ struct BodyWeightSheet: View {
             number
             Ruler(
                 value: $value,
-                in: Self.range,
-                step: Self.step,
+                in: unit.range,
+                step: BodyWeightUnit.step,
                 labelEvery: Self.labelEvery,
-                accessibilityName: "Body weight in pounds",
+                accessibilityName: "Body weight in \(unit.spoken)",
                 label: { "\(Int($0.rounded()))" }
             )
-            Button("Save \(oneDecimal(isTyping ? typedWeight ?? value : value)) lb") {
+            Button("Save \(oneDecimal(isTyping ? typedWeight ?? value : value)) \(unit.symbol)") {
                 commitTyping()
-                save(value)
+                save(unit.pounds(value, keeping: start))
                 dismiss()
             }
             .medallion(.main, .icon(.logSet))
@@ -56,11 +63,11 @@ struct BodyWeightSheet: View {
         }
     }
 
-    /// The whole pounds large and the tenth smaller, as on the live session.
+    /// The whole number large and the tenth smaller, as on the live session.
     @ViewBuilder
     private var number: some View {
         if isTyping {
-            TextField("Pounds", text: $typed)
+            TextField(unit.spoken.capitalized, text: $typed)
                 .keyboardType(.decimalPad)
                 .focused($fieldFocused)
                 .multilineTextAlignment(.center)
@@ -85,14 +92,14 @@ struct BodyWeightSheet: View {
                         Text("." + parts[1])
                             .typeStyle(TypeScale.numberFraction)
                     }
-                    Text(" lb")
+                    Text(" \(unit.symbol)")
                         .typeStyle(TypeScale.body)
                         .foregroundStyle(.inkSoft)
                 }
                 .foregroundStyle(.ink)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(oneDecimal(value)) pounds")
+            .accessibilityLabel("\(oneDecimal(value)) \(unit.spoken)")
             .accessibilityHint("Type a weight instead")
         }
     }
@@ -101,8 +108,8 @@ struct BodyWeightSheet: View {
     private var typedWeight: Double? {
         let cleaned = typed.replacingOccurrences(of: ",", with: ".")
         guard let number = Double(cleaned), number.isFinite else { return nil }
-        let clamped = min(max(number, Self.range.lowerBound), Self.range.upperBound)
-        return (clamped / Self.step).rounded() * Self.step
+        let clamped = min(max(number, unit.range.lowerBound), unit.range.upperBound)
+        return (clamped / BodyWeightUnit.step).rounded() * BodyWeightUnit.step
     }
 
     private func commitTyping() {
@@ -112,7 +119,7 @@ struct BodyWeightSheet: View {
     }
 
     /// "170.6": always one decimal, the ruler's step.
-    private func oneDecimal(_ pounds: Double) -> String {
-        pounds.formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
+    private func oneDecimal(_ weight: Double) -> String {
+        weight.formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
     }
 }

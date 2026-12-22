@@ -74,6 +74,8 @@ public enum Sizes {
     /// A two-way switch, such as the gym switch, and the inset of its sliding pill.
     public static let switchHeight = 44.0
     public static let switchInset = 4.0
+    /// The width of a switch between two short units, lb and kg.
+    public static let unitSwitch = 112.0
     /// The preview braid on Today: a row per superset, its medallion, and the
     /// ribbon through them.
     public static let previewRow = 44.0

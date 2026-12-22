@@ -46,6 +46,8 @@ struct HomeView: View {
         }
     }
 
+    private var weightUnit: BodyWeightUnit { store.snapshot?.settings.bodyWeightUnit ?? .pounds }
+
     private var model: HomeModel {
         guard let program = plans.program else {
             return HomeModel(today: store.today, name: store.snapshot?.settings.yourName)
@@ -55,6 +57,7 @@ struct HomeView: View {
             input: store.input(for: program),
             weighIns: store.snapshot?.weighIns ?? [],
             goal: store.snapshot?.settings.goalWeight,
+            weightUnit: weightUnit,
             name: store.snapshot?.settings.yourName,
             minutesToday: store.minutesToday
         )
@@ -89,7 +92,7 @@ struct HomeView: View {
             settle(cue, model: model)
         }
         .sheet(isPresented: $isLoggingWeight) {
-            BodyWeightSheet(startingAt: store.snapshot?.latestBodyWeight?.pounds) { pounds in
+            BodyWeightSheet(startingAt: store.snapshot?.latestBodyWeight?.pounds, in: weightUnit) { pounds in
                 Task { await store.logBodyWeight(pounds) }
             }
         }

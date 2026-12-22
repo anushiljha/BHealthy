@@ -16,6 +16,8 @@ public struct AppSettings: Sendable, Equatable {
     public let yourName: String?
     /// Pounds, for the flag on Home's body-weight line.
     public let goalWeight: Double?
+    /// What body weight is shown and typed in; the weights stay in pounds.
+    public let bodyWeightUnit: BodyWeightUnit
     /// Automatic plan updates; nil means off.
     public let planSource: PlanSource?
 
@@ -80,6 +82,13 @@ extension AppDatabase {
         }
     }
 
+    /// Picks what body weight is shown and typed in. No weight changes.
+    public func setBodyWeightUnit(_ unit: BodyWeightUnit) async throws {
+        try await writer.write { db in
+            try db.execute(sql: "UPDATE settings SET body_weight_unit = ? WHERE id = 1", arguments: [unit.rawValue])
+        }
+    }
+
     /// Your weight steps where they differ from the plan's: by gym, then exercise.
     public func weightSteps() async throws -> [String: [String: Double]] {
         try await writer.read { db in try Self.weightSteps(db) }
@@ -88,7 +97,7 @@ extension AppDatabase {
     static func settings(_ db: Database) throws -> AppSettings {
         guard let row = try Row.fetchOne(db, sql: """
             SELECT phase, gym, gym_day, picked_week_type, picked_week_left, last_backup_at,
-                   your_name, goal_weight, plan_url, plan_checked_at, plan_digest
+                   your_name, goal_weight, body_weight_unit, plan_url, plan_checked_at, plan_digest
             FROM settings WHERE id = 1
             """) else {
             throw DatabaseError(message: "The settings row is missing.")
@@ -104,6 +113,7 @@ extension AppDatabase {
         if let address: String = row["plan_url"], let checkedAt: Date = row["plan_checked_at"] {
             source = PlanSource(address: address, checkedAt: checkedAt, digest: row["plan_digest"])
         }
+        let unit: String = row["body_weight_unit"]
         return AppSettings(
             phase: row["phase"],
             gym: row["gym"],
@@ -112,6 +122,8 @@ extension AppDatabase {
             lastBackupAt: row["last_backup_at"],
             yourName: row["your_name"],
             goalWeight: row["goal_weight"],
+            // The column's check allows only the two units.
+            bodyWeightUnit: BodyWeightUnit(rawValue: unit) ?? .pounds,
             planSource: source
         )
     }

@@ -1,3 +1,4 @@
+import CoreEngine
 import DesignSystem
 import DesignTokens
 import SwiftUI
@@ -78,6 +79,21 @@ struct CardTag: View {
 /// Pounds as the app writes them: "170.6", "2.5", "100".
 func pounds(_ value: Double) -> String {
     value.formatted(.number.precision(.fractionLength(0...2)))
+}
+
+extension BodyWeightUnit {
+    /// A stored body weight as it's shown and typed: "175", "79.4".
+    func number(_ pounds: Double) -> String {
+        shown(pounds).formatted(.number.precision(.fractionLength(0...1)))
+    }
+
+    /// The unit in full, for VoiceOver.
+    var spoken: String {
+        switch self {
+        case .pounds: "pounds"
+        case .kilograms: "kilograms"
+        }
+    }
 }
 
 /// "1 phase", "4 workouts".

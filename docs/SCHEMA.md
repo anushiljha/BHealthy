@@ -4,11 +4,12 @@ Everything the app keeps lives in one SQLite file: the plans you imported, every
 session with its sets and drops, body weight and your settings. Only
 `Packages/Persistence` opens it (see [decision record 2](adr/0002-sqlite-with-grdb.md)).
 The tables are written by hand in SQL, in numbered migrations that are never
-edited once shipped. This page describes migrations 1 to 4, in
+edited once shipped. This page describes migrations 1 to 5, in
 `Packages/Persistence/Sources/Persistence/Migrations/`. Migrations 2 and 3 only add
 columns to `settings`: `your_name` and `goal_weight`, then `plan_url`,
 `plan_checked_at` and `plan_digest`. Migration 4 is for the new live session: three
 columns on `session_exercise`, and the tables `machine_load` and `kept_swap`.
+Migration 5 adds `body_weight_unit` to `settings`.
 
 ## The tables at a glance
 
@@ -114,6 +115,7 @@ erDiagram
         TEXT last_backup_at
         TEXT your_name
         REAL goal_weight
+        TEXT body_weight_unit "lb or kg"
         TEXT plan_url
         TEXT plan_checked_at
         TEXT plan_digest
@@ -137,7 +139,9 @@ at nothing.
 - **Times** are text in UTC, as GRDB writes dates: `2026-12-18 14:05:00.000`.
   They record when something happened; the rules never read them.
 - **Weights** are pounds, as `REAL`. The steps (0.5, 1, 2.5 and 5 lb) are exact
-  in binary, so a weight read back equals the weight written.
+  in binary, so a weight read back equals the weight written. Body weight is in
+  pounds even when you enter it in kilograms: the pounds aren't rounded, so they
+  turn back into the tenth of a kilogram you entered.
 - **Yes or no** is an `INTEGER` that must be 0 or 1.
 - **Plan ids** such as `back-squat`, `a` or `lighter` are the slugs from the plan
   file. The importer checks them in full; the `exercise` table also refuses
@@ -253,6 +257,7 @@ Its columns are typed and checked like any table's:
 | `last_backup_at` | When the last backup left the phone, for "Last backup 9 days ago". In a backup file, when that backup was made |
 | `your_name` | For Home's greeting, 1 to 40 characters; empty leaves it out |
 | `goal_weight` | Pounds, above 0, for the flag on Home's body-weight line |
+| `body_weight_unit` | What body weight and the goal are shown and typed in, `lb` or `kg`. The weights themselves stay in pounds, so analysis never needs this column |
 | `plan_url` | The `https` address automatic updates read the plan from; empty means off |
 | `plan_checked_at` | When a file was last read from it |
 | `plan_digest` | SHA-256, in hex, of the last published file put to use |
@@ -325,8 +330,9 @@ set numbers, typed columns, foreign keys that refuse orphans and protect history
 deleting a session taking its sets and drops with it, one body weight a day, and
 each query path's index. Another test runs migration 2 on a version 1 database and
 checks that its rows are unchanged, and another does the same for migration 4 on a
-version 3 database with a session in it. These tests need Apple's SQLite build of GRDB, so they
-run in the macOS CI job.
+version 3 database with a session in it and migration 5 on a version 4 one.
+Switching the unit back and forth is checked to change no stored weight. These
+tests need Apple's SQLite build of GRDB, so they run in the macOS CI job.
 
 ## How these were chosen
 
