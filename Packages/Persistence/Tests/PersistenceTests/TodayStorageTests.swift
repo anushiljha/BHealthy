@@ -144,7 +144,7 @@ struct TodayStorageTests {
 
     @Test func settingsStartEmpty() async throws {
         let settings = try await database.settings()
-        #expect(settings == AppSettings(phase: nil, gym: nil, gymDay: nil, pickedWeek: nil, lastBackupAt: nil, yourName: nil, goalWeight: nil))
+        #expect(settings == AppSettings(phase: nil, gym: nil, gymDay: nil, pickedWeek: nil, lastBackupAt: nil, yourName: nil, goalWeight: nil, planSource: nil))
     }
 
     @Test func aPickedGymHoldsForItsDayOnly() async throws {

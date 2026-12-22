@@ -31,8 +31,11 @@ extension AppDatabase {
     /// is how Train knows it's no longer in the plan. Settings that name a
     /// phase, gym or week type the new version lacks go back to the plan's
     /// own defaults.
+    ///
+    /// A plan that came from the address by itself brings its `source`, saved
+    /// in the same transaction, so the plan and what's known about it agree.
     @discardableResult
-    public func importPlan(_ plan: CheckedPlan, at date: Date) async throws -> StoredPlan {
+    public func importPlan(_ plan: CheckedPlan, at date: Date, from source: PlanSource? = nil) async throws -> StoredPlan {
         try await writer.write { db in
             let sessionOpen = try Bool.fetchOne(
                 db, sql: "SELECT EXISTS (SELECT 1 FROM session WHERE finished_at IS NULL)"
@@ -62,6 +65,9 @@ extension AppDatabase {
             }
 
             try Self.resetSettings(db, for: plan.program)
+            if let source {
+                try Self.setPlanSource(db, source)
+            }
 
             guard let saved = try Self.currentPlan(db) else {
                 preconditionFailure("The plan version just saved isn't there.")

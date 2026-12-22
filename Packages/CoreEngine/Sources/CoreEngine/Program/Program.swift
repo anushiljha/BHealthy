@@ -180,7 +180,7 @@ public struct RampStep: Decodable, Sendable {
     public let reps: Int
 }
 
-public struct Workout: Decodable, Sendable {
+public struct Workout: Decodable, Sendable, Equatable {
     public let id: String
     public let name: String
     public let minutes: Int?
@@ -191,14 +191,14 @@ public struct Workout: Decodable, Sendable {
 }
 
 /// One exercise done as straight sets, or two or more done as a superset.
-public struct Block: Decodable, Sendable {
+public struct Block: Decodable, Sendable, Equatable {
     public let slots: [Slot]
     /// Replaces the plan's rest for this block.
     public let rest: Rest?
 }
 
 /// One exercise's place in a block.
-public struct Slot: Decodable, Sendable {
+public struct Slot: Decodable, Sendable, Equatable {
     public let exercise: String
     public let sets: IntRange
     public let target: Target

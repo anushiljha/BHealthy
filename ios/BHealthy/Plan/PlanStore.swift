@@ -22,12 +22,24 @@ final class PlanStore {
         let changes: PlanChanges?
         /// The same file as the plan in use.
         let isUnchanged: Bool
+        /// Why a published plan wasn't put to use by itself.
+        var questions: [PlanUpdate.Question] = []
+        /// Where it came from, saved with it; nil for a file picked by hand.
+        var source: PlanSource?
     }
 
     /// A file that failed the check. Nothing was saved.
     struct Refusal: Identifiable {
         let id = UUID()
         let rejection: PlanRejection
+        /// It was found at the address rather than picked in Files.
+        var isPublished = false
+    }
+
+    /// A plan that was put to use by itself.
+    struct Updated: Identifiable {
+        let id = UUID()
+        let changes: PlanChanges?
     }
 
     private(set) var status: Status = .loading
@@ -38,6 +50,7 @@ final class PlanStore {
     var isPickingFile = false
     var review: Review?
     var refusal: Refusal?
+    var updated: Updated?
     /// Why the last Use this plan didn't save, in a sentence.
     var saveError: String?
 
@@ -93,11 +106,8 @@ final class PlanStore {
 
     /// Saves the reviewed plan as the plan in use.
     func use(_ review: Review) async {
-        guard let database else { return }
         do {
-            let saved = try await database.importPlan(review.plan, at: .now)
-            stored = saved
-            program = review.plan.program
+            try await save(review.plan, from: review.source)
             saveError = nil
             self.review = nil
         } catch PlanImportError.sessionOpen {
@@ -105,6 +115,14 @@ final class PlanStore {
         } catch {
             saveError = "This plan couldn't be saved: \(error.localizedDescription)"
         }
+    }
+
+    /// Puts a checked plan to use, with where it came from if that was the
+    /// address.
+    func save(_ plan: CheckedPlan, from source: PlanSource?) async throws {
+        guard let database else { return }
+        stored = try await database.importPlan(plan, at: .now, from: source)
+        program = plan.program
     }
 
     private func present(_ result: Result<CheckedPlan, PlanRejection>) {

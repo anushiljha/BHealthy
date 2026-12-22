@@ -55,6 +55,9 @@ public struct AppDatabase: Sendable {
         migrator.registerMigration(Migration2.identifier) { db in
             try db.execute(sql: Migration2.sql)
         }
+        migrator.registerMigration(Migration3.identifier) { db in
+            try db.execute(sql: Migration3.sql)
+        }
         return migrator
     }
 

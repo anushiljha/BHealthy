@@ -16,6 +16,8 @@ public struct AppSettings: Sendable, Equatable {
     public let yourName: String?
     /// Pounds, for the flag on Home's body-weight line.
     public let goalWeight: Double?
+    /// Automatic plan updates; nil means off.
+    public let planSource: PlanSource?
 
     /// The longest name the greeting has room for.
     public static let nameLimit = 40
@@ -86,7 +88,7 @@ extension AppDatabase {
     static func settings(_ db: Database) throws -> AppSettings {
         guard let row = try Row.fetchOne(db, sql: """
             SELECT phase, gym, gym_day, picked_week_type, picked_week_left, last_backup_at,
-                   your_name, goal_weight
+                   your_name, goal_weight, plan_url, plan_checked_at, plan_digest
             FROM settings WHERE id = 1
             """) else {
             throw DatabaseError(message: "The settings row is missing.")
@@ -98,6 +100,10 @@ extension AppDatabase {
         if let pickedType, let pickedLeft, pickedLeft > 0 {
             pick = WeekPick(type: pickedType, sessionsLeft: pickedLeft)
         }
+        var source: PlanSource?
+        if let address: String = row["plan_url"], let checkedAt: Date = row["plan_checked_at"] {
+            source = PlanSource(address: address, checkedAt: checkedAt, digest: row["plan_digest"])
+        }
         return AppSettings(
             phase: row["phase"],
             gym: row["gym"],
@@ -105,7 +111,8 @@ extension AppDatabase {
             pickedWeek: pick,
             lastBackupAt: row["last_backup_at"],
             yourName: row["your_name"],
-            goalWeight: row["goal_weight"]
+            goalWeight: row["goal_weight"],
+            planSource: source
         )
     }
 

@@ -133,7 +133,7 @@ today. Every version stays stored, as now.
 
 ## Where the code goes
 
-- **`CoreEngine`:** `planUpdate(...)`, a pure function that takes the plan in use,
+- **`CoreEngine`:** `PlanUpdate.weigh(...)`, a pure function that takes the plan in use,
   the checked file, the phase and whether a session is open, and answers with one
   row of the table above. `PlanChanges` gains the changed workouts and the changed
   ids.
