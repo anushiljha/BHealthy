@@ -64,6 +64,14 @@ xcodebuild build -project ios/BHealthy.xcodeproj -scheme BHealthy \
   -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO
 ```
 
+## Updating the plan from a computer
+
+`python tools/publish_plan.py plan.json <folder>` checks a plan, says what it
+changes and puts it in a folder of its own. Serve that folder at a private `https`
+address, enter the address under Automatic updates on the You tab, and the app
+picks up each new plan when it opens. [The spec](docs/specs/plan-updates.md) has
+the details.
+
 ## Running the app on an iPhone
 
 1. Sign in to Xcode with your Apple account (Settings, then Accounts).

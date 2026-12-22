@@ -9,6 +9,7 @@ struct RootView: View {
     }
 
     @Environment(PlanStore.self) private var store
+    @Environment(PlanUpdateStore.self) private var updates
     @Environment(BackupStore.self) private var backup
     @Environment(TodayStore.self) private var today
     @Environment(\.scenePhase) private var scenePhase
@@ -39,15 +40,19 @@ struct RootView: View {
         case .ready:
             TabView(selection: $tab) {
                 HomeView(openToday: { tab = .today })
+                    .planNotice()
                     .tabItem { tabLabel("Home", .home, for: .home) }
                     .tag(TabName.home)
                 TodayView()
+                    .planNotice()
                     .tabItem { tabLabel("Today", .today, for: .today) }
                     .tag(TabName.today)
                 TrainView()
+                    .planNotice()
                     .tabItem { tabLabel("Train", .train, for: .train) }
                     .tag(TabName.train)
                 YouView()
+                    .planNotice()
                     .tabItem { tabLabel("You", .you, for: .you) }
                     .tag(TabName.you)
             }
@@ -55,9 +60,18 @@ struct RootView: View {
             // Home and Today share one read, again whenever a new plan version
             // arrives, since it can reset settings.
             .task(id: store.stored?.id) { await today.refresh() }
+            // Never waited for: the app opens on the plan it has.
+            .task { await updates.check() }
+            .onChange(of: updates.noticeLine) { _, line in
+                if let line { AccessibilityNotification.Announcement(line).post() }
+            }
             .onChange(of: scenePhase) { _, phase in
                 // Back from the background: the day may have turned over.
-                if phase == .active { Task { await today.refresh() } }
+                guard phase == .active else { return }
+                Task {
+                    await today.refresh()
+                    await updates.check()
+                }
             }
             .planImportFlow()
         }

@@ -9,7 +9,9 @@ struct YouView: View {
     @Environment(PlanStore.self) private var plans
     @Environment(TodayStore.self) private var today
     @Environment(BackupStore.self) private var backup
+    @Environment(PlanUpdateStore.self) private var updates
     @State private var isPickingPhase = false
+    @State private var isSettingUpUpdates = false
 
     var body: some View {
         @Bindable var backup = backup
@@ -42,6 +44,9 @@ struct YouView: View {
                 }
             }
         }
+        .sheet(isPresented: $isSettingUpUpdates, onDismiss: updates.presentPending) {
+            PlanUpdatesSheet()
+        }
         .sheet(item: $backup.review) { review in
             RestoreReviewSheet(review: review) {
                 Task {
@@ -70,7 +75,10 @@ struct YouView: View {
                     .typeStyle(TypeScale.callout)
                     .foregroundStyle(.inkSoft)
             }
-            phaseRow(program)
+            VStack(alignment: .leading, spacing: Space.s) {
+                phaseRow(program)
+                updatesRow
+            }
             Button("Import a new version") {
                 plans.isPickingFile = true
             }
@@ -110,6 +118,30 @@ struct YouView: View {
             label
                 .accessibilityElement(children: .combine)
         }
+    }
+
+    /// Whether the plan updates by itself, and when it last looked.
+    private var updatesRow: some View {
+        Button { isSettingUpUpdates = true } label: {
+            HStack(spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text("Automatic updates")
+                        .typeStyle(TypeScale.footnote)
+                        .foregroundStyle(.inkSoft)
+                    Text(updates.source?.checkedLine ?? "Off")
+                        .typeStyle(TypeScale.body)
+                        .foregroundStyle(.ink)
+                }
+                Spacer(minLength: Space.s)
+                Text(updates.source == nil ? "Set up" : "Change")
+                    .typeStyle(TypeScale.body)
+                    .foregroundStyle(.accentText)
+            }
+            .frame(minHeight: Sizes.touch)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens where your plan updates come from")
     }
 
     // MARK: Backup

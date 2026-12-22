@@ -4,9 +4,10 @@ Everything the app keeps lives in one SQLite file: the plans you imported, every
 session with its sets and drops, body weight and your settings. Only
 `Packages/Persistence` opens it (see [decision record 2](adr/0002-sqlite-with-grdb.md)).
 The tables are written by hand in SQL, in numbered migrations that are never
-edited once shipped. This page describes migrations 1 and 2, in
-`Packages/Persistence/Sources/Persistence/Migrations/`. Migration 2 only adds two
-columns to `settings`: `your_name` and `goal_weight`.
+edited once shipped. This page describes migrations 1 to 3, in
+`Packages/Persistence/Sources/Persistence/Migrations/`. Migrations 2 and 3 only add
+columns to `settings`: `your_name` and `goal_weight`, then `plan_url`,
+`plan_checked_at` and `plan_digest`.
 
 ## The tables at a glance
 
@@ -96,6 +97,9 @@ erDiagram
         TEXT last_backup_at
         TEXT your_name
         REAL goal_weight
+        TEXT plan_url
+        TEXT plan_checked_at
+        TEXT plan_digest
     }
 ```
 
@@ -217,6 +221,9 @@ Its columns are typed and checked like any table's:
 | `last_backup_at` | When the last backup left the phone, for "Last backup 9 days ago". In a backup file, when that backup was made |
 | `your_name` | For Home's greeting, 1 to 40 characters; empty leaves it out |
 | `goal_weight` | Pounds, above 0, for the flag on Home's body-weight line |
+| `plan_url` | The `https` address automatic updates read the plan from; empty means off |
+| `plan_checked_at` | When a file was last read from it |
+| `plan_digest` | SHA-256, in hex, of the last published file put to use |
 
 The pairs are checked together: a gym needs its day, and a picked week needs its
 count.

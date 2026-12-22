@@ -9,6 +9,7 @@ struct HomeView: View {
     let openToday: () -> Void
 
     @Environment(PlanStore.self) private var plans
+    @Environment(PlanUpdateStore.self) private var updates
     @Environment(TodayStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
@@ -93,7 +94,11 @@ struct HomeView: View {
             }
         }
         .fullScreenCover(item: $session, onDismiss: {
-            Task { await store.refresh() }
+            Task {
+                await store.refresh()
+                // A plan published during the workout was waiting for this.
+                await updates.check()
+            }
         }) { session in
             SessionView(store: session)
         }

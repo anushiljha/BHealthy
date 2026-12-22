@@ -27,7 +27,10 @@ private struct PlanImportFlow: ViewModifier {
                 PlanReviewSheet(review: review)
             }
             .sheet(item: $store.refusal) { refusal in
-                PlanRefusalSheet(rejection: refusal.rejection)
+                PlanRefusalSheet(rejection: refusal.rejection, isPublished: refusal.isPublished)
+            }
+            .sheet(item: $store.updated) { updated in
+                PlanUpdatedSheet(changes: updated.changes)
             }
     }
 }
@@ -50,6 +53,10 @@ private struct PlanReviewSheet: View {
                     Text(holds)
                         .typeStyle(TypeScale.callout)
                         .foregroundStyle(.inkSoft)
+                }
+
+                if !review.questions.isEmpty {
+                    QuestionsCard(questions: review.questions)
                 }
 
                 if review.isUnchanged {
@@ -104,8 +111,9 @@ private struct PlanReviewSheet: View {
 }
 
 /// What a new version adds, drops and renames, by name, so an id changed by
-/// mistake shows before it splits an exercise's history.
-private struct ChangesCard: View {
+/// mistake shows before it splits an exercise's history. Then the workouts it
+/// writes differently.
+struct ChangesCard: View {
     let changes: PlanChanges
 
     var body: some View {
@@ -126,6 +134,9 @@ private struct ChangesCard: View {
             }
             if !changes.renamed.isEmpty {
                 group("Renamed", changes.renamed.map { "\($0.from) → \($0.to)" }, color: .ink)
+            }
+            if !changes.changedWorkouts.isEmpty || !changes.droppedWorkouts.isEmpty {
+                group("Workouts changed", changes.changedWorkouts + changes.droppedWorkouts.map { "\($0), dropped" }, color: .ink)
             }
         }
         .card()
@@ -150,6 +161,7 @@ private struct ChangesCard: View {
 private struct PlanRefusalSheet: View {
     @Environment(\.dismiss) private var dismiss
     let rejection: PlanRejection
+    let isPublished: Bool
 
     var body: some View {
         ScrollView {
@@ -159,7 +171,7 @@ private struct PlanRefusalSheet: View {
                         .typeStyle(TypeScale.title)
                     Text(needsNewerApp
                          ? "It's written in a later version of the plan format. Nothing changed."
-                         : "Nothing changed. Fix \(rejection.problems.count == 1 ? "this" : "these") in the file, then import it again.")
+                         : "Nothing changed. Fix \(rejection.problems.count == 1 ? "this" : "these") in the file, then \(isPublished ? "publish" : "import") it again.")
                         .typeStyle(TypeScale.callout)
                         .foregroundStyle(.inkSoft)
                 }

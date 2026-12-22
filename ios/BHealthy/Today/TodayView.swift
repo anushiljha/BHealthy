@@ -7,6 +7,7 @@ import SwiftUI
 /// says how to get one in.
 struct TodayView: View {
     @Environment(PlanStore.self) private var plans
+    @Environment(PlanUpdateStore.self) private var updates
     @Environment(TodayStore.self) private var store
     @Environment(BackupStore.self) private var backup
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,7 +35,11 @@ struct TodayView: View {
         }
         .background(.page)
         .fullScreenCover(item: $session, onDismiss: {
-            Task { await store.refresh() }
+            Task {
+                await store.refresh()
+                // A plan published during the workout was waiting for this.
+                await updates.check()
+            }
         }) { session in
             SessionView(store: session)
         }
