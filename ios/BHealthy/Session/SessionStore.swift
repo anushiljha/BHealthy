@@ -55,14 +55,28 @@ final class SessionStore: Identifiable {
 
     struct Rest: Equatable {
         let id = UUID()
+        /// When the set it follows was logged. The whole rest is worked out from it.
         let started: Date
-        var clock: RestClock
+        let clock: RestClock
         /// The set it follows, and the one it leads to, if any is left.
         let after: SetPosition
         var next: SetPosition?
+        /// Kept here, so what changes with it needn't watch the clock.
+        private(set) var phase = RestClock.Phase.resting
 
         var goDate: Date {
-            started.addingTimeInterval(Double(clock.goAfter))
+            started.addingTimeInterval(Double(clock.window.high))
+        }
+
+        /// Seconds since it started, to the hundredth, so a tick on the second never
+        /// lands a hair before it.
+        func elapsed(at date: Date) -> Double {
+            max(0, (date.timeIntervalSince(started) * 100).rounded() / 100)
+        }
+
+        /// Brings the phase up to now.
+        mutating func update() {
+            phase = clock.phase(after: elapsed(at: .now))
         }
     }
 
@@ -147,6 +161,7 @@ final class SessionStore: Identifiable {
 
         rebuildSlots()
         openNext(after: lastLogged)
+        if let lastLogged { startRest(after: lastLogged) }
     }
 
     // MARK: Reading the session
@@ -632,26 +647,28 @@ final class SessionStore: Identifiable {
 
     // MARK: Rest
 
+    /// Starts the rest that follows a logged set, from the moment it was logged. So a
+    /// session opened again is still in the same rest, unless that's over by now.
     private func startRest(after position: SetPosition) {
         endRest()
         // The engine counts a round by every set that's over, the skipped ones too.
-        guard let workout, position.block < workout.blocks.count, let lift = slot(position)?.live.lift,
+        guard let set = loggedSet(position), let lift = slot(position)?.live.lift,
+              let workout, position.block < workout.blocks.count,
               let window = engine.rest(
                 after: SetPosition(block: position.block, slot: position.slot, set: lift.logged + lift.skipped),
                 in: live.slots.map(\.lift), of: workout
               )
         else { return }
-        rest = Rest(started: .now, clock: RestClock(window: window), after: position, next: next(after: position))
-        scheduleRestTimer()
+        var rest = Rest(
+            started: set.loggedAt, clock: RestClock(window: window), after: position, next: next(after: position)
+        )
+        rest.update()
+        guard rest.phase != .go else { return }
+        self.rest = rest
+        followRest()
     }
 
-    func addRest() {
-        rest?.clock.add(seconds: Self.addedRest)
-        scheduleRestTimer()
-    }
-
-    static let addedRest = 15
-
+    /// Ends the rest early, or puts the sun back once it said Go.
     func endRest() {
         rest = nil
         restTimer?.cancel()
@@ -659,15 +676,17 @@ final class SessionStore: Identifiable {
         RestAlert.cancel()
     }
 
-    /// Plays the firm double tap as the rest turns Go, while the screen is up.
-    private func scheduleRestTimer() {
-        restTimer?.cancel()
-        guard let rest else { return }
-        let wait = rest.goDate.timeIntervalSinceNow
-        guard wait > 0 else { return }
+    /// Moves the rest on to OK to go, then to Go with its firm double tap. A rest
+    /// that ran out while the app was away turns Go without one, since the
+    /// notification has already said so.
+    private func followRest() {
         restTimer = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(wait))
-            guard !Task.isCancelled, self?.rest?.id == rest.id else { return }
+            while let wait = self?.rest.flatMap({ $0.clock.untilNextPhase(after: $0.elapsed(at: .now)) }) {
+                try? await Task.sleep(for: .seconds(wait))
+                guard !Task.isCancelled else { return }
+                self?.rest?.update()
+            }
+            guard let rest = self?.rest, rest.goDate.timeIntervalSinceNow > -1 else { return }
             Haptics.play(.restOver)
         }
     }
@@ -675,7 +694,7 @@ final class SessionStore: Identifiable {
     /// The rest's end as a notification, for when the app leaves the screen.
     func scheduleRestAlert(words: SessionWords) {
         guard let rest, rest.goDate > .now else { return }
-        RestAlert.schedule(at: rest.goDate, title: words.restCaption(.go, next: rest.next.flatMap { slot($0) }))
+        RestAlert.schedule(at: rest.goDate, title: words.restOver(next: rest.next.flatMap { slot($0) }))
     }
 
     // MARK: Ending

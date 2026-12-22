@@ -17,7 +17,6 @@ public enum Icon: String, Sendable, CaseIterable {
     case remove = "minus"
     case close = "x"
     case rest = "timer"
-    case skip = "skip-forward"
     case restart = "arrow-counter-clockwise"
     case lighterWeek = "feather"
     case bodyWeight = "scales"

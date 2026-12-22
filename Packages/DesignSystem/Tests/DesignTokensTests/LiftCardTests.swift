@@ -86,9 +86,44 @@ struct LiftStageTests {
     }
 
     @Test func theSmallIslandsGoFirstWhenRoomIsShort() {
-        #expect(!LiftStage(width: 402, height: 180).hasRoom(for: .next))
-        #expect(!LiftStage(width: 402, height: 260).hasRoom(for: .waiting))
-        #expect(LiftStage(width: 402, height: 260).hasRoom(for: .next))
+        #expect(!LiftStage(width: 402, height: 260).hasRoom(for: .next))
+        #expect(!LiftStage(width: 402, height: 290).hasRoom(for: .waiting))
+        #expect(LiftStage(width: 402, height: 290).hasRoom(for: .next))
+    }
+
+    @Test("The sun is over the island at its full size, clear of the small islands", arguments: heights)
+    func theSunIsLarge(height: Double) {
+        let stage = LiftStage(width: 402, height: height)
+        #expect(stage.sunWidth == Sizes.sun)
+        #expect(stage.sun.x == 201)
+        let next = stage.button(.next)
+        let waiting = stage.button(.waiting)
+        // Its halo too, which reaches 24 pt further.
+        #expect(stage.sun.x + stage.sunWidth / 2 + Space.xl <= next.x)
+        #expect(stage.sun.x - stage.sunWidth / 2 - Space.xl >= waiting.x + waiting.width)
+    }
+
+    @Test("The sun stays on screen and off the plants, whatever the room", arguments: [
+        104.0, 140, 200, 240, 273, 277, 280, 289, 290, 300, 352, 460,
+    ])
+    func theSunFindsRoom(height: Double) {
+        let stage = LiftStage(width: 402, height: height)
+        let (x, y) = stage.sun
+        let half = stage.sunWidth / 2
+        #expect(stage.sunWidth >= Sizes.touch)
+        #expect(x - half >= 0 && x + half <= 402)
+        // Over the card's rounded top, and with its halo clear of the dots.
+        #expect(y - half >= 0 && y + half <= height - Radius.sheet)
+        let isle = stage.isleOrigin(.middle)
+        let unit = stage.isleWidth(.middle) / FloatingIsle.width
+        let isOverIsland = x == 201
+        #expect(isOverIsland == stage.hasRoom(for: .next))
+        if isOverIsland {
+            #expect(y + half <= isle.y - LiftStage.plantsRise * unit)
+        } else {
+            // Beside the plants: the one furthest right, half a narrow plant wide.
+            #expect(x - half >= isle.x + 227 * unit)
+        }
     }
 }
 
@@ -99,6 +134,14 @@ struct LiftCardColorTests {
         (.ink, .sheet), (.inkSoft, .sheet), (.accentText, .sheet), (.warn, .sheet),
         (.onIron, .iron), (.onIronSoft, .ironSoft), (.ink, .fieldTyping),
     ]
+
+    @Test("The rest reads on the sun", arguments: Appearance.allCases)
+    func theRestReads(appearance: Appearance) {
+        let sun = SkyToken.sunset.colors(in: appearance).sun
+        #expect(RGBA.contrast(of: ColorToken.onSun.value(in: appearance), on: sun) >= 4.5)
+        // The ring falls short of 3 : 1, which the time inside it makes up for.
+        #expect(RGBA.contrast(of: ColorToken.sunRing.value(in: appearance), on: sun) >= 2.4)
+    }
 
     @Test("Every text on the card and the strip reads", arguments: Appearance.allCases)
     func textReads(appearance: Appearance) {

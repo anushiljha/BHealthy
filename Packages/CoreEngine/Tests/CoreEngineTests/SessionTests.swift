@@ -159,21 +159,20 @@ struct RestClockTests {
         #expect(clock.phase(after: 45) == .go)
     }
 
-    @Test func itCountsDownToTheTopThenUp() {
+    @Test func itCountsDownToTheTop() {
         #expect(clock.secondsLeft(after: 0) == 45)
         #expect(clock.secondsLeft(after: 0.2) == 45)
         #expect(clock.secondsLeft(after: 44.5) == 1)
         #expect(clock.secondsLeft(after: 45) == 0)
-        #expect(clock.secondsLeft(after: 47.5) == -2)
+        #expect(clock.secondsLeft(after: 47.5) == 0)
     }
 
-    @Test func addedTimeMovesBothEnds() {
-        var longer = clock
-        longer.add(seconds: 15)
-        #expect(longer.okAfter == 45)
-        #expect(longer.goAfter == 60)
-        #expect(longer.phase(after: 50) == .okToGo)
-        #expect(longer.secondsLeft(after: 0) == 60)
+    @Test func itSaysHowLongEachPhaseLasts() {
+        #expect(clock.untilNextPhase(after: 0) == 30)
+        #expect(clock.untilNextPhase(after: 29.5) == 0.5)
+        #expect(clock.untilNextPhase(after: 30) == 15)
+        #expect(clock.untilNextPhase(after: 45) == nil)
+        #expect(clock.untilNextPhase(after: 3600) == nil)
     }
 
     @Test func theRingDrainsToEmptyAtTheTop() {
@@ -186,5 +185,6 @@ struct RestClockTests {
         let fixed = RestClock(window: IntRange(60))
         #expect(fixed.phase(after: 59) == .resting)
         #expect(fixed.phase(after: 60) == .go)
+        #expect(fixed.untilNextPhase(after: 0) == 60)
     }
 }

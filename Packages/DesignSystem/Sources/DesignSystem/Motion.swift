@@ -7,17 +7,15 @@ import SwiftUI
 public enum Motion {
     /// The ruler slides to a new value; the selection moves.
     public static var snappy: Animation { .snappy(duration: 0.24) }
-    /// A band's content appears; the rest bar changes color.
+    /// The strip and the number pad appear.
     public static var gentle: Animation { .smooth(duration: 0.3) }
-    /// The rest bar pops as it turns Go.
-    public static var celebrate: Animation { .bouncy(duration: 0.55, extraBounce: 0.2) }
-    /// The rest bar rises out of the main button.
-    public static var emerge: Animation { .spring(duration: 0.44, bounce: 0.3) }
-    /// The rest bar sinks back into the main button.
-    public static var sink: Animation { .easeIn(duration: 0.38) }
-    /// Where `emerge` starts and `sink` ends: 66 pt lower, at 60% of the size.
-    public static let emergeOffset = 66.0
-    public static let emergeScale = 0.6
+    /// The sun grows as a rest starts, and shrinks as it ends.
+    public static var sunrise: Animation { .bouncy(duration: 0.5) }
+    /// The sun pops as it turns Go: up to this size and back, over this long.
+    public static let celebrateScale = 1.045
+    public static let celebrateDuration = 0.55
+    /// The rest ring empties, one step a second.
+    public static var drain: Animation { .linear(duration: 1) }
     /// A button squashes while it's held.
     public static var jellyPress: Animation { .easeOut(duration: 0.1) }
     /// What most animations become with Reduce Motion on.

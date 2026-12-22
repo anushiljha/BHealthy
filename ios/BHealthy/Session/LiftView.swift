@@ -28,7 +28,6 @@ struct LiftView: View {
             VStack(spacing: -Radius.sheet) {
                 LiftScene(flow: flow, words: words)
                     .frame(minHeight: Sizes.stageShortest, maxHeight: .infinity)
-                    .overlay(alignment: .bottom) { restBar }
                 if let lastSet, let set = store.loggedSet(lastSet), let slot = store.slot(lastSet) {
                     LastSetStrip(
                         set: set, slot: slot, result: store.result(of: set, at: lastSet), words: words,
@@ -79,32 +78,6 @@ struct LiftView: View {
         }
         .padding(.horizontal, Space.s)
         .padding(.top, Space.s)
-    }
-
-    // MARK: Rest
-
-    /// The rest bar over the foot of the scene, clear of the plants, until the sun
-    /// takes the rest over.
-    private var restBar: some View {
-        ZStack {
-            if let rest = store.rest, store.typing == nil {
-                RestBar(store: store, rest: rest, words: words)
-                    .id(rest.id)
-                    .transition(restTransition)
-            }
-        }
-        .padding(.horizontal, Space.inset)
-        .padding(.bottom, Radius.sheet + Space.s)
-        .animation(reduceMotion ? Motion.crossfade : (store.rest == nil ? Motion.sink : Motion.emerge), value: store.rest?.id)
-    }
-
-    /// `emerge` out of the card, `sink` back into it; a crossfade with Reduce
-    /// Motion on.
-    private var restTransition: AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        return .offset(y: Motion.emergeOffset)
-            .combined(with: .scale(scale: Motion.emergeScale, anchor: .bottom))
-            .combined(with: .opacity)
     }
 }
 

@@ -95,27 +95,3 @@ struct WordButton: View {
         .buttonStyle(.plain)
     }
 }
-
-/// The hills and the small sun at rest, behind the islands.
-struct StageBackdrop: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        let colors = SkyToken.sunset.colors(in: colorScheme == .dark ? .dark : .light)
-        SkyView(sky: .sunset, parts: [.hills])
-            .overlay(alignment: .top) {
-                Circle()
-                    .fill(Color(colors.sun))
-                    .frame(width: Sizes.sunResting, height: Sizes.sunResting)
-                    .background { halo(colors.halo, by: Space.m) }
-                    .background { halo(colors.halo, by: Space.xl) }
-                    // Its halo stays clear of the dots along the top.
-                    .padding(.top, Space.l)
-            }
-            .accessibilityHidden(true)
-    }
-
-    private func halo(_ color: RGBA, by points: Double) -> some View {
-        Circle().fill(Color(color)).padding(-points)
-    }
-}

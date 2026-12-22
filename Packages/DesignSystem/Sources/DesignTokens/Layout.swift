@@ -34,7 +34,6 @@ public enum Sizes {
     public static let mainButton = 60.0
     public static let secondaryButton = 52.0
     public static let smallButton = 44.0
-    public static let restBar = 52.0
     /// Line width of every ring: medallions and the rest timer.
     public static let ring = 4.0
     public static let ruler = 48.0
@@ -46,8 +45,6 @@ public enum Sizes {
     public static let rulerTickWidth = 2.0
     /// The ruler's fixed marker is 3 wide and as tall as a labelled tick.
     public static let rulerMarkerWidth = 3.0
-    /// The ring on the rest bar that drains.
-    public static let restRing = 36.0
     /// A two-way switch, such as the gym switch, and the inset of its sliding pill.
     public static let switchHeight = 44.0
     public static let switchInset = 4.0
@@ -100,10 +97,12 @@ public enum Sizes {
     /// The live session's own island, at its widest, and the cat on it.
     public static let stageIsle = 270.0
     public static let stageCat = 92.0
-    /// The room the scene likes above the card, the least it keeps, and the sun
-    /// at rest.
+    /// The room the scene likes above the card, and the least it keeps.
     public static let stage = 250.0
     public static let stageShortest = 104.0
+    /// The sun as the rest timer, where room is short, and while no rest runs.
+    public static let sun = 84.0
+    public static let sunSmall = 72.0
     public static let sunResting = 42.0
     /// A small island in the sky, and its button with the name under it.
     public static let skyIsle = 104.0

@@ -1,6 +1,6 @@
 /// Where things go in the scene over the lift's card, for the room there is: the
-/// lift's island in the middle, and two small ones in the sky. Points, from the
-/// top left.
+/// lift's island in the middle, two small ones in the sky, and the sun. Points,
+/// from the top left.
 public struct LiftStage: Sendable, Equatable {
     public enum Place: Sendable, Hashable, CaseIterable {
         /// The lift you're on.
@@ -66,17 +66,45 @@ public struct LiftStage: Sendable, Equatable {
         return (origin.x + FloatingIsle.feet.x * unit, origin.y + FloatingIsle.feet.y * unit)
     }
 
+    /// The highest a plant on the middle island reaches, in the island's units over
+    /// its top. What you tap there goes as high.
+    public static let plantsRise = 40.0
+
+    /// Where the sky over the plants ends.
+    private var plantsTop: Double {
+        isleOrigin(.middle).y - Self.plantsRise * isleWidth(.middle) / FloatingIsle.width
+    }
+
+    /// The sun's width with a rest running: the smaller one where the large one
+    /// would come down onto the plants.
+    public var sunWidth: Double {
+        plantsTop >= Space.l + Sizes.sun ? Sizes.sun : Sizes.sunSmall
+    }
+
+    /// Whether the sun fits over the middle island.
+    private var isSunCentered: Bool {
+        plantsTop >= Space.l + sunWidth
+    }
+
+    /// The sun's middle: over the island, or at the upper right when the scene is
+    /// too short for that. It stays there at rest, and grows around it. Its halo
+    /// keeps clear of the dots along the top.
+    public var sun: (x: Double, y: Double) {
+        let top = min(Space.l, max(0, (height - Radius.sheet - sunWidth) / 2))
+        return (isSunCentered ? width / 2 : width - Space.inset - sunWidth / 2, top + sunWidth / 2)
+    }
+
     /// The top of the cat's ears.
     var catTop: Double {
         feet.y - Sizes.stageCat * scale * 1.05
     }
 
     /// Whether a small island has room there. The one on the left goes first,
-    /// since the cat stands under it.
+    /// since the cat stands under it. Then the sun takes the next lift's place.
     public func hasRoom(for place: Place) -> Bool {
         switch place {
         case .middle: true
-        case .next: height - Radius.sheet >= 200
+        case .next: isSunCentered
         case .waiting: catTop >= skyLine + Self.nameHeight - Space.s
         }
     }
