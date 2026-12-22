@@ -55,10 +55,14 @@ struct SessionWords {
         return "\(pounds(weight)) × \(self.count(count, kind))"
     }
 
+    /// "8–12", or "15" when both ends are the same.
+    private func range(_ range: IntRange) -> String {
+        range.low == range.high ? "\(range.low)" : "\(range.low)–\(range.high)"
+    }
+
     /// "8–12 reps", "15 reps", "30–45 s".
     func target(_ target: Target) -> String {
-        let range = target.range
-        let numbers = range.low == range.high ? "\(range.low)" : "\(range.low)–\(range.high)"
+        let numbers = range(target.range)
         switch target.kind {
         case .reps: return "\(numbers) reps"
         case .seconds: return "\(numbers) s"
@@ -75,6 +79,52 @@ struct SessionWords {
     /// "3+" for the top chip.
     func rir(_ rir: Int) -> String {
         rir >= 3 ? "3+" : "\(rir)"
+    }
+
+    // MARK: The whole workout
+
+    /// "3 × 6–8" or "2–3 × 30–45 s".
+    func plan(_ slot: SessionSlot) -> String {
+        let target = slot.live.target
+        let count = target.kind == .reps ? range(target.range) : self.target(target)
+        return "\(range(slot.live.plannedSets)) × \(count)"
+    }
+
+    /// "90 × 8, 90 × 8, 90 × 7".
+    func logged(_ slot: SessionSlot) -> String {
+        slot.live.sets.map { numbers(weight: $0.weight, count: $0.count, slot: slot) }.joined(separator: ", ")
+    }
+
+    func setsLeft(_ count: Int) -> String {
+        "\(counted(count, "set", "sets")) left"
+    }
+
+    /// The warm-up's line: "6 moves, 10 min", "4 moves left", then how it went.
+    /// `step` is nil once it's over.
+    func warmupLine(_ warmup: Warmup, run: WarmupRun, step: WarmupRun.Step?, lighterSets: Int) -> String {
+        let moves = counted(run.moves, "move", "moves")
+        guard run.isStarted else {
+            return warmup.minutes.map { "\(moves), \($0) min" } ?? moves
+        }
+        switch step {
+        case .move: return "\(counted(run.movesLeft, "move", "moves")) left"
+        case .lighterSet(let index): return "\(counted(lighterSets - index, "lighter set", "lighter sets")) left"
+        case nil:
+            let done = run.passed.filter { $0 }.count
+            if done == run.moves { return "Done" }
+            return done == 0 ? "Skipped today" : "\(done) of \(moves)"
+        }
+    }
+
+    /// What a weight counts, under it: "lb one side · 180 both".
+    func weightCaption(_ weight: Double, slot: SessionSlot) -> String {
+        let both = "\(pounds(weight * 2)) both"
+        switch (slot.exercise.load, slot.live.loadedWith) {
+        case (.assistance, _): return "lb of help, less is harder"
+        case (.perHand, _): return "lb each hand · \(both)"
+        case (_, .plates): return "lb one side · \(both)"
+        default: return "lb"
+        }
     }
 
     // MARK: Results

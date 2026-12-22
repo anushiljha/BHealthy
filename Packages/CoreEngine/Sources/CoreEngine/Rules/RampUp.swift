@@ -1,32 +1,30 @@
-/// A lighter warm-up set on the workout's first exercise. It's a checklist
-/// item, never logged as a set.
+/// A lighter warm-up set of the lift you start with. It's never logged as a set.
 public struct RampSet: Sendable, Equatable {
     public let percent: Int
     public let reps: Int
-    /// Nil when there's no weight to work from, so the checklist shows the
-    /// percent instead.
-    public let weight: Double?
+    public let weight: Double
+
+    public init(percent: Int, reps: Int, weight: Double) {
+        self.percent = percent
+        self.reps = reps
+        self.weight = weight
+    }
 }
 
 extension RulesEngine {
-    /// The warm-up's ramp-up sets for `workout`'s first exercise, each a
-    /// percent of `startingWeight` rounded to `step`.
+    /// The lighter sets that end `workout`'s warm-up, for `exercise`, the lift
+    /// you start with: each a percent of `startingWeight` rounded to `step`.
     ///
-    /// A set that rounds to 0, to the starting weight or above, or to the
-    /// same weight as the one before is left out. With no starting weight, or
-    /// on a bodyweight or assisted exercise, every set comes back without a
-    /// weight.
-    public func rampUp(for workout: Workout, startingWeight: Double?, step: Double) -> [RampSet] {
-        guard let warmupID = workout.warmup,
-              let steps = program.warmup(warmupID)?.rampUp,
-              let firstSlot = workout.blocks.first?.slots.first,
-              let exercise = program.exercise(firstSlot.exercise)
-        else { return [] }
-
+    /// A set that rounds to 0, to the starting weight or above, or to the same
+    /// weight as the one before is left out. With no starting weight, or on a
+    /// bodyweight or assisted exercise, there are none.
+    public func rampUp(
+        for exercise: Exercise, in workout: Workout, startingWeight: Double?, step: Double
+    ) -> [RampSet] {
         let isWeighed = exercise.load == .total || exercise.load == .perHand
-        guard isWeighed, let working = startingWeight, working > 0 else {
-            return steps.map { RampSet(percent: $0.percent, reps: $0.reps, weight: nil) }
-        }
+        guard isWeighed, let working = startingWeight, working > 0,
+              let steps = workout.warmup.flatMap({ program.warmup($0)?.rampUp })
+        else { return [] }
 
         var sets: [RampSet] = []
         for rampStep in steps {

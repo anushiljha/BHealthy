@@ -50,7 +50,7 @@ carries:
 | `workout` | The workout actually done, such as `backup` when a gym substitutes it |
 | `week_type` | The week type in force that day |
 | `picked_week` | Whether that week type was picked by hand |
-| `exercises` | Each exercise done: its id, the slot's target and planned sets that day, and its sets |
+| `exercises` | Each exercise done: its id, the slot's target and planned sets that day, what it loaded with, and its sets |
 
 Each set has a weight, a count (reps, or seconds, meters or steps if that's the
 target), an optional RIR and any drops. The target and planned sets are copied
@@ -126,7 +126,8 @@ For each slot in today's workout, given the week:
   if A1 has 3 sets and A2 has 2, A1's third set rests like a straight set. A
   block's own `rest` replaces the plan's. There's no rest after the workout's last
   set. The timer counts down to the top of the range and turns green at the
-  bottom.
+  bottom. Skipping a set, putting a lift off or swapping it is covered by
+  [the live session](live-session.md#which-lift-comes-next).
 
 ## Failed sets
 
@@ -162,6 +163,12 @@ History is kept per **exercise and target**. A dumbbell press done 6–10 one da
 and 8–12 another has two histories, each progressing on its own. A swap has its
 own history too, under its own id. The gym doesn't matter: the same exercise is
 the same weight anywhere.
+
+How the weight was counted does matter. A `total` exercise loaded with plates is
+logged as one side, and on a pin or a dumbbell as the full number, so the engine
+skips sessions counted the other way: 90 a side never leads to 95 on the pin.
+Sessions from before the app kept this are read the way the exercise is counted
+now.
 
 The engine looks back for the newest session with the same exercise and target,
 skipping sessions in a picked week. If every match was in a picked week, it uses
@@ -222,11 +229,11 @@ Weights round to the nearest multiple of the step: with a 5 lb step, 46 becomes
 ## Warm-up ramp-up
 
 When the workout's warm-up has `ramp_up`, the engine works out its weights for the
-workout's first exercise: each step's percent of today's starting weight, rounded
-to the step, at the reps written. A step that rounds to 0, or to the working
-weight or more, is left out, and so is one that lands on the same weight as the
-step before. With no starting weight yet, or on a bodyweight or assistance
-exercise, the checklist shows the percents without weights.
+lift you start with, the workout's first unless you pick another: each step's
+percent of today's starting weight, rounded to the step, at the reps written. A
+step that rounds to 0, or to the working weight or more, is left out, and so is one
+that lands on the same weight as the step before. With no starting weight yet, or
+on a bodyweight or assistance exercise, there are no lighter sets.
 
 ## Later: RIR calibration
 
@@ -246,7 +253,6 @@ Specified now, built after v0.1 is in use at the gym (question 116):
 
 ## Not in this slice
 
-- Swapping an exercise during a session (the swap lists are already in the plan).
 - Spotting when a lighter week would help, such as strength dropping two
   sessions in a row.
 - Walk-runs, core progressions and daily steps (not in plan files yet).

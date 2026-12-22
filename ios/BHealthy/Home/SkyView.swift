@@ -2,13 +2,19 @@ import DesignSystem
 import DesignTokens
 import SwiftUI
 
-/// The sky, hills and weather behind Home's steps. It holds still, so it's
-/// drawn once per sky and size. Positions come from a 402 × 472 drawing whose
+/// The sky, hills and weather behind Home's steps, and parts of them behind the
+/// live session. It holds still, so it's drawn once per sky and size. Positions come from a 402 × 472 drawing whose
 /// ground sits at the bottom, whatever the scene's height.
 struct SkyView: View {
+    enum Part: CaseIterable {
+        case gradient, lights, hills
+    }
+
     let sky: SkyToken
     /// Trees on the hills, one for every ten flowers.
-    let trees: Int
+    var trees = 0
+    /// The lights are the sun or moon, stars, clouds and weather.
+    var parts = Set(Part.allCases)
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -24,24 +30,31 @@ struct SkyView: View {
         let colors = sky.colors(in: colorScheme == .dark ? .dark : .light)
         let isNight = colors == SkyToken.night.colors(in: .light)
         ZStack {
-            LinearGradient(
-                stops: [
-                    .init(color: Color(colors.top), location: SkyColors.stops.top),
-                    .init(color: Color(colors.middle), location: SkyColors.stops.middle),
-                    .init(color: Color(colors.low), location: SkyColors.stops.low),
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-            Canvas { context, size in
-                context.scaleBy(x: size.width / Self.drawing.width, y: 1)
-                if isNight { stars(context) }
-                context.translateBy(x: 0, y: size.height - Self.drawing.height)
-                if sky == .sunburst { rays(context, isDark: colors.isDark) }
-                sun(context, colors, isNight: isNight)
-                clouds(context, colors, isNight: isNight)
-                hills(context, colors)
-                if sky == .rain { rain(context) }
-                if sky == .sunburst { confetti(context) }
+            if parts.contains(.gradient) {
+                LinearGradient(
+                    stops: [
+                        .init(color: Color(colors.top), location: SkyColors.stops.top),
+                        .init(color: Color(colors.middle), location: SkyColors.stops.middle),
+                        .init(color: Color(colors.low), location: SkyColors.stops.low),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+            }
+            if parts != [.gradient] {
+                Canvas { context, size in
+                    let hasLights = parts.contains(.lights)
+                    context.scaleBy(x: size.width / Self.drawing.width, y: 1)
+                    if isNight && hasLights { stars(context) }
+                    context.translateBy(x: 0, y: size.height - Self.drawing.height)
+                    if hasLights {
+                        if sky == .sunburst { rays(context, isDark: colors.isDark) }
+                        sun(context, colors, isNight: isNight)
+                        clouds(context, colors, isNight: isNight)
+                    }
+                    if parts.contains(.hills) { hills(context, colors) }
+                    if sky == .rain && hasLights { rain(context) }
+                    if sky == .sunburst && hasLights { confetti(context) }
+                }
             }
         }
         .accessibilityHidden(true)

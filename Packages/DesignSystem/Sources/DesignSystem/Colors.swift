@@ -56,6 +56,16 @@ extension ShapeStyle where Self == Color {
     public static var weightLine: Color { Color(token: .weightLine) }
     public static var flag: Color { Color(token: .flag) }
     public static var pole: Color { Color(token: .pole) }
+    public static var turf: Color { Color(token: .turf) }
+    public static var turfShine: Color { Color(token: .turfShine) }
+    public static var turfLip: Color { Color(token: .turfLip) }
+    public static var earth: Color { Color(token: .earth) }
+    public static var earthShade: Color { Color(token: .earthShade) }
+    public static var soil: Color { Color(token: .soil) }
+    public static var stone: Color { Color(token: .stone) }
+    public static var stoneShine: Color { Color(token: .stoneShine) }
+    public static var trail: Color { Color(token: .trail) }
+    public static var skySoft: Color { Color(token: .skySoft) }
 }
 
 extension View {

@@ -91,7 +91,8 @@ extension RulesEngine {
 
             let next = suggestion(
                 for: lift.exercise, target: last.target, week: week,
-                step: steps[lift.exercise.id] ?? lift.exercise.defaultStep, history: history
+                step: steps[lift.exercise.id] ?? lift.exercise.defaultStep,
+                loadedWith: last.loadedWith, history: history
             )
             guard next.reason != .addStep, next.reason != .topReached else { continue }
             let stall = Stall(
@@ -105,15 +106,18 @@ extension RulesEngine {
     }
 
     /// The first lift in `workout` that adds a step today, for Home's news:
-    /// "Leg press goes up to 227.5 lb today".
+    /// "Leg press goes up to 227.5 lb today". `loads` holds the lifts you
+    /// switched between plates and a pin at today's gym.
     public func nextRise(
-        in workout: Workout, week: PlanWeek, history: [LoggedSession], steps: [String: Double] = [:]
+        in workout: Workout, week: PlanWeek, history: [LoggedSession],
+        steps: [String: Double] = [:], loads: [String: Exercise.LoadedWith] = [:]
     ) -> NextRise? {
         for slot in workout.blocks.flatMap(\.slots) {
             guard let exercise = program.exercise(slot.exercise) else { continue }
             let next = suggestion(
                 for: exercise, target: slot.target, week: week,
-                step: steps[exercise.id] ?? exercise.defaultStep, history: history
+                step: steps[exercise.id] ?? exercise.defaultStep,
+                loadedWith: loads[exercise.id], history: history
             )
             if next.reason == .addStep, let weight = next.weight {
                 return NextRise(exercise: exercise.id, weight: weight)
@@ -130,7 +134,7 @@ extension RulesEngine {
     }
 
     /// Each exercise the plan still has, with its ordinary sessions in the
-    /// window at the target it was last done at.
+    /// window at the target it was last done at, counted the way it was then.
     private func recentLifts(history: [LoggedSession], today: Day) -> [RecentLift] {
         var entries: [String: [(order: Int, day: Day, entry: LoggedExercise)]] = [:]
         for (order, session) in history.enumerated()
@@ -142,9 +146,12 @@ extension RulesEngine {
         // In the plan's order, so the answer never depends on a dictionary's.
         return program.exercises.compactMap { exercise in
             guard let done = entries[exercise.id], let last = done.last else { return nil }
+            let loadedWith = last.entry.loadedWith ?? exercise.defaultLoadedWith
             return RecentLift(
                 exercise: exercise,
-                entries: done.filter { $0.entry.target == last.entry.target }.map { ($0.day, $0.entry) },
+                entries: done
+                    .filter { $0.entry.target == last.entry.target && exercise.counts($0.entry, as: loadedWith) }
+                    .map { ($0.day, $0.entry) },
                 lastDone: last.order
             )
         }

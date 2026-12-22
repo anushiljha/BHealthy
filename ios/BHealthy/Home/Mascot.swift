@@ -31,6 +31,9 @@ struct Mascot: View {
             UnitPoint(x: x / canvas.width, y: (y + spare) / canvas.height)
         }
 
+        /// Where the cat touches the ground, on the canvas.
+        var feet: CGPoint { CGPoint(x: Mascot.catUnits / 2, y: canvas.height - 4) }
+
         /// What the eyes close toward.
         var eyeLine: UnitPoint { anchor(x: 70, y: 70) }
     }

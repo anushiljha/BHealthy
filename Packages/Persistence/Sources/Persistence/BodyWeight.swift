@@ -55,6 +55,9 @@ public struct TodaySnapshot: Sendable, Equatable {
     public let open: StoredSession?
     /// By gym, then exercise.
     public let weightSteps: [String: [String: Double]]
+    /// Plates or a pin where you picked one: by gym, then exercise.
+    public let machineLoads: [String: [String: Exercise.LoadedWith]]
+    public let keptSwaps: [KeptSwap]
     public let latestBodyWeight: BodyWeightEntry?
     /// Every day's weight, oldest first.
     public let weighIns: [WeighIn]
@@ -68,6 +71,8 @@ extension AppDatabase {
                 finished: try Self.finishedSessions(db),
                 open: try Self.openSession(db),
                 weightSteps: try Self.weightSteps(db),
+                machineLoads: try Self.machineLoads(db),
+                keptSwaps: try Self.keptSwaps(db),
                 latestBodyWeight: try Self.latestBodyWeight(db),
                 weighIns: try Self.weighIns(db)
             )

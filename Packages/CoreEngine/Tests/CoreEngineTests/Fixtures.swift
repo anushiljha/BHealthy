@@ -82,8 +82,10 @@ func day(_ year: Int, _ month: Int, _ day: Int) -> Day {
 let squatTarget = Target(.reps, IntRange(6, 8))
 
 /// Squats at 6–8, each set written as (weight, count).
-func logged(planned: IntRange = IntRange(3), _ sets: [(Double, Int)]) -> LoggedExercise {
-    logged("squat", squatTarget, planned: planned, sets)
+func logged(
+    planned: IntRange = IntRange(3), with loadedWith: Exercise.LoadedWith? = nil, _ sets: [(Double, Int)]
+) -> LoggedExercise {
+    logged("squat", squatTarget, planned: planned, with: loadedWith, sets)
 }
 
 /// One exercise's logged sets, each written as (weight, count).
@@ -91,12 +93,14 @@ func logged(
     _ exercise: String,
     _ target: Target,
     planned: IntRange = IntRange(3),
+    with loadedWith: Exercise.LoadedWith? = nil,
     _ sets: [(Double, Int)]
 ) -> LoggedExercise {
     LoggedExercise(
         exercise: exercise,
         target: target,
         plannedSets: planned,
+        loadedWith: loadedWith,
         sets: sets.map { LoggedSet(weight: $0.0, count: $0.1) }
     )
 }

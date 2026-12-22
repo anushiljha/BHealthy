@@ -93,6 +93,15 @@ struct TodayTests {
         #expect(today.goingUp == [StepUp(exercise: "squat", change: 2.5)])
     }
 
+    @Test func goingUpCountsPlatesTheWayTheyWereLogged() throws {
+        let done = session(monday, exercises: [logged(with: .plates, [(90, 8), (90, 8), (90, 8)])])
+        guard case .doneToday(let today) = try card(history: [done], on: monday) else {
+            Issue.record("Expected the done-today card.")
+            return
+        }
+        #expect(today.goingUp == [StepUp(exercise: "squat", change: 5)])
+    }
+
     @Test func anAssistMachineGoesUpByTakingHelpAway() throws {
         let done = session(monday, "c", exercises: [
             logged("assisted-pull-up", Target(.reps, IntRange(6, 10)), [(40, 10), (40, 10), (40, 10)]),
@@ -142,6 +151,17 @@ struct TodayTests {
         // 5 squats is under the fail mark of 6–8.
         #expect(workout.failedSetCount == 1)
         #expect(workout.plannedSetCount == 6)
+    }
+
+    @Test func aSkippedSetComesOffTheTotal() {
+        var workout = session(monday, "a", exercises: [
+            logged(planned: IntRange(3), [(100, 8)]),
+            logged("plank", Target(.seconds, IntRange(30, 45)), planned: IntRange(2, 3), []),
+        ])
+        workout.exercises[0].skippedSets = 2
+        workout.exercises[1].skippedSets = 3
+        #expect(workout.loggedSetCount == 1)
+        #expect(workout.plannedSetCount == 1)
     }
 
     @Test func aWorkoutsLetterAndShape() throws {

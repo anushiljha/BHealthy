@@ -2,8 +2,8 @@
 
 The screens you use at the gym. First the whole workout as a list, then one lift
 at a time: its island, the weight drawn as the thing you load, and one button
-that logs the set. It replaces the scrolling braid, which the app shows until
-this is built.
+that logs the set. The list and the warm-up are built. The scrolling braid stays as
+the lift's screen until the lift's own card replaces it.
 
 Three questions have to be answered at a glance, from a bench, out of breath:
 which lift am I on, what did I just do, and is this lift finished?
@@ -49,20 +49,27 @@ Nothing on the screen is only decoration.
 | Skipped | `Skipped today`, the name struck through |
 
 Tapping a row opens its choices under it: **Start here** (**Go here** once the
-session has started), **Swap** and **Skip today**. A finished lift offers
-**Change set 1**, **Change set 2** and so on, and a skipped one **Put it back**.
-A plan's `finisher` is a quiet last line with no island: it's shown, not logged.
+session has started), **Swap** and **Skip today**, or **Skip the rest** once a set
+is logged. A finished lift offers **Change set 1**, **Change set 2** and so on, and
+a skipped one **Put it back**. A plan's `finisher` is a quiet last line with no
+island: it's shown, not logged.
+
+**Start here** goes by way of the warm-up while that isn't over, then to the lift
+you picked. **Go here** on a lift put off ends its wait. The warm-up's own line
+counts down, `6 moves, 10 min`, `4 moves left`, then says how it went: `Done`, `4 of
+6 moves` or `Skipped today`.
 
 The main button reads **Start with the warm-up**, then **Back to the warm-up** or
 **Back to lat pulldown**, and **Finish workout** once nothing is left. A workout
-without a warm-up starts with its first lift.
+without a warm-up starts with its first lift. With every lift skipped there's
+nothing to save, so it reads **Leave it for today**.
 
 ## Warm-up
 
 The warm-up comes first, so it can't be forgotten: one move at a time, on its own
 island. Each has the move's name, its dose, large, and its cue. **Done** grows a
-sprout. **Skip**, top right, passes over one move, and **Skip the whole warm-up**
-sits under the button.
+sprout. **Skip**, top right, passes over one move and leaves a stone, and **Skip the
+whole warm-up** sits under the button. It skips the lighter sets too.
 
 Then come the lighter sets of the workout's first lift, on that lift's own card:
 "Warm-up set 1 of 2", at the weights the engine works out, with **Warm-up set
@@ -209,6 +216,7 @@ opens after logging and the Lock Screen all ask it.
 
 - Round by round through a block, then the next block, passing over sets already
   logged or skipped.
+- A pair you start with its second lift keeps alternating from there.
 - When its partner is finished, skipped or put off, a lift runs as straight sets
   and rests like them.
 - A lift you put off comes back once everything else is over.
@@ -223,7 +231,8 @@ a try at the gym (question 190):
 
 Mixing works either way: any lift can be opened at any time, from the list or the
 sky. Only the lift that opens by itself, and the rest between mixed lifts, wait for
-the answer. That part of the function is built last.
+the answer. That part of the function is built last; until then it goes back to the
+plan.
 
 ## Rest
 
@@ -263,6 +272,8 @@ own last weight.
 - It lasts for today. **Keep it from now on** makes it stick for this workout at
   this gym. The plan's file never changes. Swapping back with the same switch on
   ends it, and Today's preview and Home follow a kept swap.
+- The plan's own lift heads the sheet after a swap, so you can swap back. Its cue is
+  left out, since it's advice for the other lift.
 - Only a lift with no logged set can be swapped, so a set never ends up under the
   wrong exercise. After that, put it off or skip the rest.
 
@@ -361,13 +372,16 @@ type sizes are the ones that exist: `numberTyping` on the weight, `number` for r
 | `paw`, `pawEmpty` | Reps done, and to go | `#E07A2C`, `#D5D9DF` | `#FFAD66`, `#544D46` |
 | `turf`, `turfShine`, `turfLip` | An island's grass | `#97D163`, `#B7E58B`, `#5C9E33` | `#6E9A40`, `#86B454`, `#4A6E2A` |
 | `earth`, `earthShade` | Under it | `#8C5A41`, `#6E4331` | `#5A463C`, `#43332B` |
-| `stone` | A skipped set | `#8F877B` | `#8F877B` |
+| `soil` | A set to go | `#3C5A14` at 30% | `#141E08` at 40% |
+| `stone`, `stoneShine` | A skipped set | `#8F877B`, `#BDB5A8` | the same |
+| `trail` | The dots between islands, and the lines between lifts | `#501E00` at 16% | white at 13% |
 | `dotLater` | The dot of a lift put off | `#9C3D0C` | `#FFB27F` |
 | `skySoft` | Small text on the sky | `#5B2E14` | `#E4EEE9` |
 
-The token tests check every text at 4.5 : 1. The empty paw prints and the sun's
-ring (2.5 : 1) fall short of the 3 : 1 for shapes, which is allowed because a number
-beside them says the same thing.
+The token tests check every text at 4.5 : 1. `dotLater` falls short of that on part
+of the sky, so it colors only the dot; `Later` and `2 sets left` stand out in heavier
+`ink`. The empty paw prints and the sun's ring (2.5 : 1) fall short of the 3 : 1 for
+shapes, which is allowed because a number beside them says the same thing.
 
 ## Data
 
@@ -396,9 +410,9 @@ hand.
 | Function | Gives |
 | --- | --- |
 | `nextSet(in:after:)` | The order above, over a session's slots with their logged, skipped and put-off sets |
-| `rest(after:in:)` | The rest for a set, straight-set rest once a partner is out |
+| `rest(after:in:of:)` | The rest for a set, straight-set rest once a partner is out |
 | `Program.applying(keptSwaps:gym:)` | The plan with kept swaps in place, so Today, Home and the session agree |
-| `suggestion(…)` | As now, but it looks back only at sessions counted the same way: one side never follows a full number |
+| `suggestion(…)` | As now, but it looks back only at sessions counted the same way: one side never follows a full number. Home's climbs and stalls do the same |
 
 `Persistence` gains skipping, putting off, swapping and the two tables. The braid,
 the ruler's use here and the rest bar go once nothing shows them.

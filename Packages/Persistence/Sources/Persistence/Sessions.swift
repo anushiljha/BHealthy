@@ -106,7 +106,7 @@ extension AppDatabase {
         for row in try Row.fetchAll(db, sql: """
             SELECT session_exercise.id, session_exercise.session_id, session_exercise.exercise_id,
                    target_kind, target_low, target_high, target_single,
-                   planned_sets_low, planned_sets_high
+                   planned_sets_low, planned_sets_high, loaded_with, sets_skipped
             FROM session_exercise
             JOIN session ON session.id = session_exercise.session_id
             WHERE \(filter)
@@ -117,6 +117,8 @@ extension AppDatabase {
                 exercise: row["exercise_id"],
                 target: try target(row),
                 plannedSets: IntRange(row["planned_sets_low"], row["planned_sets_high"]),
+                loadedWith: loadedWith(row),
+                skippedSets: row["sets_skipped"],
                 sets: sets[id] ?? []
             ))
         }
@@ -144,6 +146,13 @@ extension AppDatabase {
                 )
             )
         }
+    }
+
+    /// What a session row's weight was loaded with. The column's check allows only
+    /// the three.
+    static func loadedWith(_ row: Row) -> Exercise.LoadedWith? {
+        let text: String? = row["loaded_with"]
+        return text.flatMap(Exercise.LoadedWith.init(rawValue:))
     }
 
     /// The target copied into a session row; a one-number target keeps its

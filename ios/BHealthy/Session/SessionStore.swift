@@ -9,8 +9,10 @@ import Persistence
 struct SessionSlot {
     let live: LiveSlot
     let exercise: Exercise
-    /// The plan's slot, for its cue.
+    /// The plan's slot, for its cue. Nil while another lift is swapped in.
     let planSlot: Slot?
+    /// Its place among the workout's lifts, from 0.
+    let number: Int
     let suggestion: Suggestion
 
     var position: (block: Int, slot: Int) { (live.block, live.slot) }
@@ -21,9 +23,9 @@ struct SessionSlot {
     }
 }
 
-/// The live session: what's logged, the set that's open, the rest running and
-/// the warm-up ticks. Every set is saved the moment it's logged; the store
-/// keeps the latest copy the database hands back.
+/// The live session: what's logged, the set that's open and the rest running.
+/// Every set is saved the moment it's logged; the store keeps the latest copy
+/// the database hands back. Until you start, the session is only here.
 @Observable
 final class SessionStore: Identifiable {
     enum Mode: Equatable {
@@ -52,7 +54,7 @@ final class SessionStore: Identifiable {
         var clock: RestClock
         /// The set it follows, and the one it leads to, if any is left.
         let after: SetPosition
-        let next: SetPosition?
+        var next: SetPosition?
 
         var goDate: Date {
             started.addingTimeInterval(Double(clock.goAfter))
@@ -67,7 +69,8 @@ final class SessionStore: Identifiable {
         case finish
     }
 
-    var id: Int64 { live.id }
+    /// Stays the same as the session is saved, so the screen showing it does too.
+    let id = UUID()
 
     let program: Program
     let engine: RulesEngine
@@ -75,8 +78,10 @@ final class SessionStore: Identifiable {
     let week: PlanWeek
     let order: [SetPosition]
     private(set) var live: LiveSession
+    /// What starting saves, with the skips made on the list. Nil once it's saved.
+    private var unsaved: SessionStart?
     private(set) var slots: [SessionSlot] = []
-    /// Your weight step per exercise at this session's gym.
+    /// Your weight steps at this session's gym, where they aren't the plan's.
     private(set) var steps: [String: Double]
 
     private(set) var selected: SetPosition
@@ -91,7 +96,6 @@ final class SessionStore: Identifiable {
     /// False until the rest reaches the bottom of its window; the next set
     /// pulses "up next" from then on.
     private(set) var restAllowsNext = true
-    var warmupDone: Set<String> = []
     /// Set when Finish saved the session or Back left it, so the screen closes.
     private(set) var isClosed = false
     private(set) var problem: String?
@@ -107,9 +111,22 @@ final class SessionStore: Identifiable {
     /// Reads the open session and what it needs: nil when none is open.
     static func load(database: AppDatabase, program: Program) async throws -> SessionStore? {
         guard let live = try await database.liveSession() else { return nil }
-        let history = try await database.finishedSessions().map(\.logged)
-        let steps = try await database.weightSteps()[live.gym] ?? [:]
-        return SessionStore(program: program, database: database, live: live, history: history, steps: steps)
+        let now = try await database.todaySnapshot()
+        return SessionStore(
+            program: program.applying(keptSwaps: now.keptSwaps, gym: live.gym), database: database, live: live,
+            history: now.finished.map(\.logged), steps: now.weightSteps[live.gym] ?? [:]
+        )
+    }
+
+    /// A session to look over and change before `begin()` saves it.
+    convenience init(
+        starting start: SessionStart, program: Program, database: AppDatabase,
+        history: [LoggedSession], steps: [String: Double]
+    ) {
+        self.init(
+            program: program, database: database, live: LiveSession(before: start), history: history, steps: steps
+        )
+        unsaved = start
     }
 
     init(program: Program, database: AppDatabase, live: LiveSession, history: [LoggedSession], steps: [String: Double]) {
@@ -126,11 +143,7 @@ final class SessionStore: Identifiable {
             type: type,
             isPicked: live.pickedWeek
         )
-        var stepsByExercise: [String: Double] = [:]
-        for slot in live.slots {
-            stepsByExercise[slot.exercise] = steps[slot.exercise] ?? program.exercise(slot.exercise)?.defaultStep ?? 5
-        }
-        self.steps = stepsByExercise
+        self.steps = steps
 
         var planned: [[Int]] = []
         for slot in live.slots {
@@ -142,7 +155,7 @@ final class SessionStore: Identifiable {
         self.selected = order.first ?? SetPosition(block: 0, slot: 0, set: 1)
 
         rebuildSlots()
-        open(frontier ?? order.last ?? selected)
+        open(next(after: lastLogged) ?? order.last ?? selected)
     }
 
     // MARK: Reading the session
@@ -160,16 +173,46 @@ final class SessionStore: Identifiable {
         loggedSet(position) != nil
     }
 
-    /// The first set not logged yet, in workout order.
-    var frontier: SetPosition? {
-        order.first { !isLogged($0) }
+    /// Whether a set is passed over. A slot's last sets are the skipped ones.
+    func isSkipped(_ position: SetPosition) -> Bool {
+        guard let slot = slot(position), !isLogged(position) else { return false }
+        return position.set > slot.live.plannedSets.high - slot.live.skippedSets
     }
 
-    /// The set to do after `position`: the next one not logged, else the
-    /// first one skipped earlier.
-    func next(after position: SetPosition) -> SetPosition? {
-        let start = order.firstIndex(of: position).map { $0 + 1 } ?? 0
-        return order[start...].first { !isLogged($0) } ?? frontier
+    /// The first set neither logged nor skipped, in workout order.
+    var frontier: SetPosition? {
+        order.first { !isLogged($0) && !isSkipped($0) }
+    }
+
+    /// The set the engine says to do after `position`, or first when it's nil.
+    func next(after position: SetPosition?) -> SetPosition? {
+        RulesEngine.nextSet(in: live.slots.map(\.lift), after: position)
+            .flatMap { slot($0) }
+            .map { nextSet(of: $0) }
+    }
+
+    /// Where a slot's next set goes. Logged sets have no gaps, so this comes
+    /// straight after them.
+    func nextSet(of slot: SessionSlot) -> SetPosition {
+        SetPosition(block: slot.live.block, slot: slot.live.slot, set: slot.live.sets.count + 1)
+    }
+
+    /// The set logged last, by the clock.
+    private var lastLogged: SetPosition? {
+        live.slots.flatMap { slot in
+            slot.sets.map { (at: $0.loggedAt, position: SetPosition(block: slot.block, slot: slot.slot, set: $0.number)) }
+        }
+        .max { $0.at < $1.at }?
+        .position
+    }
+
+    /// The lift you're at: the one whose next set is open, else the one that comes
+    /// next. Nil once nothing is left.
+    var here: SessionSlot? {
+        if let open = slot(selected), !isLogged(selected), !open.live.lift.isFinished, !open.live.isPutOff {
+            return open
+        }
+        return next(after: lastLogged).flatMap { slot($0) }
     }
 
     /// Last time's set with this number, shown as the ghost numbers.
@@ -227,13 +270,60 @@ final class SessionStore: Identifiable {
         workout?.warmup.flatMap { program.warmup($0) }
     }
 
-    var rampUp: [RampSet] {
-        guard let workout, let first = slots.first else { return [] }
-        return engine.rampUp(for: workout, startingWeight: first.suggestion.weight, step: step(for: first))
+    /// The lighter sets that end the warm-up when you start with `slot`.
+    func lighterSets(for slot: SessionSlot) -> [RampSet] {
+        guard let workout else { return [] }
+        return engine.rampUp(
+            for: slot.exercise, in: workout, startingWeight: slot.suggestion.weight, step: step(for: slot)
+        )
     }
 
-    var warmupTotal: Int {
-        (warmup?.items.count ?? 0) + rampUp.count
+    // MARK: Starting, and the whole-workout list
+
+    var isStarted: Bool { unsaved == nil }
+
+    /// Saves the session as it stands on the list. Returns whether it's saved.
+    func begin() async -> Bool {
+        guard var start = unsaved else { return true }
+        start.startedAt = .now
+        do {
+            live = try await database.startSession(start)
+            unsaved = nil
+            rebuildSlots()
+            problem = nil
+            return true
+        } catch {
+            problem = "The session didn't start: \(error.localizedDescription)"
+            return false
+        }
+    }
+
+    /// Passes over every set of a lift that's left.
+    func skip(_ slot: SessionSlot) async {
+        await setSkips(slot.live.plannedSets.high - slot.live.sets.count, in: slot)
+    }
+
+    func putBack(_ slot: SessionSlot) async {
+        await setSkips(0, in: slot)
+    }
+
+    private func setSkips(_ count: Int, in slot: SessionSlot) async {
+        guard var start = unsaved else {
+            await write { try await $0.skipSets(count, inSlot: slot.live.id) }
+            return
+        }
+        guard let index = start.slots.firstIndex(where: { $0.block == slot.live.block && $0.slot == slot.live.slot })
+        else { return }
+        start.slots[index].skippedSets = count
+        unsaved = start
+        live = LiveSession(before: start)
+        rebuildSlots()
+    }
+
+    /// Ends a lift's wait, since you went to it yourself.
+    func stopWaiting(_ slot: SessionSlot) async {
+        guard slot.live.isPutOff else { return }
+        await write { try await $0.setPutOff(false, inSlot: slot.live.id) }
     }
 
     // MARK: Opening a set
@@ -348,7 +438,7 @@ final class SessionStore: Identifiable {
     private func roundDone(_ position: SetPosition) -> Bool {
         let blockSlots = slots.filter { $0.live.block == position.block }
         guard blockSlots.count > 1 else { return false }
-        return blockSlots.allSatisfy { $0.live.plannedSets.high < position.set || $0.live.sets.count >= position.set }
+        return blockSlots.allSatisfy { $0.live.lift.isFinished || $0.live.sets.count >= position.set }
     }
 
     // MARK: After logging
@@ -423,7 +513,7 @@ final class SessionStore: Identifiable {
     private func startRest(after position: SetPosition) {
         endRest()
         guard let workout, position.block < workout.blocks.count,
-              let window = engine.rest(afterSet: position.set, slot: position.slot, block: position.block, in: workout, week: week)
+              let window = engine.rest(after: position, in: live.slots.map(\.lift), of: workout)
         else { return }
         rest = Rest(started: .now, clock: RestClock(window: window), after: position, next: next(after: position))
         scheduleRestTimer()
@@ -490,9 +580,14 @@ final class SessionStore: Identifiable {
         }
     }
 
-    /// Back to Today, keeping the session open; with nothing logged it's dropped.
+    /// Back to the tab you came from, keeping the session open; with nothing
+    /// logged it's dropped.
     func leave() async {
         endRest()
+        guard isStarted else {
+            isClosed = true
+            return
+        }
         do {
             try await database.leaveSession(live.id)
         } catch {
@@ -507,32 +602,42 @@ final class SessionStore: Identifiable {
         do {
             live = try await change(database)
             rebuildSlots()
+            // A lift skipped or put off during the rest isn't next any more.
+            if let last = rest?.after { rest?.next = next(after: last) }
             problem = nil
         } catch {
             problem = "That didn't save: \(error.localizedDescription)"
         }
     }
 
-    /// Pairs each stored slot with the plan and a suggestion. The history
-    /// doesn't change during a session, so neither do the suggestions.
+    /// Pairs each stored slot with the plan and a suggestion. The history doesn't
+    /// change during a session, so a suggestion holds while its lift stays the same.
     private func rebuildSlots() {
-        let previous = Dictionary(uniqueKeysWithValues: slots.map { ($0.live.id, $0.suggestion) })
+        let previous = slots
         let counted = history.filter(\.counts)
-        slots = live.slots.compactMap { liveSlot in
+        slots = live.slots.enumerated().compactMap { number, liveSlot in
             guard let exercise = program.exercise(liveSlot.exercise) else { return nil }
             let planSlot = workout.flatMap { workout -> Slot? in
                 guard liveSlot.block < workout.blocks.count else { return nil }
                 let block = workout.blocks[liveSlot.block]
-                return liveSlot.slot < block.slots.count ? block.slots[liveSlot.slot] : nil
+                guard liveSlot.slot < block.slots.count else { return nil }
+                return block.slots[liveSlot.slot].exercise == exercise.id ? block.slots[liveSlot.slot] : nil
             }
-            let suggestion = previous[liveSlot.id] ?? engine.suggestion(
+            let same = previous.first {
+                $0.position == (liveSlot.block, liveSlot.slot)
+                    && $0.exercise.id == exercise.id && $0.live.loadedWith == liveSlot.loadedWith
+            }
+            let suggestion = same?.suggestion ?? engine.suggestion(
                 for: exercise,
                 target: liveSlot.target,
                 week: week,
                 step: steps[exercise.id] ?? exercise.defaultStep,
+                loadedWith: liveSlot.loadedWith,
                 history: counted
             )
-            return SessionSlot(live: liveSlot, exercise: exercise, planSlot: planSlot, suggestion: suggestion)
+            return SessionSlot(
+                live: liveSlot, exercise: exercise, planSlot: planSlot, number: number, suggestion: suggestion
+            )
         }
     }
 }

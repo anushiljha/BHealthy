@@ -41,6 +41,17 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case weightLine
     case flag
     case pole
+    // The live session's islands, and what's written on its sky.
+    case turf
+    case turfShine
+    case turfLip
+    case earth
+    case earthShade
+    case soil
+    case stone
+    case stoneShine
+    case trail
+    case skySoft
 
     public func value(in appearance: Appearance) -> RGBA {
         let (light, dark) = pair
@@ -83,6 +94,16 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .weightLine: (RGBA(hex: 0x1F6C86), RGBA(hex: 0xA9E0F0))
         case .flag: (RGBA(hex: 0xFF7A59), RGBA(hex: 0xFF7A59))
         case .pole: (RGBA(hex: 0x6B4B38), RGBA(hex: 0xF7F3EC))
+        case .turf: (RGBA(hex: 0x97D163), RGBA(hex: 0x6E9A40))
+        case .turfShine: (RGBA(hex: 0xB7E58B), RGBA(hex: 0x86B454))
+        case .turfLip: (RGBA(hex: 0x5C9E33), RGBA(hex: 0x4A6E2A))
+        case .earth: (RGBA(hex: 0x8C5A41), RGBA(hex: 0x5A463C))
+        case .earthShade: (RGBA(hex: 0x6E4331), RGBA(hex: 0x43332B))
+        case .soil: (RGBA(hex: 0x3C5A14, alpha: 0.3), RGBA(hex: 0x141E08, alpha: 0.4))
+        case .stone: (RGBA(hex: 0x8F877B), RGBA(hex: 0x8F877B))
+        case .stoneShine: (RGBA(hex: 0xBDB5A8), RGBA(hex: 0xBDB5A8))
+        case .trail: (RGBA(hex: 0x501E00, alpha: 0.16), RGBA(hex: 0xFFFFFF, alpha: 0.13))
+        case .skySoft: (RGBA(hex: 0x5B2E14), RGBA(hex: 0xE4EEE9))
         }
     }
 }

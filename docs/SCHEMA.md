@@ -200,8 +200,8 @@ and high are the same.
 A slot you skipped keeps its row with no sets. The engine already passes over an
 exercise with no sets when it looks for "last time".
 
-`loaded_with` is how the weight was counted that day, and empty in sessions from
-before migration 4. `sets_skipped` counts the sets passed over, and `put_off` is 1
+`loaded_with` is how the weight was counted that day, and empty for a bodyweight
+exercise and in sessions from before migration 4. `sets_skipped` counts the sets passed over, and `put_off` is 1
 while the slot waits for the end. A swap for the day needs no column: the slot's
 `exercise_id` is the exercise you did.
 
