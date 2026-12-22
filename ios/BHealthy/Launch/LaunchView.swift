@@ -7,16 +7,20 @@ import SwiftUI
 struct LaunchView: View {
     @Environment(LaunchState.self) private var launch
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Nil while the mark waits for Home.
-    @State private var start: Date?
+    @State private var stopwatch = Stopwatch()
+
+    /// The mark holds still while it waits for Home, and with Reduce Motion.
+    private var isRunning: Bool { launch.spot != nil && !reduceMotion }
 
     var body: some View {
         GeometryReader { proxy in
-            TimelineView(.animation(paused: start == nil)) { context in
-                LaunchScene(
-                    spot: launch.spot, size: proxy.size,
-                    time: start.map { context.date.timeIntervalSince($0) } ?? 0
-                )
+            TimelineView(.animation(paused: !isRunning)) { context in
+                let time = isRunning ? stopwatch.time(at: context.date) : 0
+                LaunchScene(spot: launch.spot, size: proxy.size, time: time)
+                    // The last frame is Home's own cat, so nothing needs to fade.
+                    .onChange(of: time >= LaunchSequence.duration) { _, isOver in
+                        if isOver { launch.finish() }
+                    }
             }
         }
         .ignoresSafeArea()
@@ -24,31 +28,35 @@ struct LaunchView: View {
         .onTapGesture { fade() }
         // Home is already there for VoiceOver.
         .accessibilityHidden(true)
-        .task(id: launch.spot != nil) { await play() }
-    }
-
-    private func play() async {
-        guard launch.spot != nil else {
+        .task(id: launch.spot != nil) {
             // The database may not open, and then there's no cat to wait for.
-            if await wait(LaunchSequence.patience) { fade() }
-            return
+            if launch.spot == nil {
+                await fade(after: LaunchSequence.patience)
+            } else if reduceMotion {
+                await fade(after: LaunchSequence.stillHold)
+            }
         }
-        guard !reduceMotion else {
-            if await wait(LaunchSequence.stillHold) { fade() }
-            return
-        }
-        start = .now
-        // The last frame is Home's own cat, so nothing needs to fade.
-        if await wait(LaunchSequence.duration) { launch.finish() }
     }
 
-    /// False when the view has gone, or Home turned up meanwhile.
-    private func wait(_ seconds: Double) async -> Bool {
-        (try? await Task.sleep(for: .seconds(seconds))) != nil
+    /// Unless the view has gone, or Home turned up meanwhile.
+    private func fade(after seconds: Double) async {
+        guard (try? await Task.sleep(for: .seconds(seconds))) != nil else { return }
+        fade()
     }
 
     private func fade() {
         withAnimation(Motion.crossfade) { launch.finish() }
+    }
+}
+
+/// Keeps the launch's clock between frames. Moving it on isn't news to any
+/// view: the timeline already draws the next frame.
+private final class Stopwatch {
+    private var clock = LaunchClock()
+
+    func time(at date: Date) -> Double {
+        clock.advance(to: date)
+        return clock.time
     }
 }
 
@@ -72,7 +80,9 @@ struct LaunchScene: View {
         )
         let frame = sequence.frame(at: time)
         ZStack {
-            if frame.isCatShown {
+            // There from the start, behind the green: drawing it for the first
+            // time takes a moment, which nobody sees while the mark is still.
+            if self.spot != nil {
                 LaunchCat(pose: spot.pose, frame: frame, drawnScale: sequence.faceScale)
             }
             if frame.isWideAwake {
@@ -121,7 +131,8 @@ private struct LaunchCat: View {
         ZStack {
             pose.layer()
             if pose == .waving { pose.layer("-arm") }
-            if !frame.isWideAwake, pose.hasOpenEyes {
+            // While it's wide awake the launch's own eyes cover these.
+            if pose.hasOpenEyes {
                 pose.layer("-eyes")
                     .scaleEffect(y: frame.lid, anchor: pose.eyeLine)
             }

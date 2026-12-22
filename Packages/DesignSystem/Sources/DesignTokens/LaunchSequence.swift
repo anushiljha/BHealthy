@@ -3,9 +3,9 @@ import Foundation
 /// The launch: the icon's circle turns into the cat's eye, the cat looks at
 /// you, blinks, and hops back to where Home keeps it.
 ///
-/// One clock drives all of it. Each frame is worked out from the time alone,
-/// so a slow start skips frames without falling out of step, and every frame
-/// can be tested without a screen.
+/// One clock drives all of it (`LaunchClock`). Each frame is worked out from
+/// the time alone, so its parts can't fall out of step, and every frame can be
+/// tested without a screen.
 public struct LaunchSequence: Sendable, Equatable {
     public struct Point: Sendable, Equatable {
         public let x: Double

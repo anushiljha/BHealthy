@@ -250,6 +250,10 @@ plays between sets.
   the start. If there is no cat to go to within 2 s, because the database didn't
   open, the mark fades and shows what's there.
 
+- **A busy phone pauses it, never skips it.** Its clock counts the time it has been
+  on screen, at most 0.05 s a frame, and the cat is drawn behind the green while the
+  mark still holds, so the slow first drawing isn't seen.
+
 Every frame is worked out from the time alone, by `LaunchSequence` in
 `DesignTokens`. The tests check that the first frame is the launch screen, that the
 eye is exactly where the mark was, and that the last frame is Home's cat.
