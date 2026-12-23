@@ -254,7 +254,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.stageIsle`, `size.stageCat` | 270, 92 | The one island over the card, and the cat on it |
 | `size.stage`, `size.stageShortest` | 250, 104 | The room above the card; under 250 the island shrinks with it |
 | `size.sun`, `size.sunSmall`, `size.sunResting` | 84, 72, 42 | The sun as the rest timer, where a short scene leaves it less room, and while no rest runs |
-| `size.skyIsle`, `size.skyButton` | 104, 128 wide | A small island in the sky, and its button with the name under it. `LiftStage` works out where everything in the scene goes |
+| `size.skyIsle`, `size.skyButton` | 104, 124 wide | A small island in the sky, and its button with the name under it, `space.s` clear of the edge. `LiftStage` works out where everything in the scene goes |
 | `size.dot`, `size.dotRing` | 9, 23 | A lift's dot in the top row, and the ring around the one you're on |
 | `size.wheel`, `size.wheelRow` | 136, 44 | The plate, dumbbell or pin stack, and one weight on its wheel |
 | `size.stackPlate`, `size.stackPinned`, `size.pinWidth` | 106, 118, 30 | A weight in the stack, the one the pin is in, and the pin |

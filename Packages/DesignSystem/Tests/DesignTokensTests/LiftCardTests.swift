@@ -85,6 +85,15 @@ struct LiftStageTests {
         #expect(stage.feet.y < height)
     }
 
+    @Test func aSmallIslandsNameStaysOnTheScreen() {
+        let stage = LiftStage(width: 402, height: 420)
+        for place in [LiftStage.Place.next, .waiting] {
+            let button = stage.button(place)
+            #expect(button.x >= Space.s)
+            #expect(button.x + button.width <= stage.width - Space.s)
+        }
+    }
+
     @Test func theSmallIslandsGoFirstWhenRoomIsShort() {
         #expect(!LiftStage(width: 402, height: 260).hasRoom(for: .next))
         #expect(!LiftStage(width: 402, height: 290).hasRoom(for: .waiting))

@@ -106,7 +106,7 @@ public enum Sizes {
     public static let sunResting = 42.0
     /// A small island in the sky, and its button with the name under it.
     public static let skyIsle = 104.0
-    public static let skyButton = 128.0
+    public static let skyButton = 124.0
     /// The dots along the top: a lift's, and the ring around the one you're on.
     public static let dot = 9.0
     public static let dotRing = 23.0

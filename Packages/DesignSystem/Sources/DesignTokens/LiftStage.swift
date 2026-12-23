@@ -50,11 +50,13 @@ public struct LiftStage: Sendable, Equatable {
     /// The room under a small island for its name and its line.
     static let nameHeight = 38.0
 
-    /// A small island's button: the island and the words under it.
+    /// A small island's button: the island and the words under it. It's wider than
+    /// the island, and stops short of the screen's edge so a long name does too.
     public func button(_ place: Place) -> (x: Double, y: Double, width: Double, height: Double) {
         let origin = isleOrigin(place)
+        let centered = origin.x - (Sizes.skyButton - Sizes.skyIsle) / 2
         return (
-            origin.x - (Sizes.skyButton - Sizes.skyIsle) / 2, origin.y,
+            max(Space.s, min(centered, width - Space.s - Sizes.skyButton)), origin.y,
             Sizes.skyButton, skyLine - origin.y + Self.nameHeight
         )
     }
