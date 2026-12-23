@@ -141,7 +141,7 @@ struct TrainExample: Identifiable {
             default: 60
             }
             let climbed = Double(index / (12 + 5 * place)) * (exercise?.defaultStep ?? 5)
-            let weight = switch exercise?.load {
+            let weight: Double = switch exercise?.load {
             case .bodyweight: 0
             case .assistance: max(0, first - climbed)
             default: first + climbed
