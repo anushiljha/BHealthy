@@ -52,11 +52,8 @@ public enum Sizes {
     public static let trainSwitch = 220.0
     /// The width of a switch between two short units, lb and kg.
     public static let unitSwitch = 112.0
-    /// The preview braid on Today: a row per superset, its medallion, and the
-    /// ribbon through them.
-    public static let previewRow = 44.0
-    public static let previewMedallion = 32.0
-    public static let previewRibbon = 5.0
+    /// A workout's letter beside its name, on the Train tab.
+    public static let letterMedallion = 32.0
     public static let buttonMedallion = 40.0
     public static let smallButtonMedallion = 36.0
     /// A button medallion's ring width.
@@ -86,6 +83,14 @@ public enum Sizes {
     public static let climbTile = 152.0
     public static let nudgeTile = 112.0
     public static let weightTile = 148.0
+    /// Today's scene at its shortest, and its island at its widest.
+    public static let todayScene = 404.0
+    public static let todayIsle = 298.0
+    /// A lift on Today's list: the least its row is high, the drawing of what you
+    /// load, and the plant that takes its place.
+    public static let todayRow = 50.0
+    public static let todayLoad = 36.0
+    public static let todayPlant = 44.0
     /// The whole-workout list: an island beside its lifts, the least a row is
     /// high, and the cat on the island you're at.
     public static let listIsle = 112.0

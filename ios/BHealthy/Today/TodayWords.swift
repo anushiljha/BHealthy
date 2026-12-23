@@ -2,15 +2,26 @@ import CoreEngine
 import Foundation
 
 /// Today's words, worked out from the engine's card and the plan. Kept apart
-/// from the views so the card and the design gallery say the same things.
+/// from the views so the screen, Home, the debug page and VoiceOver say the same
+/// things.
 struct TodayWords {
     let program: Program
     let today: Day
+
+    /// The live session's words, for what a lift asks for and what's logged.
+    private var session: SessionWords { SessionWords(program: program) }
 
     // MARK: Names
 
     func workoutName(_ id: String) -> String {
         program.workout(id)?.name ?? id
+    }
+
+    /// The name on a button, which has room for what comes before a colon: "Backup"
+    /// for "Backup: dumbbells and a bench".
+    func shortName(_ id: String) -> String {
+        let name = workoutName(id)
+        return name.split(separator: ":").first.map(String.init) ?? name
     }
 
     func exerciseName(_ id: String) -> String {
@@ -23,103 +34,119 @@ struct TodayWords {
         program.workout(rotationWorkout)?.letter ?? "?"
     }
 
-    // MARK: The card
+    // MARK: The scene
 
-    /// The capitals at the card's top left.
-    func tag(for card: TodayCard) -> String {
-        switch card {
-        case .ready(let next):
-            if let pick = next.pick {
-                // One lighter workout isn't a week.
-                let name = next.week.type.name
-                let shown = pick.sessionsLeft == 1 && name.hasSuffix(" week") ? String(name.dropLast(5)) : name
-                return "\(shown) · \(pick.sessionsLeft) left"
-            }
-            return "Next up"
-        case .restart: return "After a break"
-        case .doneToday: return "Done today"
-        case .sessionOpen: return "Still going"
-        }
+    /// "Wed, Dec 23".
+    static func date(_ day: Day) -> String {
+        day.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
-    /// "Week 3", with the week type when it isn't the plan's default and the
-    /// tag doesn't already say it.
-    func weekLabel(for card: TodayCard) -> String {
+    /// "Wed, Dec 23, week 3", with the week type after it when it isn't the plan's
+    /// default and the line under the workout doesn't already say it.
+    func dateLine(for card: TodayCard) -> String {
         let week: PlanWeek
-        var tagNamesType = false
+        var isPicked = false
         switch card {
         case .ready(let next):
             week = next.week
-            tagNamesType = next.pick != nil
+            isPicked = next.pick != nil
         case .restart(_, let carryOn): week = carryOn.week
         case .doneToday(let done): week = done.week
         case .sessionOpen(_, let openWeek): week = openWeek
         }
-        guard week.type.id != program.weeks.defaultType, !tagNamesType else {
-            return "Week \(week.number)"
-        }
-        return "Week \(week.number) · \(week.type.name)"
+        let line = "\(Self.date(today)), week \(week.number)"
+        guard week.type.id != program.weeks.defaultType, !isPicked else { return line }
+        return "\(line), \(week.type.name.lowercased())"
     }
 
-    /// The line under a workout's name: its shape and minutes, or what stands
-    /// in for what, or what a picked week changes.
-    func upNextLine(_ next: UpNext) -> String {
-        if next.pick != nil {
-            let lighter = "about \(RulesEngine.lighterWeekPercent)% lighter"
-            guard let maxSets = next.week.type.maxSets else { return lighter.capitalizedFirst }
-            return "\(counted(maxSets, "set", "sets")) each, \(lighter)"
+    func headline(for card: TodayCard) -> String {
+        switch card {
+        case .ready(let next): workoutName(next.workout)
+        case .restart: "Restart the rotation?"
+        case .doneToday(let done): "\(workoutName(done.session.workout)), done"
+        case .sessionOpen(let session, _): workoutName(session.workout)
         }
-        guard let workout = program.workout(next.workout) else { return "" }
-        let minutes = workout.minutes.map { " · about \($0) min" } ?? ""
+    }
+
+    /// Beside the gym's name: what a picked week leaves, what the workout stands in
+    /// for, or its minutes.
+    func aside(_ next: UpNext) -> String? {
+        if let pick = next.pick {
+            let name = next.week.type.name
+            guard pick.sessionsLeft == 1 else { return "\(name), \(pick.sessionsLeft) left" }
+            // One lighter workout isn't a week.
+            return name.hasSuffix(" week") ? "\(name.dropLast(5)) workout" : name
+        }
         if next.workout != next.rotationWorkout {
-            return "Stands in for \(workoutName(next.rotationWorkout))\(minutes)"
+            return "Stands in for \(workoutName(next.rotationWorkout))"
         }
-        return shape(workout) + minutes
+        return program.workout(next.workout)?.minutes.map { "\($0) min" }
     }
 
-    /// "3 supersets and 1 exercise".
-    func shape(_ workout: Workout) -> String {
-        let supersets = workout.supersetCount
-        let singles = workout.singleCount
-        switch (supersets, singles) {
-        case (0, _): return counted(singles, "exercise", "exercises")
-        case (_, 0): return counted(supersets, "superset", "supersets")
-        default:
-            return "\(counted(supersets, "superset", "supersets")) and \(counted(singles, "exercise", "exercises"))"
+    /// The line under the headline, in every state but ready, where the gym is.
+    func line(for card: TodayCard, minutes: Int?) -> String? {
+        switch card {
+        case .ready: nil
+        case .restart(let question, _): "It's been \(question.daysSinceLastSession) days."
+        case .doneToday(let done): doneLine(done, minutes: minutes)
+        case .sessionOpen(let session, _): setsDone(session)
         }
     }
 
-    /// "52 min · 26 sets · 1 failed set".
-    func doneLine(_ done: DoneToday, minutes: Int?) -> String {
-        var parts: [String] = []
-        if let minutes { parts.append("\(minutes) min") }
-        parts.append(counted(done.session.loggedSetCount, "set", "sets"))
+    /// "9 of 26 sets done".
+    private func setsDone(_ session: LoggedSession) -> String {
+        "\(session.loggedSetCount) of \(counted(session.plannedSetCount, "set", "sets")) done"
+    }
+
+    /// "52 min, 26 sets, 1 below target".
+    private func doneLine(_ done: DoneToday, minutes: Int?) -> String {
         let failed = done.session.failedSetCount
-        if failed > 0 { parts.append(counted(failed, "failed set", "failed sets")) }
-        return parts.joined(separator: " · ")
+        return [
+            minutes.map { "\($0) min" },
+            counted(done.session.loggedSetCount, "set", "sets"),
+            failed > 0 ? "\(failed) below target" : nil,
+        ]
+        .compactMap { $0 }
+        .joined(separator: ", ")
     }
 
-    /// "Last backup 9 days ago", or "No backup yet"; the card adds Back up now.
-    func backupLine(_ reminder: BackupReminder) -> String {
-        switch reminder {
-        case .lastBackup(let days): "Last backup \(days) days ago"
-        case .never: "No backup yet"
+    /// The scene read aloud: "Workout A at Main gym, about 50 minutes, 9 lifts", or
+    /// "Workout A, 9 of 26 sets done".
+    func sceneSentence(_ model: TodayModel) -> String {
+        guard let card = model.card else { return "" }
+        let headline = headline(for: card)
+        let sentence: String
+        switch card {
+        case .ready(let next):
+            sentence = [
+                model.gym.map { "\(headline) at \($0.name)" } ?? headline,
+                next.pick != nil || next.workout != next.rotationWorkout ? aside(next) : nil,
+                program.workout(next.workout)?.minutes.map { "about \(counted($0, "minute", "minutes"))" },
+                counted(model.lifts.count, "lift", "lifts"),
+            ]
+            .compactMap { $0 }
+            .joined(separator: ", ")
+        case .restart:
+            sentence = [headline, line(for: card, minutes: nil)].compactMap { $0 }.joined(separator: " ")
+        case .doneToday, .sessionOpen:
+            sentence = [headline, line(for: card, minutes: model.minutesToday)].compactMap { $0 }.joined(separator: ", ")
         }
+        return "\(dateLine(for: card)). \(sentence)"
     }
 
-    /// "Workout A · 5 of 14 sets logged" is split: the name is the title.
-    func openLine(_ session: LoggedSession) -> String {
-        "\(session.loggedSetCount) of \(counted(session.plannedSetCount, "set", "sets")) logged"
+    // MARK: The button
+
+    /// "The warm-up first, 4 moves", or the first lift when there's no warm-up.
+    func startDetail(_ next: UpNext, first: TodayModel.Lift?) -> String? {
+        if let warmup = program.workout(next.workout)?.warmup.flatMap({ program.warmup($0) }), !warmup.items.isEmpty {
+            return "The warm-up first, \(counted(warmup.items.count, "move", "moves"))"
+        }
+        return first.map { "\($0.exercise.name) first" }
     }
 
-    /// "+2.5 lb", or on an assist machine "5 lb less help".
-    func change(_ step: StepUp) -> String {
-        step.change < 0 ? "\(pounds(-step.change)) lb less help" : "+\(pounds(step.change)) lb"
-    }
-
-    func restartText(_ question: RestartQuestion, carryOn: UpNext) -> String {
-        "It's been \(question.daysSinceLastSession) days. The rotation can start over at "
-            + "\(workoutName(question.workout)), or carry on with \(workoutName(carryOn.workout)), which was next."
+    /// "Dumbbell bench press is next".
+    func resumeDetail(_ next: TodayModel.Lift?) -> String {
+        next.map { "\($0.exercise.name) is next" } ?? "Every lift is over"
     }
 
     /// "Take a lighter week" or "End the lighter week".
@@ -127,10 +154,74 @@ struct TodayWords {
         let name = type.name.lowercased()
         return isOn ? "End the \(name)" : "Take a \(name)"
     }
-}
 
-private extension String {
-    var capitalizedFirst: String {
-        prefix(1).uppercased() + dropFirst()
+    /// "Last backup 9 days ago", or "No backup yet"; the sheet adds Back up now.
+    func backupLine(_ reminder: BackupReminder) -> String {
+        switch reminder {
+        case .lastBackup(let days): "Last backup \(days) days ago"
+        case .never: "No backup yet"
+        }
+    }
+
+    /// "9 of 26 sets logged", on Home's button.
+    func openLine(_ session: LoggedSession) -> String {
+        "\(session.loggedSetCount) of \(counted(session.plannedSetCount, "set", "sets")) logged"
+    }
+
+    // MARK: A lift's row
+
+    /// "3 × 6–8", "2 × 8 each side".
+    func plan(_ lift: TodayModel.Lift) -> String {
+        session.plan(sets: lift.sets, target: lift.target) + (lift.exercise.perSide == true ? " each side" : "")
+    }
+
+    /// "95 × 8, 95 × 7, 95 × 6".
+    func logged(_ lift: TodayModel.Lift) -> String {
+        session.logged(lift.logged, load: lift.exercise.load, kind: lift.target.kind)
+    }
+
+    func setsLeft(_ count: Int) -> String { session.setsLeft(count) }
+
+    /// "95 lb", "find a weight" for a lift never done, or nil when there's no weight
+    /// to load.
+    func weight(_ lift: TodayModel.Lift) -> String? {
+        let isBodyweight = lift.exercise.load == .bodyweight
+        guard let weight = lift.load.weight else { return isBodyweight ? nil : "find a weight" }
+        return isBodyweight && weight == 0 ? nil : "\(pounds(weight)) lb"
+    }
+
+    /// "+5 lb", or on an assist machine "5 lb less help".
+    func change(_ lift: TodayModel.Lift) -> String? {
+        lift.load.change.map { $0 < 0 ? "\(pounds(-$0)) lb less help" : "+\(pounds($0)) lb" }
+    }
+
+    /// "Barbell back squat, 3 sets of 6 to 8, 95 pounds one side, up 5 pounds."
+    func spoken(_ lift: TodayModel.Lift) -> String {
+        let parts: [String?] = switch lift.state {
+        case .finished: [logged(lift).replacing("×", with: "by")]
+        case .skipped: ["skipped today"]
+        case .halfDone(let left): [setsLeft(left), spokenWeight(lift)]
+        case .putOff: ["later", spokenPlan(lift), spokenWeight(lift)]
+        case .toDo: [spokenPlan(lift), spokenWeight(lift)]
+        }
+        return ([lift.exercise.name] + parts.compactMap { $0 }).joined(separator: ", ") + "."
+    }
+
+    private func spokenPlan(_ lift: TodayModel.Lift) -> String {
+        func range(_ range: IntRange) -> String {
+            range.low == range.high ? "\(range.low)" : "\(range.low) to \(range.high)"
+        }
+        let sets = lift.sets.high == 1 ? "1 set" : "\(range(lift.sets)) sets"
+        let unit = lift.target.kind == .reps ? "" : " \(session.unit(lift.target.kind))"
+        return "\(sets) of \(range(lift.target.range))\(unit)\(lift.exercise.perSide == true ? " each side" : "")"
+    }
+
+    private func spokenWeight(_ lift: TodayModel.Lift) -> String? {
+        guard let shown = weight(lift) else { return nil }
+        guard let weight = lift.load.weight else { return shown }
+        let change = lift.load.change.map { "\($0 < 0 ? "down" : "up") \(pounds(abs($0))) pounds" }
+        return [spokenPounds(weight, load: lift.exercise.load, loadedWith: lift.loadedWith), change]
+            .compactMap { $0 }
+            .joined(separator: ", ")
     }
 }

@@ -212,6 +212,7 @@ struct TodayStorageTests {
         let snapshot = try await database.todaySnapshot()
         #expect(snapshot.finished.map(\.id) == [1])
         #expect(snapshot.open?.id == 2)
+        #expect(snapshot.live?.id == 2)
         #expect(snapshot.settings.pickedWeek?.sessionsLeft == 2)
         #expect(snapshot.latestBodyWeight?.pounds == 170)
         #expect(snapshot.weightSteps.isEmpty)

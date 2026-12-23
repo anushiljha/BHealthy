@@ -148,8 +148,8 @@ final class TodayStore {
     // MARK: The session
 
     /// Opens the session for `card`. Start lays out every slot of the workout,
-    /// with your kept swaps in place, for the list to show; nothing is saved until
-    /// you start from there. Resume opens the one already going. `program` is the
+    /// with your kept swaps in place; nothing is saved until the session's own
+    /// `begin()`. Resume opens the one already going. `program` is the
     /// plan as it's written.
     func openSession(for card: TodayCard, program: Program, planVersionID: Int64?) async -> SessionStore? {
         guard let database else { return nil }

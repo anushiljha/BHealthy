@@ -17,9 +17,6 @@ for each lift. Finished, it joins the trail of past sessions on [the Train
 tab](train.md), drawn smaller there with one plant per superset. Below it is each lift
 with its weight for today.
 
-This look isn't built yet. Until it is, Today shows a card with the workout's
-supersets on a ribbon.
-
 ### The scene
 
 Edge to edge behind the status bar, under a sheet that rounds up over it, as on Home.

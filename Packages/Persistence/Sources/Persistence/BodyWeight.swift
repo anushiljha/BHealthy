@@ -53,6 +53,8 @@ public struct TodaySnapshot: Sendable, Equatable {
     public let settings: AppSettings
     public let finished: [StoredSession]
     public let open: StoredSession?
+    /// The open session with its order: which lifts wait, and when each set was logged.
+    public let live: LiveSession?
     /// By gym, then exercise.
     public let weightSteps: [String: [String: Double]]
     /// Plates or a pin where you picked one: by gym, then exercise.
@@ -66,10 +68,12 @@ public struct TodaySnapshot: Sendable, Equatable {
 extension AppDatabase {
     public func todaySnapshot() async throws -> TodaySnapshot {
         try await writer.read { db in
-            TodaySnapshot(
+            let open = try Self.openSession(db)
+            return TodaySnapshot(
                 settings: try Self.settings(db),
                 finished: try Self.finishedSessions(db),
-                open: try Self.openSession(db),
+                open: open,
+                live: try open.map { try Self.liveSession(db, id: $0.id) },
                 weightSteps: try Self.weightSteps(db),
                 machineLoads: try Self.machineLoads(db),
                 keptSwaps: try Self.keptSwaps(db),

@@ -17,6 +17,12 @@ public enum Plant: String, Sendable, CaseIterable {
     /// rooted at its middle and this far down.
     public static let canvas = 72.0
     public static let root = 68.0
+
+    /// How tall a plant stands once `share` of its lift's sets are over, 1 being
+    /// full grown. The first set already shows a plant, not a speck.
+    public static func height(at share: Double) -> Double {
+        0.35 + 0.65 * min(1, max(0, share))
+    }
 }
 
 /// A place on an island's turf where a plant, a stone or bare soil goes, in the
@@ -88,6 +94,27 @@ public enum FloatingIsle {
                 )
             }
         }
+    }
+
+    /// The spots of a whole workout on one island, one per lift in the workout's
+    /// order: a single row up to four, two rows past that. The front row stands in
+    /// the gaps of the back one, so no plant hides another.
+    public static func workout(_ lifts: Int) -> [IsleSpot] {
+        guard lifts > 0 else { return [] }
+        let bed = 108.0...228.0
+        let back = lifts <= 4 ? lifts : (lifts + 1) / 2
+        let front = lifts - back
+        // The turf curves away under the front row, so that one ends sooner.
+        let gap = min(34, (bed.upperBound - bed.lowerBound) / Double(max(1, back - 1)),
+                      (bed.upperBound - 8 - bed.lowerBound) / (Double(max(1, front)) - 0.5))
+        let wide = max(Double(back - 1), front > 0 ? Double(front) - 0.5 : 0) * gap
+        let left = bed.lowerBound + (bed.upperBound - bed.lowerBound - wide) / 2
+        guard front > 0 else {
+            return (0..<back).map { IsleSpot(x: left + gap * Double($0), y: $0.isMultiple(of: 2) ? 38 : 46, scale: 0.84) }
+        }
+        let scale = min(0.7, gap / 36)
+        return (0..<back).map { IsleSpot(x: left + gap * Double($0), y: 30, scale: scale) }
+            + (0..<front).map { IsleSpot(x: left + gap * (Double($0) + 0.5), y: 50, scale: scale) }
     }
 
     /// `count` spots at the same height, evenly apart but never far.

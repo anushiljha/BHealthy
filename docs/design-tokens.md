@@ -27,7 +27,7 @@ steps, not outlines.
 | `field` | Fills inside a surface: a switch's track, a held key of the number pad, ring tracks | `#EEF0F3` | `#423D38` |
 | `switchTrack`, `switchTrackOnSky` | Under Train's switch, which isn't on a card: on `page`, and on the trail's sky | `#E1E5EA`, white at 42% | `#423D38`, black at 24% |
 | `fieldTyping` | Behind a number while it is typed | `#E4F0DA` | `#3E4A2C` |
-| `track` | The preview braid's ribbon and empty medallion rings | `#CBD1D8` | `#544D46` |
+| `track` | Empty medallion rings, and the outline of what isn't done yet | `#CBD1D8` | `#544D46` |
 | `tickMajor` | Ruler ticks that carry a label | `#A3A9B1` | `#857D72` |
 | `tickMinor` | Ruler ticks between labels | `#D3D8DE` | `#4E4842` |
 | `ink` | Main text; the main button's fill | `#0B0B0C` | `#F7F3EC` |
@@ -142,7 +142,7 @@ Every text pair passes. `warn` on the light `page` passes with almost no margin,
 so it must not get lighter.
 
 `track` and the light `tickMajor` fall short of 3 : 1. Both are allowed because
-text beside them says the same thing: the preview braid's medallions carry their
+text beside them says the same thing: medallions carry their
 letters, and every major tick has a number under it. If either ever stands
 alone, it needs a darker value.
 
@@ -214,7 +214,7 @@ is not a token.
 | Token | Value | Used for |
 | --- | --- | --- |
 | `radius.field` | 12 | Text fields, the highlight behind a typed number, the weights of a pin stack |
-| `radius.card` | 24 | Cards: Today's workout card and body-weight row, the history chart and Recent list |
+| `radius.card` | 24 | Cards: the Train tab's tiles, the history chart and Recent list |
 | `radius.button` | 22 | Every button with a label: main, secondary, toggle and small (see Buttons) |
 | `radius.capsule` | half the height | Pills and bars: switches, the target chip, the tab bar, ruler marks |
 
@@ -247,7 +247,9 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.switchHeight` | 44 high, pill inset 4 | A `field` track and a `control` pill that glides: the gym switch, and Train's Exercises and Sessions switch |
 | `size.trainSwitch` | 220 wide | Train's switch, beside the tab's name |
 | `size.unitSwitch` | 112 wide | The same switch between lb and kg, beside the goal weight |
-| `size.previewRow`, `size.previewMedallion`, `size.previewRibbon` | 44 a row, 32, 5 | Today's preview braid: a row per superset, its medallion ringed 3 pt, and the ribbon through them |
+| `size.letterMedallion` | 32 | A workout's letter beside its name on the Train tab, ringed 3 pt |
+| `size.todayScene`, `size.todayIsle` | 404 high, 298 wide | Today's scene at its shortest, and its island. Both halve at the accessibility text sizes. `FloatingIsle.workout` says where the lifts stand |
+| `size.todayRow`, `size.todayLoad`, `size.todayPlant` | 50 at least, 36, 44 | A lift on Today's list, the drawing of what you load, and the plant that takes its place |
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
 | `size.mascotSlot` | 96 | The cat in an empty state, beside its duotone icon |
 | `size.mascotNote` | 64 | The cat on the question about rest alerts |
@@ -283,8 +285,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 ## Buttons
 
 A labelled button is a rounded rectangle (`radius.button`) that carries a small
-medallion at its leading edge, like the ones on Today's preview braid. The
-label sits left-aligned after it.
+medallion at its leading edge. The label sits left-aligned after it.
 
 | Kind | Height | Fill | Medallion | Used for |
 | --- | --- | --- | --- | --- |
@@ -347,7 +348,7 @@ specific to one element.
 | `calloutPop` | The session callout on the history chart | From 85% size and clear, 0.3 s with a little overshoot | Appears in place |
 | `hop` | The cat hopping up to its new step on Home, which brightens as it lands | 0.6 s, 18 pt high, with a squash at each end | Crossfade, no hop |
 | `bloom` | A new flower opening as the cat lands | `.bouncy(duration: 0.5, extraBounce: 0.1)` | Shown open |
-| `grow` | A plant coming up on the live session's island | `.bouncy(duration: 0.65, extraBounce: 0.15)`, from its root | Appears |
+| `grow` | A plant coming up on an island. After a workout, Today's new ones start one after another and are all up within a second | `.bouncy(duration: 0.65, extraBounce: 0.15)`, from its root | Appears |
 | `glide` | Islands moving between the sky and the middle | `.spring(duration: 0.65, bounce: 0.15)` | Crossfade |
 | `leap` | The cat, onto the island gliding in under it | 0.65 s, 54 pt high, a squash at each end | Stays put |
 | `reveal`, `settle` | The numbers either side of a turning plate or dumbbell | In over 0.16 s, ease-out; out with `.bouncy(duration: 0.34)` | Shown and hidden at once |

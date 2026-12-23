@@ -36,7 +36,7 @@ struct SessionWords {
         numbers(weight: weight, count: count, load: slot.exercise.load, kind: slot.live.target.kind)
     }
 
-    private func numbers(weight: Double, count: Int, load: Exercise.Load, kind: TargetKind) -> String {
+    func numbers(weight: Double, count: Int, load: Exercise.Load, kind: TargetKind) -> String {
         if load == .bodyweight && weight == 0 {
             return kind == .reps ? "\(count) reps" : self.count(count, kind)
         }
@@ -84,14 +84,21 @@ struct SessionWords {
 
     /// "3 × 6–8" or "2–3 × 30–45 s".
     func plan(_ slot: SessionSlot) -> String {
-        let target = slot.live.target
+        plan(sets: slot.live.plannedSets, target: slot.live.target)
+    }
+
+    func plan(sets: IntRange, target: Target) -> String {
         let count = target.kind == .reps ? range(target.range) : self.target(target)
-        return "\(range(slot.live.plannedSets)) × \(count)"
+        return "\(range(sets)) × \(count)"
     }
 
     /// "90 × 8, 90 × 8, 90 × 7".
     func logged(_ slot: SessionSlot) -> String {
-        slot.live.sets.map { numbers(weight: $0.weight, count: $0.count, slot: slot) }.joined(separator: ", ")
+        logged(slot.live.loggedSets, load: slot.exercise.load, kind: slot.live.target.kind)
+    }
+
+    func logged(_ sets: [LoggedSet], load: Exercise.Load, kind: TargetKind) -> String {
+        sets.map { numbers(weight: $0.weight, count: $0.count, load: load, kind: kind) }.joined(separator: ", ")
     }
 
     func setsLeft(_ count: Int) -> String {

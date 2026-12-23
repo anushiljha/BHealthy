@@ -117,7 +117,7 @@ the same sheet.
 | Turning on: something answers, but it isn't the program that keeps copies | Stays off | "There's no place for copies at that address" |
 
 Today says it one way, whatever the reason. While a finished workout is waiting after a
-try that failed, the done card adds "This workout is only on your phone · Try again". The
+try that failed, a finished day adds "This workout is only on your phone · Try again". The
 line goes by itself once the copy arrives, and never shows during a session.
 
 **The weekly reminder stays as it is.** A copy that arrives has left the phone, so it

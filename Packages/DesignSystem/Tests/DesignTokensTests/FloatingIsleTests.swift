@@ -31,6 +31,30 @@ struct FloatingIsleTests {
         }
     }
 
+    @Test("A whole workout's lifts share the turf, clear of the cat", arguments: 1...14)
+    func aWorkoutStaysOnTheTurf(lifts: Int) {
+        let spots = FloatingIsle.workout(lifts)
+        #expect(spots.count == lifts)
+        // The cat on Today's island reaches this far right of its feet.
+        #expect(spots.allSatisfy { reach($0) < 0.95 && $0.x > FloatingIsle.feet.x + 45 })
+        // Two rows at most, each from the left, with the front one in the back one's gaps.
+        let rows = lifts <= 4 ? [spots] : [Array(spots.prefix((lifts + 1) / 2)), Array(spots.dropFirst((lifts + 1) / 2))]
+        for row in rows {
+            #expect(zip(row, row.dropFirst()).allSatisfy { $1.x - $0.x >= 17 })
+        }
+        if rows.count == 2 {
+            #expect(rows[1].allSatisfy { spot in rows[0].allSatisfy { spot.y > $0.y && abs($0.x - spot.x) >= 8 } })
+        }
+    }
+
+    @Test func aPlantGrowsTallerWithEverySet() {
+        let heights = (0...4).map { Plant.height(at: Double($0) / 4) }
+        #expect(zip(heights, heights.dropFirst()).allSatisfy { $0 < $1 })
+        #expect(heights.first == 0.35 && heights.last == 1)
+        // A set too many, logged past the plan, grows no giant.
+        #expect(Plant.height(at: 1.5) == 1)
+    }
+
     @Test func aPairNeverGrowsTheSamePlant() {
         for lift in 0..<20 {
             #expect(Plant.forLift(lift) != Plant.forLift(lift + 1))

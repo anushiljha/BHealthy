@@ -81,7 +81,7 @@ struct TodayTests {
         // The session's own week type, not the calendar's easing-in week.
         #expect(today.week == (try week(1, "normal")))
         // Squats reached the top of 6–8 on every set; pulldowns didn't reach 12.
-        #expect(today.goingUp == [StepUp(exercise: "squat", change: 5)])
+        #expect(today.goingUp == [StepUp(exercise: "squat", weight: 105, change: 5)])
         #expect(today.next.rotationWorkout == "b")
     }
 
@@ -90,7 +90,7 @@ struct TodayTests {
             Issue.record("Expected the done-today card.")
             return
         }
-        #expect(today.goingUp == [StepUp(exercise: "squat", change: 2.5)])
+        #expect(today.goingUp == [StepUp(exercise: "squat", weight: 102.5, change: 2.5)])
     }
 
     @Test func goingUpCountsPlatesTheWayTheyWereLogged() throws {
@@ -99,7 +99,7 @@ struct TodayTests {
             Issue.record("Expected the done-today card.")
             return
         }
-        #expect(today.goingUp == [StepUp(exercise: "squat", change: 5)])
+        #expect(today.goingUp == [StepUp(exercise: "squat", weight: 95, change: 5)])
     }
 
     @Test func anAssistMachineGoesUpByTakingHelpAway() throws {
@@ -110,7 +110,7 @@ struct TodayTests {
             Issue.record("Expected the done-today card.")
             return
         }
-        #expect(today.goingUp == [StepUp(exercise: "assisted-pull-up", change: -5)])
+        #expect(today.goingUp == [StepUp(exercise: "assisted-pull-up", weight: 35, change: -5)])
     }
 
     @Test func nothingGoesUpWhenALighterWeekComesNext() throws {
@@ -164,14 +164,11 @@ struct TodayTests {
         #expect(workout.plannedSetCount == 1)
     }
 
-    @Test func aWorkoutsLetterAndShape() throws {
+    @Test func aWorkoutsLetter() throws {
         let program = try TestPlan.program()
         #expect(try #require(program.workout("a")).letter == "A")
         #expect(try #require(program.workout("home-a")).letter == "A")
         #expect(try #require(program.workout("upper")).letter == "U")
-        let a = try #require(program.workout("a"))
-        #expect(a.supersetCount == 1)
-        #expect(a.singleCount == 1)
         #expect(Workout.blockLetter(0) == "A")
         #expect(Workout.blockLetter(2) == "C")
     }

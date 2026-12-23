@@ -41,6 +41,8 @@ public enum Motion {
     /// A plant grows on the live session's island.
     public static var grow: Animation { .bouncy(duration: growDuration, extraBounce: 0.15) }
     public static let growDuration = 0.65
+    /// A finished workout's plants grow one after another, all within this long.
+    public static let growAllDuration = 1.0
     /// Islands move between the sky and the middle, while the cat leaps across.
     public static var glide: Animation { .spring(duration: glideDuration, bounce: 0.15) }
     public static let glideDuration = 0.65

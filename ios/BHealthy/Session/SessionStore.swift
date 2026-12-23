@@ -241,14 +241,7 @@ final class SessionStore: Identifiable {
         SetPosition(block: slot.live.block, slot: slot.live.slot, set: slot.live.sets.count + 1)
     }
 
-    /// The set logged last, by the clock.
-    var lastLogged: SetPosition? {
-        live.slots.flatMap { slot in
-            slot.sets.map { (at: $0.loggedAt, position: SetPosition(block: slot.block, slot: slot.slot, set: $0.number)) }
-        }
-        .max { $0.at < $1.at }?
-        .position
-    }
+    var lastLogged: SetPosition? { live.lastLogged }
 
     /// The lift you're at: the one whose next set is open, else the one that comes
     /// next. Nil once nothing is left.
