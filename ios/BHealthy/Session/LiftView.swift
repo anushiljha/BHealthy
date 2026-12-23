@@ -63,7 +63,7 @@ struct LiftView: View {
             }
         }
         .task {
-            guard !restAlertAsked, !store.isPast else { return }
+            guard !restAlertAsked, !store.isPast, !store.isAddedLater else { return }
             if await RestAlert.shouldAsk() {
                 isAskingForAlerts = true
             } else {

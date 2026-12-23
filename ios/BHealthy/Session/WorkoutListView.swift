@@ -111,7 +111,7 @@ struct WorkoutListView: View {
     @ViewBuilder
     private var headerLine: some View {
         if setsDone > 0 {
-            Text("\(counted(setsDone, "set", "sets")) done")
+            Text("\(counted(setsDone, "set", "sets")) done\(earlierDay.map { ", \($0)" } ?? "")")
                 .typeStyle(TypeScale.footnote)
                 .foregroundStyle(.skySoft)
         } else {
@@ -131,19 +131,28 @@ struct WorkoutListView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("At \(gym)")
-                    .accessibilityHint("Switches the gym for today")
+                    .accessibilityHint("Switches the gym for \(store.isAddedLater ? "this workout" : "today")")
                 } else {
                     Text(gym)
                         .typeStyle(TypeScale.body)
                         .frame(minHeight: Sizes.touch)
                 }
-                if let minutes = store.workout?.minutes {
+                if let earlierDay {
+                    Text(earlierDay)
+                        .typeStyle(TypeScale.footnote)
+                        .foregroundStyle(.skySoft)
+                } else if let minutes = store.workout?.minutes {
                     Text("\(minutes) min")
                         .typeStyle(TypeScale.footnote)
                         .foregroundStyle(.skySoft)
                 }
             }
         }
+    }
+
+    /// "Tue, Dec 22", on a workout being added for that day.
+    private var earlierDay: String? {
+        store.isAddedLater ? TodayWords.date(store.live.day) : nil
     }
 
     // MARK: The path

@@ -128,7 +128,8 @@ public struct SessionSummary: Sendable, Equatable {
     public let workout: String
     /// The gym's name, or nil at the plan's default gym.
     public let gym: String?
-    public let minutes: Int
+    /// How long it ran, or nil for one added on a later day, which nobody timed.
+    public let minutes: Int?
     public let sets: Int
     public let failedSets: Int
     /// The workout's blocks, in order.
@@ -146,7 +147,7 @@ public struct SessionSummary: Sendable, Equatable {
 extension Program {
     /// Sums up a finished session. This has to be the plan it was logged under,
     /// because a later one may have renamed or dropped its workout or gym.
-    public func summary(of session: LoggedSession, gym gymID: String, minutes: Int) -> SessionSummary {
+    public func summary(of session: LoggedSession, gym gymID: String, minutes: Int?) -> SessionSummary {
         let isDefaultGym = gymID == defaultGym?.id
         return SessionSummary(
             day: session.day,

@@ -16,10 +16,13 @@ public struct SessionStart: Sendable {
     public var pickedWeek: Bool
     public var slots: [PlannedSlot]
     public var startedAt: Date
+    /// Whether it was done on an earlier day, and is only being typed in now.
+    public var isAddedLater: Bool
 
     public init(
         planVersionID: Int64, day: Day, phase: String, rotationWorkout: String, workout: String,
-        gym: String, weekType: String, pickedWeek: Bool, slots: [PlannedSlot], startedAt: Date
+        gym: String, weekType: String, pickedWeek: Bool, slots: [PlannedSlot], startedAt: Date,
+        isAddedLater: Bool = false
     ) {
         self.planVersionID = planVersionID
         self.day = day
@@ -31,6 +34,7 @@ public struct SessionStart: Sendable {
         self.pickedWeek = pickedWeek
         self.slots = slots
         self.startedAt = startedAt
+        self.isAddedLater = isAddedLater
     }
 }
 
@@ -75,6 +79,9 @@ public struct LiveSession: Sendable, Equatable {
     public let startedAt: Date
     /// Nil while the session is open.
     public let finishedAt: Date?
+    /// Whether it was done on an earlier day than it was typed in. Nobody timed one,
+    /// so it has no minutes, no rests and no warm-up.
+    public let isAddedLater: Bool
     /// In workout order: by block, then slot.
     public let slots: [LiveSlot]
 
@@ -114,6 +121,7 @@ extension LiveSession {
             pickedWeek: start.pickedWeek,
             startedAt: start.startedAt,
             finishedAt: nil,
+            isAddedLater: start.isAddedLater,
             slots: start.slots.enumerated().map { index, slot in
                 LiveSlot(
                     id: Int64(index), block: slot.block, slot: slot.slot, exercise: slot.exercise,
@@ -199,12 +207,13 @@ extension AppDatabase {
             try db.execute(
                 sql: """
                     INSERT INTO session (plan_version_id, day, phase, rotation_workout, workout, gym,
-                                         week_type, picked_week, started_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                         week_type, picked_week, started_at, added_later)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                 arguments: [
                     start.planVersionID, start.day.description, start.phase, start.rotationWorkout,
                     start.workout, start.gym, start.weekType, start.pickedWeek ? 1 : 0, start.startedAt,
+                    start.isAddedLater ? 1 : 0,
                 ]
             )
             let sessionID = db.lastInsertedRowID
@@ -514,7 +523,7 @@ extension AppDatabase {
     static func liveSession(_ db: Database, id: Int64) throws -> LiveSession {
         guard let row = try Row.fetchOne(db, sql: """
             SELECT id, plan_version_id, day, phase, rotation_workout, workout, gym, week_type,
-                   picked_week, started_at, finished_at
+                   picked_week, started_at, finished_at, added_later
             FROM session WHERE id = ?
             """, arguments: [id]) else { throw SessionError.notFound }
 
@@ -580,6 +589,7 @@ extension AppDatabase {
             throw DatabaseError(message: "Session \(id) has the day \(dayText), which isn't a date.")
         }
         let picked: Int = row["picked_week"]
+        let addedLater: Int = row["added_later"]
         return LiveSession(
             id: id,
             planVersionID: row["plan_version_id"],
@@ -592,6 +602,7 @@ extension AppDatabase {
             pickedWeek: picked == 1,
             startedAt: row["started_at"],
             finishedAt: row["finished_at"],
+            isAddedLater: addedLater == 1,
             slots: slots
         )
     }

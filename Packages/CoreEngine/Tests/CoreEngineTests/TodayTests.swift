@@ -52,6 +52,22 @@ struct TodayTests {
         #expect(try card(history: history, open: open, on: monday.adding(days: 9)) == expected)
     }
 
+    @Test func anOpenSessionForAnEarlierDayIsInThatDaysWeek() throws {
+        let open = session(monday.adding(days: 13), "b")
+        let expected = TodayCard.sessionOpen(open, week: try week(2, "normal"))
+        #expect(try card(history: [topSession(monday)], open: open, on: monday.adding(days: 14)) == expected)
+    }
+
+    @Test func aSecondWorkoutInADayIsTheOneThatShows() throws {
+        let second = session(monday, "c")
+        guard case .doneToday(let today) = try card(history: [topSession(monday), second], on: monday) else {
+            Issue.record("Expected the done-today card.")
+            return
+        }
+        #expect(today.session == second)
+        #expect(today.next.rotationWorkout == "b")
+    }
+
     @Test func aGymsSubstituteIsWhatStarts() throws {
         guard case .ready(let next) = try card(on: monday, gym: "home") else {
             Issue.record("Expected the ready card.")

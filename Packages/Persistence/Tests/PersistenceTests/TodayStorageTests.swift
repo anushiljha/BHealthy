@@ -100,6 +100,11 @@ struct TodayStorageTests {
         #expect(open.logged.rotationWorkout == "c")
     }
 
+    /// When a day begins, taking the test's phone to be on UTC.
+    func midnight(_ text: String) throws -> Date {
+        try #require(ISO8601DateFormatter().date(from: "\(text)T00:00:00Z"))
+    }
+
     @Test func aSessionLeftOpenOnAnEarlierDayIsSavedAtItsLastSet() async throws {
         try await addSession(id: 1, day: "2026-12-17", finished: nil)
         try await database.writer.write { db in
@@ -110,7 +115,7 @@ struct TodayStorageTests {
                 """)
         }
 
-        #expect(try await database.settleOpenSession(before: try day("2026-12-18")))
+        #expect(try await database.settleOpenSession(startedBefore: try midnight("2026-12-18")))
         let row = try database.writer.read { db in
             try Row.fetchOne(db, sql: "SELECT day, finished_at FROM session WHERE id = 1")
         }
@@ -126,7 +131,7 @@ struct TodayStorageTests {
             try db.execute(sql: "INSERT INTO session_exercise VALUES (10, 1, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3, NULL, 0, 0)")
         }
 
-        #expect(try await database.settleOpenSession(before: try day("2026-12-18")))
+        #expect(try await database.settleOpenSession(startedBefore: try midnight("2026-12-18")))
         let counts = try await database.writer.read { db in
             (try Int.fetchOne(db, sql: "SELECT count(*) FROM session"),
              try Int.fetchOne(db, sql: "SELECT count(*) FROM session_exercise"))
@@ -137,8 +142,18 @@ struct TodayStorageTests {
 
     @Test func todaysOpenSessionStaysOpen() async throws {
         try await addSession(id: 1, day: "2026-12-18", finished: nil)
-        #expect(try await database.settleOpenSession(before: try day("2026-12-18")) == false)
+        #expect(try await database.settleOpenSession(startedBefore: try midnight("2026-12-18")) == false)
         #expect(try await database.openSession()?.id == 1)
+    }
+
+    @Test func aSessionBeingAddedForAnEarlierDayStaysOpen() async throws {
+        try await addSession(id: 1, day: "2026-12-16", finished: nil)
+        try await database.writer.write { db in
+            try db.execute(sql: "UPDATE session SET started_at = '2026-12-18 17:00:00.000', added_later = 1")
+        }
+        #expect(try await database.settleOpenSession(startedBefore: try midnight("2026-12-18")) == false)
+        #expect(try await database.openSession()?.isAddedLater == true)
+        #expect(try await database.settleOpenSession(startedBefore: try midnight("2026-12-19")))
     }
 
     // MARK: Settings
@@ -185,22 +200,27 @@ struct TodayStorageTests {
 
     // MARK: Body weight
 
-    @Test func bodyWeightIsOneEntryPerDay() async throws {
+    @Test func aDayKeepsEveryWeighInUntilItsRemoved() async throws {
         let thursday = try day("2026-12-17")
         let friday = try day("2026-12-18")
         let morning = Date(timeIntervalSince1970: 1_797_580_800)
-        #expect(try await database.latestBodyWeight() == nil)
+        #expect(try await database.todaySnapshot().latestBodyWeight == nil)
 
-        try await database.logBodyWeight(171.4, on: thursday, at: morning)
         try await database.logBodyWeight(170.8, on: friday, at: morning + 86_400)
         try await database.logBodyWeight(170.6, on: friday, at: morning + 90_000)
+        // Added last, for the day before.
+        try await database.logBodyWeight(171.4, on: thursday, at: morning + 93_600)
 
-        let latest = try #require(try await database.latestBodyWeight())
-        #expect(latest.day == friday)
-        #expect(latest.pounds == 170.6)
+        let weights = try await database.todaySnapshot().bodyWeights
+        #expect(weights.map(\.pounds) == [171.4, 170.8, 170.6])
+        #expect(weights.map(\.day) == [thursday, friday, friday])
+        let latest = try #require(weights.last)
         #expect(latest.loggedAt == morning + 90_000)
-        let entries = try await database.writer.read { db in try Int.fetchOne(db, sql: "SELECT count(*) FROM body_weight") }
-        #expect(entries == 2)
+
+        try await database.removeBodyWeight(latest.id)
+        let left = try await database.todaySnapshot()
+        #expect(left.weighIns.map(\.pounds) == [171.4, 170.8])
+        #expect(left.latestBodyWeight?.pounds == 170.8)
     }
 
     @Test func theSnapshotHoldsEveryPiece() async throws {

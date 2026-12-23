@@ -16,6 +16,8 @@ struct TodaySheet: View {
     var openHistory: (HistoryLink) -> Void = { _ in }
     /// Opens today's finished session.
     var seeSession: () -> Void = {}
+    /// Opens the choice of any workout for any day.
+    var pickAnother: () -> Void = {}
     /// Shown once the workout is done and a backup is overdue.
     var backupReminder: BackupReminder?
     var backUp: () -> Void = {}
@@ -33,6 +35,7 @@ struct TodaySheet: View {
                 let words = TodayWords(program: program, today: model.today)
                 VStack(alignment: .leading, spacing: Space.s) {
                     button(card, words)
+                    anotherLine(card)
                 }
                 ZStack(alignment: .top) {
                     under(card, words)
@@ -88,6 +91,24 @@ struct TodaySheet: View {
                 )
                 .disabled(isSendingCopy)
             }
+        }
+    }
+
+    /// A quiet way to any other workout or day. An open session comes first, since only
+    /// one can be open.
+    @ViewBuilder
+    private func anotherLine(_ card: TodayCard) -> some View {
+        if case .sessionOpen = card {
+            EmptyView()
+        } else {
+            Button(action: pickAnother) {
+                Text("Another workout or day")
+                    .typeStyle(TypeScale.callout)
+                    .foregroundStyle(.accentText)
+                    .frame(maxWidth: .infinity, minHeight: Sizes.touch)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 

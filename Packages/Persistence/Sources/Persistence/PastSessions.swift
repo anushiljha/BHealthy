@@ -35,8 +35,9 @@ public struct ReopenedSession: Sendable {
 }
 
 extension StoredSession {
-    /// How long it ran, in whole minutes and at least one. Nil while it's open.
-    public var minutes: Int? { Self.minutes(from: startedAt, to: finishedAt) }
+    /// How long it ran, in whole minutes and at least one. Nil while it's open, and
+    /// for one added later: that's how long the typing took.
+    public var minutes: Int? { isAddedLater ? nil : Self.minutes(from: startedAt, to: finishedAt) }
 
     static func minutes(from start: Date, to finish: Date?) -> Int? {
         finish.map { max(1, Int(($0.timeIntervalSince(start) / 60).rounded())) }
@@ -45,7 +46,7 @@ extension StoredSession {
 
 extension LiveSession {
     /// How long it ran, as `StoredSession` counts it.
-    public var minutes: Int? { StoredSession.minutes(from: startedAt, to: finishedAt) }
+    public var minutes: Int? { isAddedLater ? nil : StoredSession.minutes(from: startedAt, to: finishedAt) }
 }
 
 extension AppDatabase {
@@ -105,12 +106,14 @@ extension AppDatabase {
             }
 
             func past(_ session: StoredSession) throws -> PastSession {
-                guard let version = versions[session.id], let minutes = session.minutes else {
+                guard let version = versions[session.id] else {
                     throw DatabaseError(message: "Session \(session.id) isn't finished.")
                 }
                 return PastSession(
                     id: session.id,
-                    summary: try program(version).summary(of: session.logged, gym: session.gym, minutes: minutes),
+                    summary: try program(version).summary(
+                        of: session.logged, gym: session.gym, minutes: session.minutes
+                    ),
                     deletedAt: deletedAt[session.id]
                 )
             }

@@ -91,9 +91,11 @@ struct HomeView: View {
             settle(cue, model: model)
         }
         .sheet(isPresented: $isLoggingWeight) {
-            BodyWeightSheet(startingAt: store.snapshot?.latestBodyWeight?.pounds, in: weightUnit) { pounds in
-                Task { await store.logBodyWeight(pounds) }
-            }
+            BodyWeightSheet(
+                entries: store.snapshot?.bodyWeights ?? [], today: store.today, in: weightUnit,
+                save: { pounds, day in Task { await store.logBodyWeight(pounds, on: day) } },
+                remove: { id in Task { await store.removeBodyWeight(id) } }
+            )
         }
         .fullScreenCover(item: $session, onDismiss: {
             Task {

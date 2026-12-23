@@ -27,6 +27,39 @@ struct RotationTests {
         #expect(try upNext(after: [session(monday, "c")], on: monday.adding(days: 2)).rotationWorkout == "a")
     }
 
+    @Test func bringsBackAWorkoutThatWasJumpedOver() throws {
+        func next(after entries: [String]) throws -> String {
+            let history = entries.enumerated().map { session(monday.adding(days: 2 * $0.offset), $0.element) }
+            return try upNext(after: history, on: monday.adding(days: 2 * entries.count)).rotationWorkout
+        }
+        #expect(try next(after: ["a", "c"]) == "b")
+        #expect(try next(after: ["a", "c", "b"]) == "a")
+        // Starting in the middle goes on from there.
+        #expect(try next(after: ["b"]) == "c")
+        #expect(try next(after: ["b", "c"]) == "a")
+        // The same one twice doesn't push the others back.
+        #expect(try next(after: ["a", "a"]) == "b")
+        #expect(try next(after: ["a", "b", "a"]) == "c")
+        #expect(try next(after: ["a", "b", "c", "a", "b"]) == "c")
+    }
+
+    @Test func aWorkoutAddedLaterCountsOnItsOwnDay() throws {
+        let jumped = [session(monday, "a"), session(monday.adding(days: 2), "c")]
+        #expect(try upNext(after: jumped, on: monday.adding(days: 3)).rotationWorkout == "b")
+        let filledIn = [jumped[0], session(monday.adding(days: 1), "b"), jumped[1]]
+        #expect(try upNext(after: filledIn, on: monday.adding(days: 3)).rotationWorkout == "a")
+    }
+
+    @Test func startingOverAfterABreakForgetsWhatCameBefore() throws {
+        let before = [session(monday, "a"), session(monday.adding(days: 2), "b")]
+        let back = monday.adding(days: 14)
+        // C has waited longest, but starting over at A means B is next.
+        let startedOver = before + [session(back, "a")]
+        #expect(try upNext(after: startedOver, on: back.adding(days: 2)).rotationWorkout == "b")
+        let carriedOn = before + [session(back, "c")]
+        #expect(try upNext(after: carriedOn, on: back.adding(days: 2)).rotationWorkout == "a")
+    }
+
     @Test func runsTheGymsSubstituteAndCountsItAsTheEntryItReplaced() throws {
         let atHome = try upNext(after: [], on: monday, gym: "home")
         #expect(atHome.rotationWorkout == "a")

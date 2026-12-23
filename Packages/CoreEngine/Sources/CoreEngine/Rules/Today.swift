@@ -105,7 +105,9 @@ extension RulesEngine {
         let week = planWeek(on: input.today, history: counted, pick: input.pick)
 
         if let open = input.openSession {
-            return .sessionOpen(open, week: self.week(of: open, number: week.number, otherwise: week.type))
+            // One for an earlier day falls in that day's week.
+            let number = weekNumber(on: open.day, history: counted)
+            return .sessionOpen(open, week: self.week(of: open, number: number, otherwise: week.type))
         }
 
         let next = nextWorkout(in: input.phase, at: input.gym, history: counted, today: input.today)

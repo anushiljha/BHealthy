@@ -28,14 +28,14 @@ struct PlanSourceTests {
             """
         func rows() throws -> [Row] {
             try queue.read { db in
-                try Row.fetchAll(db, sql: before) + Row.fetchAll(db, sql: "SELECT * FROM body_weight")
+                try Row.fetchAll(db, sql: before) + Row.fetchAll(db, sql: "SELECT day, pounds, logged_at FROM body_weight")
             }
         }
         let old = try rows()
         #expect(old.count == 2)
         let database = try AppDatabase(queue)
         #expect(try rows() == old)
-        #expect(try database.completedMigrations() == ["v1", "v2", "v3", "v4", "v5"])
+        #expect(try database.completedMigrations() == ["v1", "v2", "v3", "v4", "v5", "v6"])
         let empty = try queue.read { db in
             try Bool.fetchOne(db, sql: """
                 SELECT plan_url IS NULL AND plan_checked_at IS NULL AND plan_digest IS NULL FROM settings

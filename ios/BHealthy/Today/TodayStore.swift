@@ -30,7 +30,7 @@ final class TodayStore {
         today = Day.on(.now)
         guard let database else { return }
         do {
-            try await database.settleOpenSession(before: today)
+            try await database.settleOpenSession(startedBefore: Calendar.current.startOfDay(for: .now))
             try await database.removeOldDeletedSessions(at: .now)
             snapshot = try await database.todaySnapshot()
             problem = nil
@@ -73,6 +73,11 @@ final class TodayStore {
 
     func card(for program: Program) -> TodayCard {
         RulesEngine(program: program).today(input(for: program))
+    }
+
+    /// The phase's workouts as they'd start on `day`, to pick one by hand.
+    func choices(on day: Day, program: Program) -> [WorkoutChoice] {
+        RulesEngine(program: program).workoutChoices(on: day, input(for: program))
     }
 
     private var lastSession: StoredSession? {
@@ -152,40 +157,73 @@ final class TodayStore {
     /// `begin()`. Resume opens the one already going. `program` is the
     /// plan as it's written.
     func openSession(for card: TodayCard, program: Program, planVersionID: Int64?) async -> SessionStore? {
+        await opening { database, now in
+            guard case .ready(let next) = card else {
+                return try await SessionStore.load(database: database, program: program)
+            }
+            return layOut(
+                next, on: today, at: gym(in: program), from: now, program: program, planVersionID: planVersionID,
+                in: database
+            )
+        }
+    }
+
+    /// Lays out a workout picked by hand, whatever Today's card says.
+    func openSession(for picked: PickedWorkout, program: Program, planVersionID: Int64?) async -> SessionStore? {
+        await opening { database, now in
+            let day = picked.earlierDay ?? today
+            var input = self.input(for: program)
+            if let gym = picked.gym.flatMap({ program.gym($0) }) { input.gym = gym }
+            let next = RulesEngine(program: program).upNext(picked.rotationWorkout, on: day, input)
+            return layOut(
+                next, on: day, at: input.gym, from: now, program: program, planVersionID: planVersionID, in: database
+            )
+        }
+    }
+
+    /// Reads the log again, then opens a session from it.
+    private func opening(_ open: (AppDatabase, TodaySnapshot) async throws -> SessionStore?) async -> SessionStore? {
         guard let database else { return nil }
         do {
             let now = try await database.todaySnapshot()
             snapshot = now
             problem = nil
-            guard case .ready(let next) = card else {
-                return try await SessionStore.load(database: database, program: program)
-            }
-            let gym = self.gym(in: program).id
-            let plan = program.applying(keptSwaps: now.keptSwaps, gym: gym)
-            guard let planVersionID, let workout = plan.workout(next.workout) else { return nil }
-            return SessionStore(
-                starting: SessionStart(
-                    planVersionID: planVersionID,
-                    day: today,
-                    phase: phase(in: program).id,
-                    rotationWorkout: next.rotationWorkout,
-                    workout: next.workout,
-                    gym: gym,
-                    weekType: next.week.type.id,
-                    pickedWeek: next.week.isPicked,
-                    slots: Self.slots(of: workout, in: plan, week: next.week, loads: now.machineLoads[gym] ?? [:]),
-                    startedAt: .now
-                ),
-                program: program,
-                database: database,
-                history: now.finished.map(\.logged),
-                steps: now.weightSteps[gym] ?? [:],
-                loads: now.machineLoads[gym] ?? [:]
-            )
+            return try await open(database, now)
         } catch {
             problem = "The session didn't open: \(error.localizedDescription)"
             return nil
         }
+    }
+
+    /// `next` as a session on `day` at `gym`. Its weights come from what was done by
+    /// then, so one added later is suggested what it would have been that day.
+    private func layOut(
+        _ next: UpNext, on day: Day, at gym: Gym, from now: TodaySnapshot, program: Program, planVersionID: Int64?,
+        in database: AppDatabase
+    ) -> SessionStore? {
+        let plan = program.applying(keptSwaps: now.keptSwaps, gym: gym.id)
+        let loads = now.machineLoads[gym.id] ?? [:]
+        guard let planVersionID, let workout = plan.workout(next.workout) else { return nil }
+        return SessionStore(
+            starting: SessionStart(
+                planVersionID: planVersionID,
+                day: day,
+                phase: phase(in: program).id,
+                rotationWorkout: next.rotationWorkout,
+                workout: next.workout,
+                gym: gym.id,
+                weekType: next.week.type.id,
+                pickedWeek: next.week.isPicked,
+                slots: Self.slots(of: workout, in: plan, week: next.week, loads: loads),
+                startedAt: .now,
+                isAddedLater: day < today
+            ),
+            program: program,
+            database: database,
+            history: now.finished.map(\.logged).filter { $0.day <= day },
+            steps: now.weightSteps[gym.id] ?? [:],
+            loads: loads
+        )
     }
 
     /// Opens the session already going, for a tap on the Lock Screen. One from an
@@ -221,9 +259,15 @@ final class TodayStore {
         }
     }
 
-    func logBodyWeight(_ pounds: Double) async {
+    func logBodyWeight(_ pounds: Double, on day: Day) async {
         await save { database in
-            try await database.logBodyWeight(pounds, on: self.today, at: .now)
+            try await database.logBodyWeight(pounds, on: day, at: .now)
+        }
+    }
+
+    func removeBodyWeight(_ id: Int64) async {
+        await save { database in
+            try await database.removeBodyWeight(id)
         }
     }
 

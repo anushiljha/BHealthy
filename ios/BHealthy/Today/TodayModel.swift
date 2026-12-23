@@ -97,7 +97,7 @@ struct TodayModel {
                         load: engine.todaysLoad(
                             for: exercise, target: entry.target, week: week,
                             step: input.steps[exercise.id] ?? exercise.defaultStep, loadedWith: entry.loadedWith,
-                            after: entry.sets, history: input.history
+                            after: entry.sets, history: input.history.filter { $0.day <= session.day }
                         ),
                         logged: entry.sets,
                         state: states.indices.contains(number) ? states[number] : entry.state

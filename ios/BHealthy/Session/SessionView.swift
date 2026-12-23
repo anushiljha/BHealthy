@@ -88,13 +88,19 @@ struct SessionView: View {
     }
 
     /// The plan's next gym, for the day, as Today's switch picks it. The list is
-    /// laid out again, since each gym has its own workouts, weights and swaps.
+    /// laid out again, since each gym has its own workouts, weights and swaps. A
+    /// workout added for an earlier day keeps its gym to itself.
     private func switchGym() {
         guard let gyms = plans.program?.gyms,
               let now = gyms.firstIndex(where: { $0.id == flow.store.live.gym })
         else { return }
+        let next = gyms[(now + 1) % gyms.count]
         Task {
-            await today.pickGym(gyms[(now + 1) % gyms.count])
+            if flow.picked?.earlierDay != nil {
+                flow.picked?.gym = next.id
+            } else {
+                await today.pickGym(next)
+            }
             await layOutAgain()
         }
     }
@@ -103,15 +109,19 @@ struct SessionView: View {
     /// plan or day.
     private func layOutAgain() async {
         guard !flow.store.isStarted else { return }
-        guard let program = plans.program,
-              let store = await today.openSession(
-                for: today.card(for: program), program: program, planVersionID: plans.stored?.id
-              )
-        else {
+        guard let program = plans.program, let store = await laidOut(program) else {
             dismiss()
             return
         }
         flow.replace(with: store)
+    }
+
+    private func laidOut(_ program: Program) async -> SessionStore? {
+        let version = plans.stored?.id
+        guard let picked = flow.picked else {
+            return await today.openSession(for: today.card(for: program), program: program, planVersionID: version)
+        }
+        return await today.openSession(for: picked, program: program, planVersionID: version)
     }
 }
 

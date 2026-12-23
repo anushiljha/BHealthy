@@ -17,6 +17,9 @@ struct TodayView: View {
     @State private var history: HistoryLink?
     /// Today's finished session, opened to look over or fix.
     @State private var pastSession: PastSessionLink?
+    @State private var isPicking = false
+    /// What was picked on that sheet, opened once it's out of the way.
+    @State private var picked: PickedWorkout?
     /// A session is opening, so a second tap on the button does nothing.
     @State private var isOpening = false
     @State private var isVisible = false
@@ -47,6 +50,19 @@ struct TodayView: View {
                 .navigationDestination(item: $pastSession) { link in
                     PastSessionView(link)
                 }
+        }
+        .sheet(isPresented: $isPicking, onDismiss: startPicked) {
+            if let program = plans.program {
+                PickWorkoutSheet(
+                    words: TodayWords(program: program, today: store.today),
+                    trained: Set(store.snapshot?.finished.map(\.logged.day) ?? []),
+                    choices: { store.choices(on: $0, program: program) },
+                    pick: {
+                        picked = $0
+                        isPicking = false
+                    }
+                )
+            }
         }
         .fullScreenCover(item: $session, onDismiss: {
             Task {
@@ -106,6 +122,7 @@ struct TodayView: View {
                 setPickedWeek: setPickedWeek,
                 openHistory: { history = $0 },
                 seeSession: { pastSession = store.finishedToday.map { PastSessionLink(id: $0.id) } },
+                pickAnother: { isPicking = true },
                 backupReminder: BackupReminder.due(
                     lastBackup: backup.lastBackupAt.map { Day.on($0) },
                     firstSession: store.snapshot?.finished.first?.logged.day,
@@ -166,6 +183,19 @@ struct TodayView: View {
             let flow = SessionFlow(store: opened)
             if case .ready = card { await flow.carryOn() }
             session = flow
+        }
+    }
+
+    /// Opens the whole-workout list for what was picked, since Today doesn't show its
+    /// lifts. Nothing is saved until it's started.
+    private func startPicked() {
+        guard let picked, !isOpening, let program = plans.program else { return }
+        self.picked = nil
+        isOpening = true
+        Task {
+            defer { isOpening = false }
+            session = await store.openSession(for: picked, program: program, planVersionID: plans.stored?.id)
+                .map { SessionFlow(store: $0, picked: picked) }
         }
     }
 

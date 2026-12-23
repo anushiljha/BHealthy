@@ -107,7 +107,7 @@ struct PlanImportTests {
 
         let saved = try await AppDatabase.open(in: folder).importPlan(sample, at: imported)
         let reopened = try AppDatabase.open(in: folder)
-        #expect(try reopened.completedMigrations() == ["v1", "v2", "v3", "v4", "v5"])
+        #expect(try reopened.completedMigrations() == ["v1", "v2", "v3", "v4", "v5", "v6"])
         #expect(try await reopened.currentPlan() == saved)
     }
 
