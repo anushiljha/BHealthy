@@ -210,8 +210,11 @@ final class AutomaticBackupStore {
             defer { try? FileManager.default.removeItem(at: file) }
             do {
                 try await offer.computer.read(offer.copy.name, into: file)
+            } catch BackupComputer.Problem.noAnswer {
+                problem = Self.explained(.noAnswer)
+                return
             } catch {
-                problem = error == .noAnswer ? Self.explained(error) : "That copy couldn't be read. It's still on your computer."
+                problem = "That copy couldn't be read. It's still on your computer."
                 return
             }
             switch await backup.review(of: file) {
