@@ -249,8 +249,8 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.unitSwitch` | 112 wide | The same switch between lb and kg, beside the goal weight |
 | `size.previewRow`, `size.previewMedallion`, `size.previewRibbon` | 44 a row, 32, 5 | Today's preview braid: a row per superset, its medallion ringed 3 pt, and the ribbon through them |
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
-| `size.mascotSlot` | 96 | The mascot in an empty state, beside its duotone icon. An empty circle in `field` until the art exists |
-| `size.mascotNote` | 64 | The mascot beside the live session's two-line note |
+| `size.mascotSlot` | 96 | The cat in an empty state, beside its duotone icon |
+| `size.mascotNote` | 64 | The cat on the question about rest alerts |
 | `size.scene` | 440 | Home's scene at its shortest, under a sheet with a 32 pt corner |
 | `size.detailButton` | 64 | A main or secondary button with a second line |
 | `size.listIsle`, `size.listRow`, `size.listCat` | 112 wide, 104 high, 42 | The whole-workout list: an island, the least its row takes, and the cat on it |
@@ -277,7 +277,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.climbTile`, `size.nudgeTile`, `size.weightTile` | 152, 112, 148 | Home's tiles |
 | `size.historyBead` | 18 on the chart and in Recent, down to 6 as the chart crowds; 24 for a final set in Recent | Ring 2.5 pt wide |
 | `size.icon` | 20 | An icon in a button medallion, a row or a header |
-| `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's mascot slot |
+| `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's cat |
 | `size.tabIcon` | 24 | An icon in the tab bar: regular, or fill for the selected tab |
 
 ## Buttons
@@ -311,7 +311,7 @@ weights:
 | --- | --- |
 | Regular | Icons in buttons, rows and headers |
 | Fill | The selected tab, and a toggle while it's on |
-| Duotone | Larger icons in empty states, beside the mascot slot |
+| Duotone | Larger icons in empty states, beside the cat |
 
 Only the icons the app uses are added, as SVGs in the asset catalog drawn as
 template images, with Phosphor's license notice. Views reach them through one

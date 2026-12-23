@@ -19,17 +19,46 @@ struct ExerciseTiles: View {
     /// The folded groups opened, by name.
     @State private var unfolded: Set<String> = []
 
+    /// One line of the list. They're all in one row of views, each with a name of its
+    /// own: the list is drawn as it scrolls, and lines named alike would swap places.
+    private enum Line: Identifiable {
+        case title(workout: String)
+        case fold(name: String, count: Int)
+        case tiles([ExerciseRow])
+
+        var id: String {
+            switch self {
+            case .title(let workout): "title \(workout)"
+            case .fold(let name, _): "fold \(name)"
+            // An exercise is in the list once.
+            case .tiles(let rows): "tiles \(rows.first?.exercise ?? "")"
+            }
+        }
+    }
+
+    /// Two tiles to a line, or one at the accessibility text sizes.
+    private var lines: [Line] {
+        let across = typeSize.isAccessibilitySize ? 1 : 2
+        return groups.flatMap { group -> [Line] in
+            let tiles = stride(from: 0, to: group.rows.count, by: across).map { start in
+                Line.tiles(Array(group.rows[start..<min(start + across, group.rows.count)]))
+            }
+            if let workout = group.workout, phase.rotation.contains(workout) {
+                return [.title(workout: workout)] + tiles
+            }
+            let name = group.workout.map(self.name) ?? "No longer in your plan"
+            return [.fold(name: name, count: group.rows.count)] + (unfolded.contains(name) ? tiles : [])
+        }
+    }
+
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.m) {
-                ForEach(groups, id: \.workout) { group in
-                    if let workout = group.workout, phase.rotation.contains(workout) {
-                        title(workout)
-                        tiles(group.rows)
-                    } else {
-                        let heading = group.workout.map(name) ?? "No longer in your plan"
-                        fold(heading, count: group.rows.count)
-                        if unfolded.contains(heading) { tiles(group.rows) }
+                ForEach(lines) { line in
+                    switch line {
+                    case .title(let workout): title(workout)
+                    case .fold(let name, let count): fold(name, count: count)
+                    case .tiles(let rows): tiles(rows)
                     }
                 }
             }
@@ -90,22 +119,13 @@ struct ExerciseTiles: View {
         .accessibilityValue(isOpen ? "Open" : "Folded")
     }
 
-    /// Two to a row, or one at the accessibility text sizes. The two of a row are as
-    /// high as the higher one.
+    /// Side by side, as high as the higher one. One left over keeps to its half.
     private func tiles(_ rows: [ExerciseRow]) -> some View {
-        let across = typeSize.isAccessibilitySize ? 1 : 2
-        return ForEach(Array(stride(from: 0, to: rows.count, by: across)), id: \.self) { start in
-            HStack(spacing: Space.m) {
-                ForEach(start..<start + across, id: \.self) { index in
-                    if index < rows.count {
-                        tile(rows[index])
-                    } else {
-                        Color.clear
-                    }
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: Space.m) {
+            ForEach(rows, id: \.exercise) { tile($0) }
+            if rows.count == 1, !typeSize.isAccessibilitySize { Color.clear }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -234,7 +254,11 @@ private struct TileLoad: View {
                         .offset(y: 0.17 * size)
                 } else {
                     WeightPicture(drawing: drawing, size: size)
-                    number(pounds(latest.weight), TypeScale.timer, .onIron, room: drawing == .pin ? 0.72 : 0.78)
+                    // The pinned weight is only a third as high as a plate.
+                    number(
+                        pounds(latest.weight), drawing == .pin ? TypeScale.headline : TypeScale.timer, .onIron,
+                        room: drawing == .pin ? 0.72 : 0.78
+                    )
                 }
             } else {
                 let dots = StrokeStyle(lineWidth: Space.xxs, lineCap: .round, dash: [0, 5.5])

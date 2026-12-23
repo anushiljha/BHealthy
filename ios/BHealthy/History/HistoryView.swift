@@ -221,12 +221,11 @@ struct HistoryPage: View {
 
     // MARK: Nothing yet
 
-    /// A target never used: dashed stairs to come, with the mascot's place at
-    /// their foot.
+    /// A target never used: dashed stairs to come, with the cat at their foot.
     private var empty: some View {
         VStack(spacing: Space.xl) {
             HStack(alignment: .bottom, spacing: Space.s) {
-                MascotSlot()
+                Mascot(pose: .idle, width: Sizes.mascotSlot)
                 StairsToCome()
                     .stroke(.track, style: StrokeStyle(
                         lineWidth: Sizes.ring, lineCap: .round, lineJoin: .round,

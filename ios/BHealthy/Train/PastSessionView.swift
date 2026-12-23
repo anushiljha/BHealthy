@@ -113,7 +113,7 @@ private struct PastSessionList: View {
                 .padding(.vertical, Space.l)
             }
             .scrollIndicators(.hidden)
-            .fadedEdges()
+            .fadedEdges(overButton: false)
         }
     }
 

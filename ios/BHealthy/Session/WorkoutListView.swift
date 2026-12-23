@@ -292,15 +292,19 @@ struct WorkoutListView: View {
 }
 
 extension View {
-    /// Rows fade out under a header and over a button instead of being cut.
-    func fadedEdges() -> some View {
+    /// Rows fade out under a header, and over a button if there is one, instead of
+    /// being cut. Without one they run on to the bottom of the screen.
+    func fadedEdges(overButton: Bool = true) -> some View {
         mask {
             VStack(spacing: 0) {
                 LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
                     .frame(height: Space.s)
                 Rectangle()
-                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: Space.xl)
+                    .ignoresSafeArea(edges: overButton ? [] : .bottom)
+                if overButton {
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: Space.xl)
+                }
             }
         }
     }

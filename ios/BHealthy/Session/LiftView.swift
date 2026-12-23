@@ -99,7 +99,7 @@ private struct RestAlertQuestion: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
             HStack(alignment: .bottom, spacing: Space.m) {
-                MascotSlot(size: Sizes.mascotNote)
+                Mascot(pose: .waving, width: Sizes.mascotNote)
                 Icon.rest.image()
                     .resizable()
                     .frame(width: Sizes.icon, height: Sizes.icon)

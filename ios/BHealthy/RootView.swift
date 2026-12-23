@@ -48,7 +48,7 @@ struct RootView: View {
             Color.page.ignoresSafeArea()
         case .failed(let message):
             VStack(alignment: .leading, spacing: Space.l) {
-                MascotSlot()
+                Mascot(pose: .umbrella, width: Sizes.mascotSlot)
                 Text(message)
                     .typeStyle(TypeScale.body)
             }
