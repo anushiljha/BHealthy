@@ -115,7 +115,8 @@ adds and drops nothing, so without it the sheet would say nothing had happened.
 - Who can read the plan is decided by the private network, not by the app. The
   address is no secret to rely on, and must never be opened to the internet.
 - A plan file never carries Health data, and logs never leave the phone this way.
-  The link is one way: the phone only reads.
+  The link is one way: the phone only reads. Sending copies of the log is separate,
+  and off until you turn it on; see [Automatic backups](automatic-backups.md).
 
 ## Data
 
@@ -146,7 +147,7 @@ today. Every version stays stored, as now.
 
 - Going back to an earlier plan in the app. Publishing the old file again does it.
 - Editing the plan on the phone.
-- Sending logs to the computer. The backup file still does that.
+- Sending logs to the computer. [Automatic backups](automatic-backups.md) do that.
 - Updates while the app is closed, and notifications about them.
 
 ## Done when

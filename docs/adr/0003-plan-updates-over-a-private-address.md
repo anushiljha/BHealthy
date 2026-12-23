@@ -15,7 +15,9 @@ something small and one-way.
   each time it opens. It's off until then.
 - **The address belongs to a private network** that only your own devices can
   reach, such as Tailscale Serve sharing a folder with one file in it.
-- **The app only reads.** Nothing is sent, and there's no account.
+- **The app only reads.** Nothing is sent, and there's no account. (Changed by
+  [decision record 5](0005-backups-to-your-own-computer.md): backups are sent, once
+  you turn them on.)
 - **A valid new plan is used without asking,** unless it would split an exercise's
   history or drop the phase you're in.
 
