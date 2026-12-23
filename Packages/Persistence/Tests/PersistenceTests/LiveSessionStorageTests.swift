@@ -223,8 +223,8 @@ struct LiveSessionStorageTests {
         let session = try await start(picked: true, weekType: "lighter")
         _ = try await database.logSet(inSlot: session.slots[0].id, weight: 165, count: 8, drops: [], at: at(5))
 
-        let nextDay = try #require(Day(year: 2026, month: 12, day: 21))
-        #expect(try await database.settleOpenSession(before: nextDay))
+        let nextDay = at(24 * 60)
+        #expect(try await database.settleOpenSession(startedBefore: nextDay))
         #expect(try await database.settings().pickedWeek == WeekPick(type: "lighter", sessionsLeft: 2))
     }
 

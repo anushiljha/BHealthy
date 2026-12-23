@@ -57,6 +57,8 @@ final class LockScreen {
     }
 
     private func show(_ store: SessionStore, starts: Bool) async {
+        // One from an earlier day is typed in with the app open.
+        guard !store.isAddedLater else { return }
         let state = SessionActivity.ContentState(store)
         // Going stale turns 0:00 to Go, since a sleeping app can't. iOS marks nothing
         // stale within two minutes of a change, so after a short rest Go comes late.

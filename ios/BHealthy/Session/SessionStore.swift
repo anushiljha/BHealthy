@@ -158,7 +158,8 @@ final class SessionStore: Identifiable {
         guard let live = try await database.liveSession() else { return nil }
         let now = try await database.todaySnapshot()
         return SessionStore(
-            program: program, database: database, live: live, history: now.finished.map(\.logged),
+            program: program, database: database, live: live,
+            history: now.finished.map(\.logged).filter { $0.day <= live.day },
             steps: now.weightSteps[live.gym] ?? [:], loads: now.machineLoads[live.gym] ?? [:]
         )
     }
@@ -209,6 +210,10 @@ final class SessionStore: Identifiable {
     /// Whether it's a finished session, opened again from the Train tab. Nothing
     /// comes next in one: its sets are only there to look over and fix.
     var isPast: Bool { live.finishedAt != nil }
+
+    /// Whether it was done on an earlier day and is being typed in: there's nothing to
+    /// warm up for, and no rest to wait out.
+    var isAddedLater: Bool { live.isAddedLater }
 
     /// The workout's blocks, each with its lifts.
     var blocks: [[SessionSlot]] {
@@ -312,12 +317,12 @@ final class SessionStore: Identifiable {
     // MARK: The warm-up
 
     var warmup: Warmup? {
-        workout?.warmup.flatMap { program.warmup($0) }
+        isAddedLater ? nil : workout?.warmup.flatMap { program.warmup($0) }
     }
 
     /// The lighter sets that end the warm-up when you start with `slot`.
     func lighterSets(for slot: SessionSlot) -> [RampSet] {
-        guard let workout else { return [] }
+        guard let workout, !isAddedLater else { return [] }
         return engine.rampUp(
             for: slot.exercise, in: workout, startingWeight: slot.suggestion.weight, step: step(for: slot)
         )
@@ -835,7 +840,7 @@ final class SessionStore: Identifiable {
     private func startRest(after position: SetPosition) {
         endRest()
         // The engine counts a round by every set that's over, the skipped ones too.
-        guard let set = loggedSet(position), let lift = slot(position)?.live.lift,
+        guard !isAddedLater, let set = loggedSet(position), let lift = slot(position)?.live.lift,
               let workout, position.block < workout.blocks.count,
               let window = engine.rest(
                 after: SetPosition(block: position.block, slot: position.slot, set: lift.logged + lift.skipped),

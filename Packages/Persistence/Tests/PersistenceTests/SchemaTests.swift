@@ -107,11 +107,13 @@ struct SchemaTests {
     @Test(arguments: ["2026-02-30", "2026-2-3", "2026-12-18 14:00", "today"])
     func daysAreCalendarDays(day: String) {
         expectRefused(Self.sessionInsert, [day, "2026-12-18 14:00:00.000", nil])
-        expectRefused("INSERT INTO body_weight VALUES (?, 150.5, '2026-12-18 07:00:00.000')", [day])
+        expectRefused("INSERT INTO body_weight (day, pounds, logged_at) VALUES (?, 150.5, '2026-12-18 07:00:00.000')", [day])
     }
 
     @Test func aLeapDayIsADay() {
-        expectAllowed("INSERT INTO body_weight VALUES ('2028-02-29', 150.5, '2028-02-29 07:00:00.000')")
+        expectAllowed("""
+            INSERT INTO body_weight (day, pounds, logged_at) VALUES ('2028-02-29', 150.5, '2028-02-29 07:00:00.000')
+            """)
     }
 
     @Test func aSlotKeepsItsTarget() throws {
@@ -185,14 +187,14 @@ struct SchemaTests {
 
     // MARK: Body weight
 
-    @Test func oneBodyWeightPerDay() throws {
-        let insert = "INSERT INTO body_weight VALUES ('2026-12-18', ?, ?)"
-        expectAllowed(insert, [150.5, "2026-12-18 07:00:00.000"])
-        expectRefused(insert, [150.0, "2026-12-18 08:00:00.000"])
-        expectAllowed(insert + " ON CONFLICT (day) DO UPDATE SET pounds = excluded.pounds",
-                      [150.0, "2026-12-18 08:00:00.000"])
-        let pounds = try queue.read { db in try Double.fetchOne(db, sql: "SELECT pounds FROM body_weight") }
-        #expect(pounds == 150.0)
+    @Test func aDayTakesAnyNumberOfWeighIns() throws {
+        let insert = "INSERT INTO body_weight (day, pounds, logged_at) VALUES ('2026-12-18', ?, ?)"
+        expectAllowed(insert, [150.5, "2026-12-18 17:00:00.000"])
+        expectAllowed(insert, [149.0, "2026-12-18 18:10:00.000"])
+        expectRefused(insert, [0, "2026-12-18 19:00:00.000"])
+        expectRefused(insert, [150.0, "this evening"])
+        let count = try queue.read { db in try Int.fetchOne(db, sql: "SELECT count(*) FROM body_weight") }
+        #expect(count == 2)
     }
 
     // MARK: Indexes
@@ -202,6 +204,7 @@ struct SchemaTests {
             ("SELECT * FROM session WHERE deleted_at IS NULL ORDER BY day DESC", "session_by_day"),
             ("SELECT * FROM session WHERE finished_at IS NULL", "session_open"),
             ("SELECT * FROM session_exercise WHERE exercise_id = 'back-squat'", "session_exercise_by_exercise"),
+            ("SELECT * FROM body_weight ORDER BY day, logged_at, id", "body_weight_by_day"),
         ]
         for path in paths {
             #expect(try plan(path.query).contains(path.index), "\(path.query)")

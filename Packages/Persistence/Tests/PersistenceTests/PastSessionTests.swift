@@ -77,6 +77,17 @@ struct PastSessionTests {
         #expect(train.sessions[0].summary.gym == away.name)
     }
 
+    @Test func aSessionAddedLaterHasNoMinutes() async throws {
+        let plan = try await importPlan()
+        try await addSession(id: 1, plan: plan.id, day: "2026-12-14")
+        try await database.writer.write { db in try db.execute(sql: "UPDATE session SET added_later = 1") }
+
+        #expect(try await database.trainSnapshot().sessions.first?.summary.minutes == nil)
+        #expect(try await database.trainSnapshot().sessions.count == 1)
+        #expect(try await database.reopenSession(1).live.minutes == nil)
+        #expect(try await database.finishedSessions().first?.minutes == nil)
+    }
+
     @Test func aSessionKeepsTheNamesOfThePlanItRanUnder() async throws {
         let first = try await importPlan()
         let name = try #require(try Program.decode(from: Data(first.document.utf8)).workout("a")?.name)

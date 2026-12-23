@@ -25,7 +25,7 @@ struct BackupTests {
                 INSERT INTO plan_version (id, imported_at, document)
                     VALUES (1, '2026-12-18 14:00:00.000', json_object('name', ?, 'spec_version', '1.0'));
                 INSERT INTO exercise VALUES ('back-squat', 'Barbell back squat', 'total', 1);
-                INSERT INTO body_weight VALUES ('2026-12-18', 170.5, '2026-12-18 08:00:00.000');
+                INSERT INTO body_weight (day, pounds, logged_at) VALUES ('2026-12-18', 170.5, '2026-12-18 08:00:00.000');
                 """, arguments: [plan])
             for (index, day) in days.enumerated() {
                 try db.execute(sql: """

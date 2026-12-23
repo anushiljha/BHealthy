@@ -1,4 +1,4 @@
-/// One day's body weight, in pounds.
+/// One weigh-in, in pounds. A day can have several.
 public struct WeighIn: Sendable, Equatable {
     public let day: Day
     public let pounds: Double
@@ -13,7 +13,7 @@ public struct WeighIn: Sendable, Equatable {
 public struct BodyWeightTrend: Sendable, Equatable {
     /// The average of the last 7 days' entries, or nil without one.
     public let average: Double?
-    /// The newest entry, shown with its date when there's no average.
+    /// The newest day's entry, shown with its date when there's no average.
     public let latest: WeighIn
     /// The same 7-day average on each day of the last 8 weeks that has an
     /// entry, oldest first.
@@ -23,10 +23,21 @@ public struct BodyWeightTrend: Sendable, Equatable {
 extension RulesEngine {
     public static let averageDays = 7
 
-    /// The trend on `today` from `entries`, oldest first, one a day. Nil
-    /// without any. The line needs entries from up to 62 days back.
+    /// The weigh-in that counts for each day: its first, from `entries` in the order
+    /// they were logged within a day.
+    ///
+    /// Weight moves by a pound or more within a day, with food, water and sweat, so
+    /// days only compare when each is weighed at the same point. The first is before
+    /// the workout. Counting every one would let a day weighed twice pull the average.
+    public static func daily(_ entries: [WeighIn]) -> [WeighIn] {
+        var seen: Set<Day> = []
+        return entries.filter { seen.insert($0.day).inserted }
+    }
+
+    /// The trend on `today` from `entries`, oldest first, with one counted for each
+    /// day. Nil without any. The line needs entries from up to 62 days back.
     public static func bodyWeight(_ entries: [WeighIn], today: Day) -> BodyWeightTrend? {
-        let past = entries.filter { $0.day <= today }
+        let past = daily(entries).filter { $0.day <= today }
         guard let latest = past.last else { return nil }
 
         func average(on day: Day) -> Double? {

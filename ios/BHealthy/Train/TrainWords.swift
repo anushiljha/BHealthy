@@ -63,9 +63,9 @@ struct TrainWords {
         day.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
-    /// "Workout B, 54 min".
+    /// "Workout B, 54 min". One added on a later day has no minutes.
     func line(_ session: SessionSummary) -> String {
-        "\(session.workout), \(session.minutes) min"
+        session.minutes.map { "\(session.workout), \($0) min" } ?? session.workout
     }
 
     /// "1 set below target". Nil when every set reached it.
@@ -77,7 +77,8 @@ struct TrainWords {
     func spoken(_ session: SessionSummary) -> String {
         [
             session.day.date.formatted(.dateTime.weekday(.wide).month(.wide).day()),
-            session.workout, counted(session.minutes, "minute", "minutes"), session.gym.map { "at \($0)" },
+            session.workout, session.minutes.map { counted($0, "minute", "minutes") },
+            session.gym.map { "at \($0)" },
             below(session),
         ]
         .compactMap { $0 }

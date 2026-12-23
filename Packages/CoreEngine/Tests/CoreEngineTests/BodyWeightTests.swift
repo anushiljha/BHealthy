@@ -28,4 +28,13 @@ struct BodyWeightTests {
         // Day 0 has left the line but still counts in day 3's average.
         #expect(trend.line == [WeighIn(day: start.adding(days: 3), pounds: 181)])
     }
+
+    @Test func aDayCountsItsFirstWeighInOnly() throws {
+        // Before the workout, after it and once more on day 0, then once on day 1.
+        let logged = entries([(0, 180), (0, 176), (0, 178), (1, 182)])
+        #expect(RulesEngine.daily(logged) == entries([(0, 180), (1, 182)]))
+        let trend = try #require(RulesEngine.bodyWeight(logged, today: start.adding(days: 1)))
+        #expect(trend.average == 181)
+        #expect(trend.line.map(\.pounds) == [180, 181])
+    }
 }

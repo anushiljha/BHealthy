@@ -133,8 +133,9 @@ brought up. When the plan's deload is due next time, the words say that instead:
 ### Body weight
 
 Moved here from Today. The tile shows the average of the last 7 days' entries, a
-line of that average over 8 weeks, and **Log**, which opens the same sheet as
-before. With no entry in 7 days it shows the last one and its date.
+line of that average over 8 weeks, and **Log**, which opens the
+[weigh-in sheet](log-anytime.md#weigh-ins). On a day with several entries, its first
+counts. With no entry in 7 days it shows the last one and its date.
 
 A **goal weight** can be typed on the You tab. It appears as a flag with its
 number at the end of a dotted path, and nothing more: no pounds to go, no date,

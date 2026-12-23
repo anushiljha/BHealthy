@@ -67,6 +67,9 @@ public enum Sizes {
     public static let historyBeadRing = 2.5
     /// An icon inside a button medallion or a row.
     public static let icon = 20.0
+    /// A day in the row you pick one from, and the dot under a day that has something.
+    public static let dayChip = 50.0
+    public static let dayDot = 5.0
     /// A large icon in an empty state.
     public static let emptyStateIcon = 64.0
     /// Home's scene at its shortest, and the sheet that rounds up over it.

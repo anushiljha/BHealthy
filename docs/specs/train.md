@@ -55,7 +55,8 @@ each month.
 - **An island per session,** with a plant for each block you trained and a stone for
   each one you skipped, as in the live session. They stand in the workout's order.
 - **Beside it:** the date in `ink`, then the workout and the minutes in `skySoft`,
-  "Workout B, 54 min", then the gym when it isn't the default.
+  "Workout B, 54 min", then the gym when it isn't the default. A workout
+  [added on a later day](log-anytime.md#for-an-earlier-day) has no minutes.
 - **Sets below target,** when there are any, in words: "1 set below target". It is
   bold, in the date's color, because no orange is readable on the blue sky. There is no
   mark on the island, since a stone already means skipped.

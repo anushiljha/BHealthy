@@ -2,49 +2,44 @@ import CoreEngine
 import Foundation
 import GRDB
 
-/// One day's body weight.
-public struct BodyWeightEntry: Sendable, Equatable {
+/// One weigh-in. A day can have several.
+public struct BodyWeightEntry: Sendable, Equatable, Identifiable {
+    public let id: Int64
     public let day: Day
     public let pounds: Double
     public let loggedAt: Date
 }
 
 extension AppDatabase {
-    /// The newest entry, which the ruler opens at.
-    public func latestBodyWeight() async throws -> BodyWeightEntry? {
-        try await writer.read { db in try Self.latestBodyWeight(db) }
-    }
-
-    /// Logs `pounds` for `day`. One entry per day: logging again replaces it.
+    /// Logs `pounds` for `day`, beside any the day already has.
     public func logBodyWeight(_ pounds: Double, on day: Day, at date: Date) async throws {
         try await writer.write { db in
-            try db.execute(sql: """
-                INSERT INTO body_weight (day, pounds, logged_at) VALUES (?, ?, ?)
-                ON CONFLICT (day) DO UPDATE SET pounds = excluded.pounds, logged_at = excluded.logged_at
-                """, arguments: [day.description, pounds, date])
+            try db.execute(
+                sql: "INSERT INTO body_weight (day, pounds, logged_at) VALUES (?, ?, ?)",
+                arguments: [day.description, pounds, date]
+            )
         }
     }
 
-    /// Every day's weight, oldest first. A year is 365 small rows.
-    static func weighIns(_ db: Database) throws -> [WeighIn] {
-        try Row.fetchAll(db, sql: "SELECT day, pounds FROM body_weight ORDER BY day").map { row in
+    /// Removes a weigh-in logged by mistake.
+    public func removeBodyWeight(_ id: Int64) async throws {
+        try await writer.write { db in
+            try db.execute(sql: "DELETE FROM body_weight WHERE id = ?", arguments: [id])
+        }
+    }
+
+    /// Every weigh-in, by day and then in the order they were logged. One a day for a
+    /// year is 365 small rows.
+    static func bodyWeights(_ db: Database) throws -> [BodyWeightEntry] {
+        try Row.fetchAll(
+            db, sql: "SELECT id, day, pounds, logged_at FROM body_weight ORDER BY day, logged_at, id"
+        ).map { row in
             let dayText: String = row["day"]
             guard let day = Day(isoText: dayText) else {
                 throw DatabaseError(message: "A body-weight entry has the day \(dayText), which isn't a date.")
             }
-            return WeighIn(day: day, pounds: row["pounds"])
+            return BodyWeightEntry(id: row["id"], day: day, pounds: row["pounds"], loggedAt: row["logged_at"])
         }
-    }
-
-    static func latestBodyWeight(_ db: Database) throws -> BodyWeightEntry? {
-        guard let row = try Row.fetchOne(
-            db, sql: "SELECT day, pounds, logged_at FROM body_weight ORDER BY day DESC LIMIT 1"
-        ) else { return nil }
-        let dayText: String = row["day"]
-        guard let day = Day(isoText: dayText) else {
-            throw DatabaseError(message: "A body-weight entry has the day \(dayText), which isn't a date.")
-        }
-        return BodyWeightEntry(day: day, pounds: row["pounds"], loggedAt: row["logged_at"])
     }
 }
 
@@ -60,9 +55,16 @@ public struct TodaySnapshot: Sendable, Equatable {
     /// Plates or a pin where you picked one: by gym, then exercise.
     public let machineLoads: [String: [String: Exercise.LoadedWith]]
     public let keptSwaps: [KeptSwap]
-    public let latestBodyWeight: BodyWeightEntry?
-    /// Every day's weight, oldest first.
-    public let weighIns: [WeighIn]
+    /// Every weigh-in, by day and then in the order they were logged.
+    public let bodyWeights: [BodyWeightEntry]
+
+    /// The newest day's last weigh-in, which the ruler opens at.
+    public var latestBodyWeight: BodyWeightEntry? { bodyWeights.last }
+
+    /// The weigh-ins as the rules engine reads them.
+    public var weighIns: [WeighIn] {
+        bodyWeights.map { WeighIn(day: $0.day, pounds: $0.pounds) }
+    }
 }
 
 extension AppDatabase {
@@ -77,8 +79,7 @@ extension AppDatabase {
                 weightSteps: try Self.weightSteps(db),
                 machineLoads: try Self.machineLoads(db),
                 keptSwaps: try Self.keptSwaps(db),
-                latestBodyWeight: try Self.latestBodyWeight(db),
-                weighIns: try Self.weighIns(db)
+                bodyWeights: try Self.bodyWeights(db)
             )
         }
     }

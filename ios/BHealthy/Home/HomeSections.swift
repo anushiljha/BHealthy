@@ -263,8 +263,6 @@ private struct WeightTile: View {
 
     private static let chartHeight = 76.0
 
-    private var loggedToday: Bool { model.weight?.latest.day == model.today }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: Space.s) {
@@ -276,10 +274,10 @@ private struct WeightTile: View {
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
-                Button(loggedToday ? "Edit" : "Log", action: log)
+                Button("Log", action: log)
                     .medallion(.small, .icon(.add))
                     .fixedSize()
-                    .accessibilityLabel(loggedToday ? "Edit today's body weight" : "Log body weight")
+                    .accessibilityLabel("Log body weight")
             }
             .padding([.horizontal, .top], Space.l)
             Spacer(minLength: Space.xs)

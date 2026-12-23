@@ -9,6 +9,8 @@ public struct StoredSession: Sendable, Equatable {
     public let startedAt: Date
     /// Nil while the session is open.
     public let finishedAt: Date?
+    /// Whether it was typed in on a later day than it was done.
+    public let isAddedLater: Bool
     public let logged: LoggedSession
 }
 
@@ -24,16 +26,19 @@ extension AppDatabase {
         try await writer.read { db in try Self.openSession(db) }
     }
 
-    /// Settles a session still open from a day before `today`: it's saved as
-    /// finished at the time of its last set, on the day it started, counting
+    /// Settles a session still open from before `midnight`, when today began: it's
+    /// saved as finished at the time of its last set, on its own day, counting
     /// down a picked week as Finish does, or dropped when nothing was logged
     /// in it. Returns whether anything changed.
+    ///
+    /// It goes by when the session was started, not by its day, so one being added
+    /// for an earlier day stays open while you type it in.
     @discardableResult
-    public func settleOpenSession(before today: Day) async throws -> Bool {
+    public func settleOpenSession(startedBefore midnight: Date) async throws -> Bool {
         try await writer.write { db in
             guard let id = try Int64.fetchOne(
-                db, sql: "SELECT id FROM session WHERE finished_at IS NULL AND day < ?",
-                arguments: [today.description]
+                db, sql: "SELECT id FROM session WHERE finished_at IS NULL AND started_at < ?",
+                arguments: [midnight]
             ) else { return false }
 
             let lastSet = try String.fetchOne(db, sql: """
@@ -66,7 +71,7 @@ extension AppDatabase {
     static func sessions(_ db: Database, where filter: String) throws -> [StoredSession] {
         let sessionRows = try Row.fetchAll(db, sql: """
             SELECT id, day, phase, rotation_workout, workout, gym, week_type, picked_week,
-                   started_at, finished_at
+                   started_at, finished_at, added_later
             FROM session
             WHERE \(filter)
             ORDER BY day, started_at, id
@@ -131,11 +136,13 @@ extension AppDatabase {
                 throw DatabaseError(message: "Session \(id) has the day \(dayText), which isn't a date.")
             }
             let picked: Int = row["picked_week"]
+            let addedLater: Int = row["added_later"]
             return StoredSession(
                 id: id,
                 gym: row["gym"],
                 startedAt: row["started_at"],
                 finishedAt: row["finished_at"],
+                isAddedLater: addedLater == 1,
                 logged: LoggedSession(
                     day: day,
                     phase: row["phase"],

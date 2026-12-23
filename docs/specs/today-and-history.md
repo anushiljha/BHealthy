@@ -49,6 +49,9 @@ Edge to edge behind the status bar, under a sheet that rounds up over it, as on 
    Tapping a row opens the lift's history.
 3. **The lighter week,** a quiet switch after the last lift.
 
+Right under the button, unless a session is open, the line **Another workout or day**
+leads to [any workout, for any day](log-anytime.md).
+
 As in the live session, a plate's number is one side and a pin's is the full number.
 A lift with no history reads "find a weight". Rows use the live session's words once
 a workout is under way: "2 sets left" in bold, "Later", "Skipped today" with the name
@@ -74,6 +77,8 @@ plant.**
   session, when the first workout isn't next anyway.
 - **Failed sets** join the line on a finished day: "52 min, 26 sets, 1 below target".
 - **The backup line** stays where it was, under the finished day's button.
+- **A workout for an earlier day,** while it's open, has that day in the words over the
+  headline: "Tue, Dec 22, week 3".
 
 ### Start goes straight to the warm-up
 

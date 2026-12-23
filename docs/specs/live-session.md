@@ -35,7 +35,7 @@ either.
 
 - **Header:** the workout's name, the gym and the minutes. Until the session
   starts, tapping the gym switches it, the same pick as Today's, for the day. The
-  rotation picks the workout. Once a set is logged, the header reads "5 sets done"
+  rotation picks the workout, or [you do](log-anytime.md). Once a set is logged, the header reads "5 sets done"
   and **Finish** sits at its right.
 - **The path:** the warm-up's island, then one island per block, with the plants
   grown so far. The cat stands on the one you're at.
@@ -273,7 +273,9 @@ lift get the longer one.
 - The cat falls asleep once it has landed on the next lift's island, not in the air.
 - While a number is typed the sun steps aside with the small islands. Where a short
   scene leaves no room over the plants, it takes the next lift's place in the sky.
-- There's no rest after the last set, and none after a skipped one. Skipping a set
+- There's no rest after the last set, none after a skipped one, and none in a workout
+  [added for an earlier day](log-anytime.md#for-an-earlier-day), which has no warm-up
+  either. Skipping a set
   leaves a rest that's already running alone.
 - It is worked out from the time the last set was logged, so it's still right after
   the app was closed. A rest that's over by then doesn't come back. A skipped one

@@ -13,6 +13,8 @@ final class SessionFlow: Identifiable {
         case list, warmup, lift
     }
 
+    /// The workout picked by hand, if it was, to lay it out again before it starts.
+    var picked: PickedWorkout?
     private(set) var store: SessionStore
     private(set) var screen: Screen
     private(set) var run: WarmupRun
@@ -26,8 +28,9 @@ final class SessionFlow: Identifiable {
     /// Where a set was opened to change it, to go back there.
     private var changedFrom = Screen.lift
 
-    init(store: SessionStore) {
+    init(store: SessionStore, picked: PickedWorkout? = nil) {
         self.store = store
+        self.picked = picked
         run = WarmupRun(moves: store.warmup?.items.count ?? 0)
         screen = store.live.loggedSetCount > 0 && store.here != nil ? .lift : .list
     }

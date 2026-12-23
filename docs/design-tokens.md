@@ -279,6 +279,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.climbTile`, `size.nudgeTile`, `size.weightTile` | 152, 112, 148 | Home's tiles |
 | `size.historyBead` | 18 on the chart and in Recent, down to 6 as the chart crowds; 24 for a final set in Recent | Ring 2.5 pt wide |
 | `size.icon` | 20 | An icon in a button medallion, a row or a header |
+| `size.dayChip`, `size.dayDot` | 50 at least, 5 | A day in the row you pick one from, and the dot under a day that has something |
 | `size.emptyStateIcon` | 64 | A duotone icon beside an empty state's cat |
 | `size.tabIcon` | 24 | An icon in the tab bar: regular, or fill for the selected tab |
 

@@ -45,6 +45,7 @@ struct TodayWords {
     /// default and the line under the workout doesn't already say it.
     func dateLine(for card: TodayCard) -> String {
         let week: PlanWeek
+        var day = today
         var isPicked = false
         switch card {
         case .ready(let next):
@@ -52,9 +53,12 @@ struct TodayWords {
             isPicked = next.pick != nil
         case .restart(_, let carryOn): week = carryOn.week
         case .doneToday(let done): week = done.week
-        case .sessionOpen(_, let openWeek): week = openWeek
+        case .sessionOpen(let session, let openWeek):
+            week = openWeek
+            // One being added for an earlier day shows that day.
+            day = session.day
         }
-        let line = "\(Self.date(today)), week \(week.number)"
+        let line = "\(Self.date(day)), week \(week.number)"
         guard week.type.id != program.weeks.defaultType, !isPicked else { return line }
         return "\(line), \(week.type.name.lowercased())"
     }
@@ -142,6 +146,14 @@ struct TodayWords {
             return "The warm-up first, \(counted(warmup.items.count, "move", "moves"))"
         }
         return first.map { "\($0.exercise.name) first" }
+    }
+
+    /// Under a workout you can pick: "Next, last done Monday", "Not done yet". For an
+    /// earlier day it's as things stood then: "Not done by then".
+    func choiceDetail(_ choice: WorkoutChoice, on day: Day) -> String {
+        let last = choice.lastDone.map { "last done \($0.spoken(from: today))" }
+            ?? (day < today ? "not done by then" : "not done yet")
+        return choice.isNext ? "Next, \(last)" : last.prefix(1).uppercased() + last.dropFirst()
     }
 
     /// "Dumbbell bench press is next".
