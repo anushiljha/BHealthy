@@ -4,12 +4,13 @@ Everything the app keeps lives in one SQLite file: the plans you imported, every
 session with its sets and drops, body weight and your settings. Only
 `Packages/Persistence` opens it (see [decision record 2](adr/0002-sqlite-with-grdb.md)).
 The tables are written by hand in SQL, in numbered migrations that are never
-edited once shipped. This page describes migrations 1 to 5, in
+edited once shipped. This page describes migrations 1 to 6, in
 `Packages/Persistence/Sources/Persistence/Migrations/`. Migrations 2 and 3 only add
 columns to `settings`: `your_name` and `goal_weight`, then `plan_url`,
 `plan_checked_at` and `plan_digest`. Migration 4 is for the new live session: three
 columns on `session_exercise`, and the tables `machine_load` and `kept_swap`.
-Migration 5 adds `body_weight_unit` to `settings`.
+Migration 5 adds `body_weight_unit` to `settings`. Migration 6 gives `body_weight` an
+`id`, so a day can hold several, and adds `added_later` to `session`.
 
 ## The tables at a glance
 
@@ -51,6 +52,7 @@ erDiagram
         TEXT started_at
         TEXT finished_at "NULL while open"
         TEXT deleted_at "set in Recently deleted"
+        INTEGER added_later "0 or 1"
     }
     session_exercise {
         INTEGER id PK
@@ -101,7 +103,8 @@ erDiagram
         TEXT swap_id FK
     }
     body_weight {
-        TEXT day PK
+        INTEGER id PK
+        TEXT day "any number a day"
         REAL pounds
         TEXT logged_at
     }
@@ -179,6 +182,9 @@ session starts; they are ids inside the session's plan version's document.
   `session_open` allows one open session at a time: it indexes the expression
   `finished_at IS NULL` over open rows only, so every open row has the same key,
   and a second one is refused.
+- **Added later.** `added_later` is 1 for a workout logged on a later day than the one
+  it's for. Its `started_at` and `finished_at` are when it was typed in, so it has no
+  length; `day` is when it was done.
 - **Recently deleted** (question 147). Delete session sets `deleted_at` instead of
   removing the row. Only a finished session can be deleted. Every read of history
   skips deleted sessions; restoring one clears `deleted_at`; after 30 days the
@@ -240,9 +246,10 @@ plan's `exercise_id`. An exercise can't be swapped for itself.
 
 ### `body_weight`
 
-One entry per day, keyed by the day: logging again that day replaces the entry
-(an upsert). `logged_at` keeps the time of day, since morning and evening weights
-differ.
+One row per weigh-in, any number a day. `logged_at` keeps the time of day, since
+morning and evening weights differ, and orders a day's entries: the first is the one
+the averages use. An entry for an earlier day has a `logged_at` on a later one. Up to
+version 5 the day was the key, and logging again replaced the entry.
 
 ### `settings`
 
@@ -269,8 +276,9 @@ count.
 
 Every table has a primary key. A table that other rows point at gets an
 `INTEGER PRIMARY KEY`, which SQLite stores as the row's own id; a table nothing
-points at is keyed by what makes a row unique (`set_drop`, `weight_step`,
-`body_weight`) and stored `WITHOUT ROWID`, so the key is the table.
+points at is keyed by what makes a row unique (`set_drop`, `weight_step`) and stored
+`WITHOUT ROWID`, so the key is the table. `body_weight` has an `id` although nothing
+points at it, since two weigh-ins on a day can be the same in everything else.
 
 Indexes go where a screen's query goes, and nowhere else, since each one costs a
 little on every write:
@@ -280,6 +288,7 @@ little on every write:
 | Sessions, newest first, skipping deleted ones | The Train tab's Sessions, the rotation's last session | `session_by_day`, on `day` for rows where `deleted_at IS NULL` |
 | The open session | Today's Resume, the live session | `session_open` |
 | An exercise's sessions | Exercise history, "last time", the Train tab's weights | `session_exercise_by_exercise`, on `exercise_id` |
+| Weigh-ins, by day and then in the order they were logged | Home's tile and the weigh-in sheet | `body_weight_by_day`, on `(day, logged_at)` |
 | A session's slots, a slot's sets, a set's drops | Drawing any workout, loading history for the engine | The unique keys `(session_id, block, slot)`, `(session_exercise_id, number)` and `set_drop`'s primary key, which double as indexes |
 
 `session.plan_version_id`, `exercise.last_plan_version_id` and the exercises in
@@ -327,10 +336,11 @@ sets = pd.read_sql(
 each rule above: the tables and the file's id, one settings row, one open session,
 only finished sessions deleted, real calendar days, single targets, no duplicate
 set numbers, typed columns, foreign keys that refuse orphans and protect history,
-deleting a session taking its sets and drops with it, one body weight a day, and
+deleting a session taking its sets and drops with it, several weigh-ins a day, and
 each query path's index. Another test runs migration 2 on a version 1 database and
 checks that its rows are unchanged, and another does the same for migration 4 on a
-version 3 database with a session in it and migration 5 on a version 4 one.
+version 3 database with a session in it, migration 5 on a version 4 one, and
+migration 6 on a version 5 one with a session and weigh-ins.
 Switching the unit back and forth is checked to change no stored weight. These
 tests need Apple's SQLite build of GRDB, so they run in the macOS CI job.
 

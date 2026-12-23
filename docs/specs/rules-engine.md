@@ -95,10 +95,15 @@ a phase:
 
 - With no session yet in the phase, the next workout is the first in its
   rotation.
-- Otherwise it's the one after the last session's `rotation_workout`, wrapping
-  back to the start after the last one. A missed day never skips a workout.
-- If that workout is no longer in the rotation, because the plan changed, the
-  next one is the first.
+- Otherwise it's **the one you've gone longest without**. Ones not done yet come
+  first, in the rotation's order after the last one done. Done in order, that is the
+  rotation: A, B, C, A. After A and then C, it's B. A missed day never skips a workout.
+- Only sessions since your last break of more than `restart_after_days_off` days
+  count, so an old gap doesn't reorder the rotation when you come back.
+- Sessions of a workout that's no longer in the rotation, because the plan changed,
+  are left out. With no others, the next workout is the first.
+- Any workout can be [picked by hand](log-anytime.md) instead, for today or an earlier
+  day.
 - At a gym with a substitute for that workout, you do the substitute, and it
   still counts as the rotation entry it replaced: a backup session on an A day
   moves you on to B.
@@ -267,8 +272,8 @@ can't drift from the format. Cases include:
 - the first session's week, a session on day 6 and on day 7 of a week, and weeks
   past the plan's length
 - the restart question on exactly 7 days and on 8
-- the rotation wrapping, a substitute workout moving it on, and a workout removed
-  from the plan
+- the rotation wrapping, one done out of turn, a substitute workout moving it on, and
+  a workout removed from the plan
 - a picked week lasting one rotation pass, then ending
 - capped set counts, RIR order on the last set, rest in a superset where one slot
   has fewer sets, and no rest after the last set
@@ -314,6 +319,10 @@ the other option, and it's too loose at 8 reps.
 **History per exercise and target.** The same exercise at 6–10 and at 8–12
 wants different weights. One shared history per exercise was the other option,
 and it would swing the weight between days.
+
+**The next workout is the one you've gone longest without,** so one that was jumped
+over comes back. The one after the last session was the first rule, and it dropped B
+whenever C came straight after A. See [Log any time](log-anytime.md#how-these-were-chosen).
 
 **A picked week lasts one rotation pass, not 7 days,** because the rotation, not
 the calendar, sets your training days. About 10% lighter, rather than the same

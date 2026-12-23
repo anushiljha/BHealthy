@@ -189,8 +189,9 @@ struct TodayView: View {
     /// Opens the whole-workout list for what was picked, since Today doesn't show its
     /// lifts. Nothing is saved until it's started.
     private func startPicked() {
-        guard let picked, !isOpening, let program = plans.program else { return }
+        guard let picked else { return }
         self.picked = nil
+        guard !isOpening, let program = plans.program else { return }
         isOpening = true
         Task {
             defer { isOpening = false }
