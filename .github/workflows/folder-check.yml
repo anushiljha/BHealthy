@@ -1,0 +1,58 @@
+name: Folder check
+
+on:
+  push:
+    branches: [folder-check]
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    name: Pick, delete, pick again
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      APP: io.github.anushiljha.foldercheck
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the phone
+        run: |
+          id=$(xcrun simctl list devices available | grep "iPhone 17 Pro (" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$id"
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+      - name: Build
+        run: >-
+          xcodebuild build-for-testing -quiet
+          -project ios/FolderCheck/FolderCheck.xcodeproj -scheme FolderCheck
+          -destination "id=$PHONE" -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+      - name: Try it
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "$PHONE" -b
+          run() {
+            xcodebuild test-without-building \
+              -project ios/FolderCheck/FolderCheck.xcodeproj -scheme FolderCheck \
+              -destination "id=$PHONE" -derivedDataPath build -resultBundlePath "results/$1.xcresult" \
+              -parallel-testing-enabled NO -only-testing:"FolderCheckUITests/FolderCheckUITests/$1" \
+              CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$1.log"
+          }
+          run test1PickAndReopen
+          touch build/Build/Products/Debug-iphonesimulator/FolderCheck.app/FolderCheck
+          xcrun simctl install "$PHONE" build/Build/Products/Debug-iphonesimulator/FolderCheck.app
+          run test2NewBuild
+          xcrun simctl uninstall "$PHONE" "$APP"
+          run test3AfterDelete
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out && cp ./*.log out/ || true
+          for r in results/*.xcresult; do
+            xcrun xcresulttool export attachments --path "$r" --output-path "out/$(basename "$r" .xcresult)" || true
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: folder-check
+          path: out
