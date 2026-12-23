@@ -119,6 +119,21 @@ struct LiftChoiceStorageTests {
         #expect(logged.slots[0].lift.setsLeft == 2)
     }
 
+    // MARK: Mixing pairs
+
+    @Test func theLiftThatHasWaitedLongestIsKnownFromTheTimes() async throws {
+        let session = try await database.startSession(try await plan())
+        let (squat, pulldown, birdDog) = (session.slots[0].id, session.slots[1].id, session.slots[2].id)
+        for (minutes, slot) in [(5.0, pulldown), (7.0, squat), (9.0, birdDog)] {
+            _ = try await database.logSet(inSlot: slot, weight: 20, count: 8, drops: [], at: at(minutes))
+        }
+
+        // Read again, as after the app was closed. The plan has the squat first.
+        let open = try #require(try await database.liveSession())
+        let next = RulesEngine.nextSet(in: open.slots.map(\.lift), after: open.lastLogged)
+        #expect(next == SetPosition(block: 0, slot: 1, set: 2))
+    }
+
     // MARK: Putting off and swapping
 
     @Test func aLiftPutOffWaitsUntilTakenBack() async throws {

@@ -32,7 +32,12 @@ private struct Playthrough {
     mutating func log(_ tag: String, skip: Bool = false) {
         let index = index(of: tag)
         last = lifts[index].nextSet
-        if skip { lifts[index].skipped += 1 } else { lifts[index].logged += 1 }
+        if skip {
+            lifts[index].skipped += 1
+        } else {
+            lifts[index].logged += 1
+            lifts[index].lastLogged = (lifts.compactMap(\.lastLogged).max() ?? 0) + 1
+        }
     }
 
     /// Puts `tag` off, as Do it later does.
@@ -133,14 +138,6 @@ struct NextSetTests {
         #expect(three.playOut() == ["A3 set 1", "A1 set 1", "A2 set 2", "A3 set 2", "A1 set 2"])
     }
 
-    // Changes if question 190 settles on following you.
-    @Test func aLiftFromAnotherBlockLeadsBackToThePlan() {
-        var session = Playthrough([[2, 2], [2, 2]])
-        session.log("A1")
-        session.log("B1")
-        #expect(session.next?.description == "A2 set 1")
-    }
-
     @Test func theSkyShowsWhatLoggingTheOpenSetLeadsTo() throws {
         var session = Playthrough([[2, 2], [1]])
         while let open = session.next {
@@ -157,6 +154,142 @@ struct NextSetTests {
         session.log("A2", skip: true)
         #expect(session.next == nil)
         #expect(RulesEngine.nextSet(in: [], after: nil) == nil)
+    }
+}
+
+/// Lifts of two blocks done together, say because a machine is taken: the order
+/// follows you instead of the plan.
+struct MixedPairTests {
+    @Test func twoMixedLiftsAlternateThenTheirPartnersDo() {
+        var session = Playthrough([[3, 3], [3, 3], [1]])
+        session.log("A1")
+        session.log("B1")
+        #expect(session.playOut() == [
+            "A1 set 2", "B1 set 2", "A1 set 3", "B1 set 3",
+            "B2 set 1", "A2 set 1", "B2 set 2", "A2 set 2", "B2 set 3", "A2 set 3",
+            "C1 set 1",
+        ])
+    }
+
+    @Test func startingWithAnotherPairStaysWithIt() {
+        var session = Playthrough([[2, 2], [2, 2]])
+        session.log("B1")
+        #expect(session.playOut() == [
+            "B2 set 1", "B1 set 2", "B2 set 2", "A1 set 1", "A2 set 1", "A1 set 2", "A2 set 2",
+        ])
+    }
+
+    /// A1 has the most sets done, so this tells waiting longest from being furthest behind.
+    @Test func theLiftThatHasWaitedLongestComesFirst() {
+        var session = Playthrough([[4], [2], [2]])
+        for tag in ["A1", "A1", "B1", "C1"] { session.log(tag) }
+        #expect(session.playOut() == ["A1 set 3", "B1 set 2", "C1 set 2", "A1 set 4"])
+    }
+
+    @Test func aLiftMixedIntoAPairUnderWayTakesTurnsWithBoth() {
+        var session = Playthrough([[2, 2], [2]])
+        for tag in ["A1", "A2", "B1"] { session.log(tag) }
+        #expect(session.playOut() == ["A1 set 2", "A2 set 2", "B1 set 2"])
+    }
+
+    @Test func aHalfWithNobodyLeftToJoinRunsAsStraightSets() {
+        var session = Playthrough([[2, 2], [2], [1, 1]])
+        session.log("A1")
+        session.log("B1")
+        #expect(session.playOut() == ["A1 set 2", "B1 set 2", "A2 set 1", "A2 set 2", "C1 set 1", "C2 set 1"])
+    }
+
+    @Test func aMixedLiftPutOffWaitsForTheEnd() {
+        var session = Playthrough([[2, 2], [2, 2]])
+        session.log("A1")
+        session.log("B1")
+        session.putOff("A1")
+        #expect(session.playOut() == ["B2 set 1", "B1 set 2", "B2 set 2", "A2 set 1", "A2 set 2", "A1 set 2"])
+    }
+
+    @Test func liftsWhosePartnersWereSkippedAreNotPairedUp() {
+        var session = Playthrough([[2, 2], [2, 2]])
+        session.change("A2") { $0.skipped = 2 }
+        session.change("B2") { $0.skipped = 2 }
+        session.log("A1")
+        #expect(session.playOut() == ["A1 set 2", "B1 set 1", "B1 set 2"])
+    }
+
+    @Test func aMixedPairRestsLikeAPair() throws {
+        let engine = try TestPlan.engine()
+        let workout = try #require(engine.program.workout("a"))
+        let within = IntRange(30, 45), after = IntRange(60, 90)
+        var session = Playthrough([[2, 2], [2, 2]])
+        session.log("A1")
+        var rests: [IntRange?] = []
+        // B1 by hand, then as the app says. The plank's block has its own 40 s.
+        session.log("B1")
+        for _ in 0..<7 {
+            rests.append(engine.rest(after: try #require(session.last), in: session.lifts, of: workout))
+            guard let next = session.next else { break }
+            session.log("\(Place.blockLetter(next.block))\(next.slot + 1)")
+        }
+        let plank = try #require(workout.blocks[1].rest)
+        // After B1, A1 set 2, B1 set 2 (a fresh start), B2, A2, B2 set 2 and the last set.
+        #expect(rests == [plank.afterRound, within, plank.afterRound, plank.withinRound, after, plank.withinRound, nil])
+    }
+
+    @Test func aLiftDoneAloneFirstLeavesAFreshStart() throws {
+        let engine = try TestPlan.engine()
+        let workout = try #require(engine.program.workout("a"))
+        var session = Playthrough([[2, 2]])
+        session.log("A1")
+        session.log("A1")
+        #expect(session.next?.description == "A2 set 1")
+        #expect(engine.rest(after: try #require(session.last), in: session.lifts, of: workout) == IntRange(60, 90))
+    }
+
+    /// Thousands of workouts with lifts opened out of turn, skipped and put off.
+    @Test func anyWorkoutReachesItsEndOneSetAtATime() {
+        var dice = Dice(state: 190)
+        for _ in 0..<3000 {
+            let sets = (0..<dice.roll(1...4)).map { _ in (0..<dice.roll(1...3)).map { _ in dice.roll(1...4) } }
+            var session = Playthrough(sets)
+            for _ in 0..<sets.joined().reduce(0, +) {
+                let open = session.lifts.filter { !$0.isFinished }
+                guard let next = session.next, let lift = open.first(where: { $0.nextSet == next }) else {
+                    Issue.record("nothing to go on to in \(session.lifts)")
+                    return
+                }
+                #expect(!lift.isPutOff || open.allSatisfy(\.isPutOff))
+                let turn = dice.roll(1...10)
+                let pick = turn > 7 ? open[dice.roll(0...(open.count - 1))] : lift
+                let tag = "\(Place.blockLetter(pick.block))\(pick.slot + 1)"
+                if turn == 1 { session.putOff(tag) }
+                session.change(tag) { if $0.isPutOff, turn > 7 { $0.isPutOff = false } }
+                session.log(tag, skip: turn == 2)
+            }
+            #expect(session.next == nil)
+        }
+    }
+
+    /// Following you must not change a workout done in the plan's order.
+    @Test func aWorkoutDoneInOrderIsNeverMixed() {
+        var dice = Dice(state: 41)
+        for _ in 0..<3000 {
+            let sets = (0..<dice.roll(1...5)).map { _ in (0..<dice.roll(1...3)).map { _ in dice.roll(1...5) } }
+            var session = Playthrough(sets)
+            #expect(session.playOut() == RulesEngine.setOrder(plannedSets: sets).map(\.description))
+        }
+    }
+}
+
+/// The same rolls every run, so a failure can be repeated.
+private struct Dice: RandomNumberGenerator {
+    var state: UInt64
+
+    mutating func next() -> UInt64 {
+        state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return state ^ (state >> 32)
+    }
+
+    mutating func roll(_ range: ClosedRange<Int>) -> Int {
+        Int.random(in: range, using: &self)
     }
 }
 

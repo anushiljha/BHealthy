@@ -2,8 +2,7 @@
 
 The screens you use at the gym. First the whole workout as a list, then one lift
 at a time: its island, the weight drawn as the thing you load, and one button
-that logs the set. All of it is built but one part: which lift opens by itself when
-you mix pairs.
+that logs the set. All of it is built.
 
 Three questions have to be answered at a glance, from a bench, out of breath:
 which lift am I on, what did I just do, and is this lift finished?
@@ -236,23 +235,32 @@ opens after logging and the Lock Screen all ask it.
 - A lift you put off comes back once everything else is over. Put off another when
   only waiting lifts are left, and their wait ends: there's always one to go on to.
 
-**Open: when you mix pairs.** If you open a lift from another pair, say because a
-machine is taken, two pairs can be half done at once. The order from there waits for
-a try at the gym (question 190):
+**When you mix pairs,** it follows you. Any lift can be opened at any time, from the
+list or the sky, say because a machine is taken. From there:
 
-- *It follows you:* first whatever is half done and has waited longest, then that
-  lift's partner, then the two halves left over, together.
-- *It goes back to the plan:* the first set in the plan's order that isn't done.
+1. Back to whatever is half done, the one that has waited longest first.
+2. With nothing else half done, on through the pair you're in.
+3. When two lifts are left without their partners, because those were done together,
+   the two run together.
+4. Otherwise, back to the plan's order.
 
-Mixing works either way: any lift can be opened at any time, from the list or the
-sky. Only the lift that opens by itself, and the rest between mixed lifts, wait for
-the answer. That part of the function is built last; until then it goes back to the
-plan.
+So after a set of A1 and one of C1, those two take turns until both are finished.
+Then C2 and A2 do, and then it's B. Start with C instead of A, and it stays with C
+until that pair is done.
+
+- A lift you put off isn't half done for this: it still waits for the end.
+- Two lifts whose partners were skipped aren't put together, since nothing was mixed.
+- "Longest" goes by when each lift's last set was logged, so it's the same after the
+  app was closed.
 
 ## Rest
 
 Logging a set starts the plan's rest for it. The sun grows and shows the time
 left, counting down to the top of the window, with a ring that drains around it.
+
+The short rest is for the lift you alternate with, whether that's its partner or one
+mixed in. A new round, a lift without its partner and a fresh start after a finished
+lift get the longer one.
 
 | Phase | When | The sun | The cat |
 | --- | --- | --- | --- |
@@ -447,7 +455,7 @@ hand.
 
 | Function | Gives |
 | --- | --- |
-| `nextSet(in:after:)` | The order above, over a session's slots with their logged, skipped and put-off sets |
+| `nextSet(in:after:)` | The order above, over a session's slots with their logged, skipped and put-off sets, and when each was last logged |
 | `puttingOff(_:in:)` | The slots once one is put off, with the others' wait over if only waiting ones are left |
 | `Slot.choices(besides:)` | What can take the place of the lift in a slot: the plan's own first, then its swaps |
 | `rest(after:in:of:)` | The rest for a set, straight-set rest once a partner is out |
@@ -477,8 +485,8 @@ counted.
 ## Built in three parts
 
 1. **The screen,** with skip, swap and putting off: the plan field, the migration
-   and the engine first, then the list, the lift and the rest. The mixed-pair order
-   goes in last, once it's settled.
+   and the engine first, then the list, the lift and the rest. The order for mixed
+   pairs came last, once it was settled.
 2. **The Lock Screen,** drawn by a widget extension. That one can be signed with a free
    account is checked on the iPhone before it's merged.
 3. **Pounds or kilograms** for body weight.
@@ -494,8 +502,8 @@ counted.
 ## Done when
 
 - Engine tests cover: the order with uneven sets, a skipped set, a skipped lift, one
-  put off and one swapped; the rest beside a finished partner; kept swaps; and a
-  switch between plates and a pin.
+  put off and one swapped; pairs mixed in any way; the rest beside a finished
+  partner; kept swaps; and a switch between plates and a pin.
 - Migration tests run it on a copy of an older database with every row unchanged.
 - An open session survives closing the app with its skips, swaps, put-off lifts and
   rest in place.
@@ -542,3 +550,7 @@ lining up.
 
 **Kept swaps stay on the phone.** Writing them into the plan would need the phone to
 edit the plan's file, and the next published version would undo it.
+
+**Mixed pairs follow you, not the plan.** Going back to the plan's order was the other
+option. After A1 and C1 it opened A2, a third lift, with two already half done. If you
+mixed them there was a reason, so the app finishes what you started first.
