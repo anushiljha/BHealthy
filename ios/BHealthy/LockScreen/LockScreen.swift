@@ -66,9 +66,10 @@ final class LockScreen {
         } else if starts, !hasStarted {
             hasStarted = true
             await end()
-            // It fails when Live Activities are turned off in Settings. The session goes
-            // on without one.
-            _ = try? Activity.request(attributes: SessionActivity(session: session), content: content)
+            // It fails when Live Activities are turned off in Settings, or in the moment
+            // you leave the app. The session goes on without one, and its next change
+            // tries again.
+            hasStarted = (try? Activity.request(attributes: SessionActivity(session: session), content: content)) != nil
         }
     }
 

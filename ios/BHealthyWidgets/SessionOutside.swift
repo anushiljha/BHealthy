@@ -28,7 +28,7 @@ struct SessionOutside: Widget {
                     LogButton(next: next)
                 }
             } compactLeading: {
-                Text(next?.numbers ?? next?.line ?? "Done")
+                Text(next.map { $0.numbers ?? "Find a weight" } ?? "Done")
                     .typeStyle(TypeScale.body)
                     .foregroundStyle(.ink)
                     .lineLimit(1)
