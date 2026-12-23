@@ -31,14 +31,7 @@ struct SkyView: View {
         let isNight = colors == SkyToken.night.colors(in: .light)
         ZStack {
             if parts.contains(.gradient) {
-                LinearGradient(
-                    stops: [
-                        .init(color: Color(colors.top), location: SkyColors.stops.top),
-                        .init(color: Color(colors.middle), location: SkyColors.stops.middle),
-                        .init(color: Color(colors.low), location: SkyColors.stops.low),
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
+                LinearGradient(colors)
             }
             if parts != [.gradient] {
                 Canvas { context, size in

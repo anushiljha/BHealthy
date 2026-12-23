@@ -9,6 +9,7 @@ struct BHealthyApp: App {
     @State private var today: TodayStore
     @State private var backup: BackupStore
     @State private var copies: AutomaticBackupStore
+    @State private var lockScreen: LockScreen
     /// Made once per cold start, so the launch never plays between sets.
     @State private var launch = LaunchState()
 
@@ -23,6 +24,8 @@ struct BHealthyApp: App {
         _today = State(initialValue: today)
         _updates = State(initialValue: PlanUpdateStore(database: database, plans: plans, today: today))
         _backup = State(initialValue: backup)
+        // Here, since the Lock Screen's button can start the app without a screen.
+        _lockScreen = State(initialValue: LockScreen(database: database))
         _copies = State(initialValue: AutomaticBackupStore(database: database, backup: backup, plans: plans, today: today))
     }
 
@@ -34,6 +37,7 @@ struct BHealthyApp: App {
                 .environment(today)
                 .environment(backup)
                 .environment(copies)
+                .environment(lockScreen)
                 .environment(launch)
                 .task {
                     await plans.load()

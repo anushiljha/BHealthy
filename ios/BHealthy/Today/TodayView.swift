@@ -11,6 +11,7 @@ struct TodayView: View {
     @Environment(TodayStore.self) private var store
     @Environment(BackupStore.self) private var backup
     @Environment(AutomaticBackupStore.self) private var copies
+    @Environment(LockScreen.self) private var lockScreen
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var session: SessionStore?
     @State private var history: HistoryLink?
@@ -31,6 +32,11 @@ struct TodayView: View {
             }
         }) { session in
             SessionView(store: session)
+        }
+        .onChange(of: lockScreen.isOpeningSession, initial: true) { _, isOpening in
+            guard isOpening, let program = plans.program else { return }
+            lockScreen.isOpeningSession = false
+            Task { session = await store.resumeSession(program: program) }
         }
     }
 

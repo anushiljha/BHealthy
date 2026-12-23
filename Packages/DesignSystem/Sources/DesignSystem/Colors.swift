@@ -21,6 +21,20 @@ extension Color {
     }
 }
 
+extension LinearGradient {
+    /// A sky, from its top down to the ground.
+    public init(_ sky: SkyColors) {
+        self.init(
+            stops: [
+                .init(color: Color(sky.top), location: SkyColors.stops.top),
+                .init(color: Color(sky.middle), location: SkyColors.stops.middle),
+                .init(color: Color(sky.low), location: SkyColors.stops.low),
+            ],
+            startPoint: .top, endPoint: .bottom
+        )
+    }
+}
+
 extension ShapeStyle where Self == Color {
     public static var page: Color { Color(token: .page) }
     public static var surface: Color { Color(token: .surface) }

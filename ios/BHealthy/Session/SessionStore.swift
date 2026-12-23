@@ -28,6 +28,10 @@ struct SessionSlot {
         planned?.exercise == exercise.id ? planned?.cue : nil
     }
 
+    /// The number its next set goes by. A skipped set keeps its own, so after one
+    /// logged and one skipped this is 3.
+    var nextNumber: Int { min(live.lift.nextSet.set, live.plannedSets.high) }
+
     /// Where the lift stands, for the list and the dots. The one you're at isn't
     /// waiting any more.
     func state(isHere: Bool) -> SessionLift.State {
@@ -141,6 +145,8 @@ final class SessionStore: Identifiable {
     private(set) var rest: Rest?
     /// Set when Finish saved the session or Back left it, so the screen closes.
     private(set) var isClosed = false
+    /// Left with a set logged, to carry on with later.
+    private(set) var isLeftOpen = false
     private(set) var problem: String?
 
     private let database: AppDatabase
@@ -261,15 +267,26 @@ final class SessionStore: Identifiable {
     /// The lift on the card.
     var openSlot: SessionSlot? { slot(selected) }
 
-    /// The number the open set goes by. A skipped set keeps its own, so after one
-    /// logged and one skipped this is 3.
+    /// The number the open set goes by.
     var openNumber: Int {
         guard let slot = openSlot else { return selected.set }
         return switch mode {
-        case .logging: min(slot.live.lift.nextSet.set, slot.live.plannedSets.high)
+        case .logging: slot.nextNumber
         case .changing: selected.set
         case .takingBack(let number): number
         }
+    }
+
+    /// The set to log next and its numbers, for the Lock Screen: the open card's as you
+    /// left them, even under a set being changed, else what its card would open with.
+    /// Nil once nothing is left.
+    var toLog: (slot: SessionSlot, draft: Draft)? {
+        if mode != .logging, let paused, let slot = slots.first(where: { $0.number == paused.lift }),
+           !slot.live.lift.isFinished {
+            return (slot, paused.draft == paused.opened ? start(of: slot) : paused.draft)
+        }
+        guard let slot = here else { return nil }
+        return (slot, mode == .logging && slot.number == openSlot?.number ? draft : start(of: slot))
     }
 
     /// The lift that comes once the open set is logged, when it's another one.
@@ -642,6 +659,29 @@ final class SessionStore: Identifiable {
         return true
     }
 
+    /// Logs the set the Lock Screen's button names, at the numbers it shows. A set
+    /// that's already logged stays as it is.
+    func log(_ set: SetToLog) async {
+        guard let slot = slots.first(where: { $0.live.id == set.lift }), !slot.live.lift.isFinished,
+              nextSet(of: slot).set == set.number
+        else { return }
+        let position = nextSet(of: slot)
+        await write {
+            try await $0.logSet(
+                inSlot: set.lift, asNumber: set.number, weight: set.weight, count: set.count,
+                drops: set.drops.map { Drop(weight: $0.weight, count: $0.count) }, at: .now
+            )
+        }
+        guard isLogged(position) else { return }
+        startRest(after: position)
+        if mode == .logging {
+            openNext(after: position)
+        } else {
+            // The card is on a set being changed, and goes on to the next one from there.
+            paused = nil
+        }
+    }
+
     /// Saves the numbers of the set being changed, or logs the skipped one. Returns
     /// whether they were saved.
     func saveChange() async -> Bool {
@@ -849,7 +889,7 @@ final class SessionStore: Identifiable {
             return
         }
         do {
-            try await database.leaveSession(live.id)
+            isLeftOpen = try await !database.leaveSession(live.id)
         } catch {
             problem = "That didn't save: \(error.localizedDescription)"
         }
@@ -869,6 +909,8 @@ final class SessionStore: Identifiable {
                 if rest?.next == nil { endRest() }
             }
             problem = nil
+        } catch SessionError.notNext {
+            // A button tapped twice: the first tap logged it.
         } catch {
             problem = "That didn't save: \(error.localizedDescription)"
         }

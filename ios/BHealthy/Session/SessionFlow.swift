@@ -104,6 +104,12 @@ final class SessionFlow {
         await openLift(at: slot.position)
     }
 
+    /// Leaves the list for the lift you're at, after a tap on the Lock Screen.
+    func showNextSet() async {
+        guard screen == .list, let here = store.here else { return }
+        await openLift(at: here.position)
+    }
+
     private func start() async -> Bool {
         guard !isStarting else { return false }
         isStarting = true
@@ -151,6 +157,18 @@ final class SessionFlow {
         guard cheeredLift == lift else { return }
         cheeredLift = nil
         if screen == .lift { listWhenOver() }
+    }
+
+    /// Logs the set the Lock Screen's button names. The screen goes on from it as it
+    /// does from the card's own button, but with nobody there to see the cat cheer.
+    func log(_ set: SetToLog) async {
+        cheeredLift = nil
+        await store.log(set)
+        switch screen {
+        case .list: break
+        case .warmup: await leaveWarmupWhenOver()
+        case .lift: listWhenOver()
+        }
     }
 
     func skipSet() async {

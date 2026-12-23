@@ -104,6 +104,15 @@ public enum Sizes {
     public static let sun = 84.0
     public static let sunSmall = 72.0
     public static let sunResting = 42.0
+    /// The Lock Screen's card: the sun, and the cat on its button. iOS cuts the card
+    /// off at 160 points high.
+    public static let lockSun = 64.0
+    public static let lockCat = 58.0
+    /// Beside the camera: the sun and the cat in the Dynamic Island held open, and
+    /// the countdown's room while it's closed.
+    public static let islandSun = 52.0
+    public static let islandCat = 44.0
+    public static let islandTimer = 42.0
     /// A small island in the sky, and its button with the name under it.
     public static let skyIsle = 104.0
     public static let skyButton = 124.0

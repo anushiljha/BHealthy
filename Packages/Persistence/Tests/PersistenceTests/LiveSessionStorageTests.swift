@@ -71,6 +71,25 @@ struct LiveSessionStorageTests {
 
     // MARK: Sets
 
+    @Test func aSetLoggedByItsNumberIsLoggedOnce() async throws {
+        let squatSlot = try await start().slots[0].id
+        let first = try await database.logSet(
+            inSlot: squatSlot, asNumber: 1, weight: 185, count: 8, drops: [], at: at(5)
+        )
+        #expect(first.slots[0].sets.map(\.number) == [1])
+        // The same button again, tapped before it was redrawn.
+        await #expect(throws: SessionError.notNext) {
+            _ = try await database.logSet(
+                inSlot: squatSlot, asNumber: 1, weight: 185, count: 8, drops: [], at: at(5.01)
+            )
+        }
+        #expect(try await database.liveSession() == first)
+        let second = try await database.logSet(
+            inSlot: squatSlot, asNumber: 2, weight: 185, count: 7, drops: [], at: at(8)
+        )
+        #expect(second.slots[0].sets.map(\.count) == [8, 7])
+    }
+
     @Test func setsAreNumberedInOrderAsTheyreLogged() async throws {
         let session = try await start()
         let squatSlot = session.slots[0].id

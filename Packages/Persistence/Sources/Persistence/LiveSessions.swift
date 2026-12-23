@@ -171,6 +171,8 @@ public enum SessionError: Error, Sendable, Equatable {
     /// A lift with a logged set keeps its exercise, so no set ends up under the
     /// wrong one.
     case hasSets
+    /// The set was logged already, so its lift has moved on to the next one.
+    case notNext
 }
 
 extension AppDatabase {
@@ -230,15 +232,20 @@ extension AppDatabase {
 
     /// Saves a set the moment it's logged, numbered after the slot's last. With
     /// `replacingSkipped`, or in a slot with every set over, it takes the place of
-    /// a skipped one.
+    /// a skipped one. With `expected`, it's saved only under that number, so a button
+    /// tapped twice logs one set.
     public func logSet(
-        inSlot slotID: Int64, weight: Double, count: Int, drops: [Drop], replacingSkipped: Bool = false, at date: Date
+        inSlot slotID: Int64, asNumber expected: Int? = nil, weight: Double, count: Int, drops: [Drop],
+        replacingSkipped: Bool = false, at date: Date
     ) async throws -> LiveSession {
         try await writer.write { db in
             let sessionID = try Self.sessionID(db, ofSlot: slotID)
             let number = (try Int.fetchOne(
                 db, sql: "SELECT max(number) FROM logged_set WHERE session_exercise_id = ?", arguments: [slotID]
             ) ?? 0) + 1
+            if let expected, expected != number {
+                throw SessionError.notNext
+            }
             try db.execute(
                 sql: """
                     INSERT INTO logged_set (session_exercise_id, number, weight, count, logged_at)
