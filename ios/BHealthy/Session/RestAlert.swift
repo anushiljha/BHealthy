@@ -2,7 +2,7 @@ import Foundation
 import UserNotifications
 
 /// The rest alert from the v0.1 spec: when the app leaves the screen during
-/// rest, one notification is set for the moment the rest bar turns Go.
+/// rest, one notification is set for the moment the sun turns Go.
 /// Logging a set, Skip, or coming back to the app cancels it.
 enum RestAlert {
     private static let identifier = "rest-over"

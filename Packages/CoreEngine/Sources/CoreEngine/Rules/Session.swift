@@ -155,9 +155,8 @@ extension Exercise.Load {
     }
 }
 
-/// The rest between two sets: a window from the plan, such as 30–45 s, plus
-/// any time added with +15 s. It counts down to the top of the window, is fine
-/// to end from the bottom, and counts up once it's over.
+/// The rest between two sets: a window from the plan, such as 30–45 s. It counts
+/// down to the top of the window, and is fine to end from the bottom.
 public struct RestClock: Sendable, Equatable {
     public enum Phase: Sendable, Equatable {
         /// Before the window's bottom.
@@ -170,38 +169,36 @@ public struct RestClock: Sendable, Equatable {
 
     /// Seconds, from the plan.
     public let window: IntRange
-    /// Seconds added with +15 s, which moves both ends.
-    public private(set) var added: Int
 
-    public init(window: IntRange, added: Int = 0) {
+    public init(window: IntRange) {
         self.window = window
-        self.added = added
     }
 
-    /// Seconds from the set being logged to the window's bottom and top.
-    public var okAfter: Int { window.low + added }
-    public var goAfter: Int { window.high + added }
-
-    public mutating func add(seconds: Int) {
-        added += seconds
-    }
-
+    /// The phase this many seconds after the set was logged.
     public func phase(after elapsed: Double) -> Phase {
-        if elapsed < Double(okAfter) { return .resting }
-        if elapsed < Double(goAfter) { return .okToGo }
+        if elapsed < Double(window.low) { return .resting }
+        if elapsed < Double(window.high) { return .okToGo }
         return .go
     }
 
+    /// Seconds until the phase next changes. Nil once it's Go, which lasts.
+    public func untilNextPhase(after elapsed: Double) -> Double? {
+        switch phase(after: elapsed) {
+        case .resting: Double(window.low) - elapsed
+        case .okToGo: Double(window.high) - elapsed
+        case .go: nil
+        }
+    }
+
     /// Whole seconds left until the top, rounded up so the display reaches 0
-    /// as the rest turns Go. Negative once it's over: how long past.
+    /// as the rest turns Go.
     public func secondsLeft(after elapsed: Double) -> Int {
-        let left = Double(goAfter) - elapsed
-        return left > 0 ? Int(left.rounded(.up)) : -Int((-left).rounded(.down))
+        max(0, Int((Double(window.high) - elapsed).rounded(.up)))
     }
 
     /// How much of the ring is still full, from 1 down to 0 at the top.
     public func remainingFraction(after elapsed: Double) -> Double {
-        guard goAfter > 0 else { return 0 }
-        return min(1, max(0, 1 - elapsed / Double(goAfter)))
+        guard window.high > 0 else { return 0 }
+        return min(1, max(0, 1 - elapsed / Double(window.high)))
     }
 }

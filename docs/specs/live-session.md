@@ -2,9 +2,8 @@
 
 The screens you use at the gym. First the whole workout as a list, then one lift
 at a time: its island, the weight drawn as the thing you load, and one button
-that logs the set. The list, the warm-up and the lift's card are built. The sun as
-the rest timer, swapping and putting off from the menu, and the Lock Screen come
-next; until the sun does, a bar over the foot of the scene shows the rest.
+that logs the set. The list, the warm-up, the lift's card and the rest are built.
+Swapping and putting off from the menu, and the Lock Screen, come next.
 
 Three questions have to be answered at a glance, from a bench, out of breath:
 which lift am I on, what did I just do, and is this lift finished?
@@ -253,12 +252,16 @@ left, counting down to the top of the window, with a ring that drains around it.
 | OK to go | From the lower end to the upper | `0:12`, `skip` | Awake |
 | Go | Past the upper end | `Go` | Awake |
 
-- Tapping the sun skips the rest. Logging the next set ends it too: the timer never
-  holds you back.
+- Tapping the sun skips the rest, or puts it back once it says Go. Logging the next
+  set ends it too: the timer never holds you back.
+- The cat falls asleep once it has landed on the next lift's island, not in the air.
+- While a number is typed the sun steps aside with the small islands. Where a short
+  scene leaves no room over the plants, it takes the next lift's place in the sky.
 - There's no rest after the last set, and none after a skipped one. Skipping a set
   leaves a rest that's already running alone.
 - It is worked out from the time the last set was logged, so it's still right after
-  the app was closed.
+  the app was closed. A rest that's over by then doesn't come back. A skipped one
+  does, until its time is up, since the skip isn't stored.
 - Off screen, the notification from [v0.1](v0.1.md#rest-alert) still says when it's
   time, by the lift's name: "Go · Lat pulldown".
 
@@ -429,7 +432,7 @@ would rest as if its round had ended.
 `Persistence` gains skipping, putting off, swapping and the two tables. Switching a
 lift between plates and a pin changes the open session and your pick for that gym
 in one step. It's allowed after a set is logged, since it corrects what the number
-counted. The rest bar goes once the sun takes over.
+counted.
 
 ## What changes elsewhere
 
@@ -493,8 +496,8 @@ pin can't mix the two.
 **A tap on the paw prints, not a second wheel.** Two wheels side by side are easy to
 confuse. Counting in fives reads faster than a number alone.
 
-**No +15 s.** The timer never stops you logging late, so extra time needs no button.
-The rest bar had one.
+**No +15 s.** The timer never stops you logging late, so extra time needs no
+button.
 
 **A sheet to finish, not a long hold.** A hold protects against a slip but says
 nothing. The sheet names what isn't done, which is when stopping by mistake matters.

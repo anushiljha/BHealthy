@@ -227,23 +227,19 @@ struct SessionWords {
 
     // MARK: Rest
 
-    /// "Then Lat pulldown", "OK to go · Lat pulldown", "Go · Lat pulldown".
-    func restCaption(_ phase: RestClock.Phase, next: SessionSlot?) -> String {
-        guard let next = next?.exercise.name else {
-            return phase == .resting ? "Rest" : "Rest's over"
-        }
-        switch phase {
-        case .resting: return "Then \(next)"
-        case .okToGo: return "OK to go · \(next)"
-        case .go: return "Go · \(next)"
-        }
+    /// The notification's words as a rest ends: "Go · Lat pulldown".
+    func restOver(next: SessionSlot?) -> String {
+        next.map { "Go · \($0.exercise.name)" } ?? "Rest's over"
     }
 
-    /// "1:05", or "+0:12" once the rest is over.
-    func clock(_ secondsLeft: Int) -> String {
-        let over = secondsLeft < 0
-        let seconds = abs(secondsLeft)
-        let text = "\(seconds / 60):" + (seconds % 60 < 10 ? "0" : "") + "\(seconds % 60)"
-        return over ? "+" + text : text
+    /// "1:05".
+    static func clock(_ seconds: Int) -> String {
+        "\(seconds / 60):" + (seconds % 60 < 10 ? "0" : "") + "\(seconds % 60)"
+    }
+
+    /// "1 minute, 5 seconds of rest left".
+    static func spokenRest(_ seconds: Int) -> String {
+        let time = Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .wide))
+        return "\(time) of rest left"
     }
 }

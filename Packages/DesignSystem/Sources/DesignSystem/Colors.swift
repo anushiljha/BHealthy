@@ -37,7 +37,6 @@ extension ShapeStyle where Self == Color {
     public static var accentText: Color { Color(token: .accentText) }
     public static var accentSoft: Color { Color(token: .accentSoft) }
     public static var warn: Color { Color(token: .warn) }
-    public static var overlayOnAccent: Color { Color(token: .overlayOnAccent) }
     public static var overlayOnInk: Color { Color(token: .overlayOnInk) }
     public static var ringOnInk: Color { Color(token: .ringOnInk) }
     public static var accentWash: Color { Color(token: .accentWash) }
@@ -62,6 +61,8 @@ extension ShapeStyle where Self == Color {
     public static var trail: Color { Color(token: .trail) }
     public static var skySoft: Color { Color(token: .skySoft) }
     public static var dotLater: Color { Color(token: .dotLater) }
+    public static var sunRing: Color { Color(token: .sunRing) }
+    public static var onSun: Color { Color(token: .onSun) }
     public static var strip: Color { Color(token: .strip) }
     public static var iron: Color { Color(token: .iron) }
     public static var onIron: Color { Color(token: .onIron) }

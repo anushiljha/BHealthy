@@ -14,7 +14,7 @@ public enum HapticMoment: String, Sendable, CaseIterable {
     case pinLanded
     /// Two light taps, in place of the set-logged tap.
     case supersetDone
-    /// A firm double tap as the rest bar turns Go.
+    /// A firm double tap as the sun turns Go.
     case restOver
     /// Success, as the hold to finish completes.
     case workoutSaved

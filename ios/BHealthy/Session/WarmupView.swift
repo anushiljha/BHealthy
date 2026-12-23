@@ -165,12 +165,14 @@ struct SessionStage: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let scale = min(1, proxy.size.height / Sizes.stage)
+            let stage = LiftStage(width: proxy.size.width, height: proxy.size.height)
             ZStack(alignment: .bottom) {
-                StageBackdrop()
+                SkyView(sky: .sunset, parts: [.hills])
+                SunView(width: stage.sunWidth)
+                    .position(x: stage.sun.x, y: stage.sun.y)
                 IsleView(
-                    patches: patches, width: Sizes.stageIsle * scale, fresh: fresh,
-                    cat: pose, catWidth: Sizes.stageCat * scale
+                    patches: patches, width: stage.isleWidth(.middle), fresh: fresh,
+                    cat: pose, catWidth: Sizes.stageCat * stage.scale
                 )
                 // The tip sits behind the card.
                 .offset(y: Space.s)

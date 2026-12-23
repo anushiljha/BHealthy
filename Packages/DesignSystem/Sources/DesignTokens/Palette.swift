@@ -22,7 +22,6 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case accentText
     case accentSoft
     case warn
-    case overlayOnAccent
     case overlayOnInk
     case ringOnInk
     case accentWash
@@ -49,6 +48,9 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case skySoft
     /// The dot of a lift put off. Too faint for text on part of the sky.
     case dotLater
+    // The sun as the rest timer: the ring that drains, and its words.
+    case sunRing
+    case onSun
     // The lift's card: the last set, what you load, and the reps.
     case strip
     case iron
@@ -81,7 +83,6 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .accentText: (RGBA(hex: 0x356B19), RGBA(hex: 0xB8E86B))
         case .accentSoft: (RGBA(hex: 0xE2EED8), RGBA(hex: 0xB8E86B, alpha: 0.22))
         case .warn: (RGBA(hex: 0xC2410C), RGBA(hex: 0xFFA574))
-        case .overlayOnAccent: (RGBA(hex: 0xFFFFFF, alpha: 0.18), RGBA(hex: 0x16140F, alpha: 0.12))
         case .overlayOnInk: (RGBA(hex: 0xFFFFFF, alpha: 0.12), RGBA(hex: 0x16140F, alpha: 0.10))
         case .ringOnInk: (RGBA(hex: 0xFFFFFF, alpha: 0.25), RGBA(hex: 0x16140F, alpha: 0.22))
         case .accentWash: (RGBA(hex: 0xEAF3E3), RGBA(hex: 0xB8E86B, alpha: 0.13))
@@ -106,6 +107,8 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .trail: (RGBA(hex: 0x501E00, alpha: 0.16), RGBA(hex: 0xFFFFFF, alpha: 0.13))
         case .skySoft: (RGBA(hex: 0x5B2E14), RGBA(hex: 0xE4EEE9))
         case .dotLater: (RGBA(hex: 0x9C3D0C), RGBA(hex: 0xFFB27F))
+        case .sunRing: (RGBA(hex: 0xE8805A), RGBA(hex: 0xE8805A))
+        case .onSun: (RGBA(hex: 0x2B1206), RGBA(hex: 0x2B1206))
         case .strip: (RGBA(hex: 0xFFF1DF), RGBA(hex: 0x1B1917))
         case .iron: (RGBA(hex: 0x3B3F49), RGBA(hex: 0x57504A))
         case .onIron: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0xFFFFFF))

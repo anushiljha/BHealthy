@@ -17,14 +17,16 @@ extension SessionSlot {
 }
 
 /// The scene over the lift's card: its island in the middle with the cat on it,
-/// the next lift and one left waiting in the sky. Tapping a small island goes
-/// there, and tapping a plant or a stone opens that set.
+/// the next lift and one left waiting in the sky, and the sun, which times the rest.
+/// Tapping a small island goes there, and tapping a plant or a stone opens that set.
 struct LiftScene: View {
     let flow: SessionFlow
     let words: SessionWords
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// The lift whose island the cat has landed on. It only naps once it's there.
+    @State private var landed: Int?
 
     private struct Shown: Identifiable {
         let id: String
@@ -47,7 +49,13 @@ struct LiftScene: View {
             let stage = LiftStage(width: proxy.size.width, height: proxy.size.height)
             let shown = shown(on: stage)
             ZStack(alignment: .topLeading) {
-                StageBackdrop()
+                SkyView(sky: .sunset, parts: [.hills])
+                // While a number is typed the sun steps aside, as the small islands do.
+                if flow.store.typing == nil {
+                    SunView(width: stage.sunWidth, rest: flow.store.rest, skip: flow.store.endRest)
+                        .position(x: stage.sun.x, y: stage.sun.y)
+                        .transition(.opacity)
+                }
                 ForEach(shown) { item in
                     isle(item, on: stage)
                         .transition(.opacity)
@@ -81,13 +89,25 @@ struct LiftScene: View {
     }
 
     private func cat(on stage: LiftStage, lift: Int?) -> some View {
-        let pose: Mascot.Pose = flow.cheeredLift == nil ? .idle : .cheering
+        let pose = pose(on: lift)
         let width = Sizes.stageCat * stage.scale
         let unit = width / Mascot.catUnits
         return Mascot(pose: pose, width: width)
             .modifier(Leap(island: reduceMotion ? nil : lift, feet: pose.anchorAtFeet))
             .offset(x: stage.feet.x - pose.feet.x * unit, y: stage.feet.y - pose.feet.y * unit)
+            // Its Zs.
+            .foregroundStyle(.skySoft)
             .allowsHitTesting(false)
+            .task(id: lift) {
+                if landed != nil, !reduceMotion { try? await Task.sleep(for: .seconds(Motion.glideDuration)) }
+                if !Task.isCancelled { landed = lift }
+            }
+    }
+
+    /// The cat cheers a new plant, and naps until the rest is fine to end.
+    private func pose(on lift: Int?) -> Mascot.Pose {
+        if flow.cheeredLift != nil { return .cheering }
+        return flow.store.rest?.phase == .resting && landed == lift ? .asleep : .idle
     }
 
     // MARK: What you can tap
@@ -99,7 +119,7 @@ struct LiftScene: View {
         let unit = stage.isleWidth(.middle) / FloatingIsle.width
         let patches = slot.patches.filter { $0.growth != .soil }
         let left = 95.0
-        let above = 40.0
+        let above = LiftStage.plantsRise
         return Color.clear
             .frame(width: (FloatingIsle.width - left) * unit, height: (above + 66) * unit)
             .contentShape(Rectangle())
