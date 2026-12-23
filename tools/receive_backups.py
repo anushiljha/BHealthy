@@ -215,7 +215,7 @@ class Handler(BaseHTTPRequestHandler):
             raise Refused(HTTPStatus.FORBIDDEN, "this computer doesn't know you")
 
     def _name(self) -> str:
-        """The part after /backups/, whether or not Serve left that on."""
+        """The part after /backups/. Serve takes that off, and a request straight to the port has it."""
         return self.path.removeprefix("/backups").removeprefix("/")
 
     def _get(self) -> None:
@@ -266,6 +266,11 @@ class Receiver(ThreadingHTTPServer):
         if os.name == "nt":
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         super().server_bind()
+
+    def handle_error(self, request, client_address) -> None:
+        """Serve drops connections it no longer needs, which isn't worth a page of errors."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
 
 
 def main(argv: list[str]) -> int:
