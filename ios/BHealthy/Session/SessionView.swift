@@ -13,6 +13,7 @@ struct SessionView: View {
 
     @Environment(PlanStore.self) private var plans
     @Environment(TodayStore.self) private var today
+    @Environment(AutomaticBackupStore.self) private var copies
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -60,7 +61,10 @@ struct SessionView: View {
             }
         }
         .onChange(of: flow.store.isClosed) { _, closed in
-            if closed { dismiss() }
+            guard closed else { return }
+            dismiss()
+            // Now rather than back on Today, in case the phone is locked at once.
+            Task { await copies.sendIfDue() }
         }
         .onChange(of: plans.stored?.id) {
             Task { await layOutAgain() }

@@ -97,9 +97,10 @@ plan**, on Home, Today and You, there is a third choice, **Restore a backup**. I
 the same sheet.
 
 - Give the address, and the app offers the copy with the most sessions, and the newest
-  of those when several are equal. The review that exists today follows, with the
-  backup beside what's on the phone, and the hold to confirm.
-- Restoring also turns automatic backups on. One address does both.
+  of those when several are equal. **Bring it back** opens the review that exists today,
+  with the backup beside what's on the phone, and the hold to confirm.
+- Restoring also turns automatic backups on. One address does both. If the first copy
+  after it doesn't arrive, the log is back but backups stay off, and the sheet says so.
 - **Not now** turns backups on without restoring. Every copy stays on the computer.
 - **Restore from backup** still opens any single file, including an older copy brought
   over by hand.
@@ -113,10 +114,11 @@ the same sheet.
 | The computer doesn't know you | The same | "Your computer turned the copy away" |
 | No room on the computer | The same | "Your computer is out of room" |
 | The copy failed a check, or anything else | The same | "The copy didn't save" |
+| Turning on: something answers, but it isn't the program that keeps copies | Stays off | "There's no place for copies at that address" |
 
-Today says it one way, whatever the reason. While a finished workout is waiting, the
-done card adds "This workout is only on your phone · Try again". The line goes by
-itself once the copy arrives, and never shows during a session.
+Today says it one way, whatever the reason. While a finished workout is waiting after a
+try that failed, the done card adds "This workout is only on your phone · Try again". The
+line goes by itself once the copy arrives, and never shows during a session.
 
 **The weekly reminder stays as it is.** A copy that arrives has left the phone, so it
 counts as a backup, like an export. While copies arrive you never see "Last backup 9

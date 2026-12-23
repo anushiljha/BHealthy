@@ -97,6 +97,80 @@ struct BackupTests {
         #expect(refusal(for: url) == nil)
     }
 
+    // MARK: Automatic copies
+
+    @Test func aCopyMadeWhileASessionIsOpenIsWholeAndCountsTheFinishedOnes() async throws {
+        let database = try AppDatabase.inMemory()
+        try await filled(database, plan: "Plan", days: ["2026-12-14", "2026-12-16"])
+        try await database.writer.write { db in
+            try db.execute(sql: """
+                INSERT INTO session (id, plan_version_id, day, phase, rotation_workout, workout, gym,
+                                     week_type, picked_week, started_at)
+                VALUES (9, 1, '2026-12-18', 'full-body', 'b', 'b', 'main', 'normal', 0, '2026-12-18 17:00:00.000');
+                INSERT INTO session_exercise (id, session_id, block, slot, exercise_id, target_kind, target_low,
+                                              target_high, target_single, planned_sets_low, planned_sets_high)
+                    VALUES (9, 9, 0, 0, 'back-squat', 'reps', 6, 8, 0, 3, 3);
+                INSERT INTO logged_set (session_exercise_id, number, weight, count, logged_at)
+                    VALUES (9, 1, 105, 8, '2026-12-18 17:10:00.000');
+                """)
+        }
+        try await database.exportBackup(to: backupURL, at: madeAt)
+        let before = try Data(contentsOf: backupURL)
+
+        let contents = try await AppDatabase.contents(ofExportAt: backupURL)
+        #expect(contents.sessions == 2)
+        #expect(contents.lastBackupAt == madeAt)
+        #expect(try Data(contentsOf: backupURL) == before, "Checking a copy must not change it")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == [backupURL.lastPathComponent])
+
+        // The open session went along, and is still open.
+        let checked = try CheckedBackup.check(copyAt: backupURL)
+        let sets = try await checked.database.read { db in try Int.fetchOne(db, sql: "SELECT count(*) FROM logged_set") }
+        #expect(sets == 3)
+        checked.discard()
+    }
+
+    @Test func aCopyThatIsntWholeFailsItsCheck() async throws {
+        let whole = try Data(contentsOf: try await exported(days: ["2026-12-18"]))
+
+        try whole.prefix(whole.count / 2).write(to: backupURL)
+        await #expect(throws: BackupRefusal.damaged) { try await AppDatabase.contents(ofExportAt: backupURL) }
+
+        // The first page still opens; one further in is nonsense.
+        var scrambled = whole
+        scrambled.replaceSubrange(8_192..<12_288, with: Data(repeating: 0xA5, count: 4_096))
+        try scrambled.write(to: backupURL)
+        await #expect(throws: BackupRefusal.damaged) { try await AppDatabase.contents(ofExportAt: backupURL) }
+
+        try Data("weight,reps\n100,8\n".utf8).write(to: backupURL)
+        await #expect(throws: BackupRefusal.damaged) { try await AppDatabase.contents(ofExportAt: backupURL) }
+    }
+
+    @Test func theLogsStateIsItsNewestEntryAndItsFinishedSessions() async throws {
+        let database = try AppDatabase.inMemory()
+        #expect(try await database.logState() == LogState(newestEntry: nil, sessions: 0))
+
+        // Two sessions, the later one finished after the only weigh-in.
+        try await filled(database, plan: "Plan", days: ["2026-12-18", "2026-12-16"])
+        func at(_ text: String) throws -> Date { try #require(ISO8601DateFormatter().date(from: text)) }
+        #expect(try await database.logState() == LogState(newestEntry: at("2026-12-18T18:00:00Z"), sessions: 2))
+
+        // Deleting one takes it out of both. An open session is in neither.
+        try await database.deleteSession(1, at: madeAt)
+        try await database.writer.write { db in
+            try db.execute(sql: """
+                INSERT INTO session (id, plan_version_id, day, phase, rotation_workout, workout, gym,
+                                     week_type, picked_week, started_at)
+                VALUES (9, 1, '2026-12-20', 'full-body', 'b', 'b', 'main', 'normal', 0, '2026-12-20 17:00:00.000');
+                """)
+        }
+        #expect(try await database.logState() == LogState(newestEntry: at("2026-12-18T08:00:00Z"), sessions: 1))
+
+        let weighed = try at("2026-12-21T07:30:00Z")
+        try await database.logBodyWeight(171, on: try #require(Day(year: 2026, month: 12, day: 21)), at: weighed)
+        #expect(try await database.logState() == LogState(newestEntry: weighed, sessions: 1))
+    }
+
     // MARK: Contents
 
     @Test func contentsCountWhatTheAppCounts() async throws {

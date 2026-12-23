@@ -3,8 +3,8 @@ import Foundation
 import Observation
 import Persistence
 
-/// Exporting a backup and restoring one. Today's Back up now and the You tab
-/// share it, so both read the same date of the last backup.
+/// Exporting a backup and restoring one. Today's Back up now, the You tab and
+/// automatic backups share it, so all read the same date of the last backup.
 @Observable
 final class BackupStore {
     /// A copy waiting in the share sheet.
@@ -80,37 +80,55 @@ final class BackupStore {
     func finishExport(sent: Bool) {
         guard let export else { return }
         self.export = nil
-        guard sent, let database else { return }
+        guard sent else { return }
         Task {
             do {
-                try await database.recordBackup(at: export.madeAt)
-                lastBackupAt = export.madeAt
+                try await recordBackup(at: export.madeAt)
             } catch {
                 problem = "The backup was sent, but its date didn't save: \(error.localizedDescription)"
             }
         }
     }
 
+    /// Notes that a backup made at `date` left the phone, by hand or by itself.
+    func recordBackup(at date: Date) async throws {
+        try await database?.recordBackup(at: date)
+        lastBackupAt = date
+    }
+
     // MARK: Restore
 
-    /// Copies a file picked in Files and checks the copy, off the main thread.
+    /// Checks a file picked in Files, then opens the review or says why not.
     func check(fileAt url: URL) async {
-        guard let database, !isBusy else { return }
+        guard !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
-        let result = await Task.detached(priority: .userInitiated) {
+        switch await review(of: url) {
+        case .success(let review): self.review = review
+        case .failure(let refusal): self.refusal = refusal
+        }
+    }
+
+    /// Copies the backup at `url`, checks the copy off the main thread, and
+    /// sets it beside what's on the phone.
+    func review(of url: URL) async -> Result<Review, Refusal> {
+        let checked = await Task.detached(priority: .userInitiated) {
             Self.copyAndCheck(url)
         }.value
-        switch result {
+        switch checked {
         case .success(let backup):
             do {
-                review = Review(backup: backup, phone: try await database.contents())
+                guard let database else { throw CocoaError(.fileNoSuchFile) }
+                return .success(Review(backup: backup, phone: try await database.contents()))
             } catch {
                 backup.discard()
-                problem = "BHealthy couldn't read what's on this phone: \(error.localizedDescription)"
+                return .failure(Refusal(
+                    title: "This phone couldn't be read",
+                    message: "BHealthy couldn't read what's on it now: \(error.localizedDescription) Nothing changed."
+                ))
             }
         case .failure(let refusal):
-            self.refusal = refusal
+            return .failure(refusal)
         }
     }
 

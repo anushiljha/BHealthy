@@ -11,6 +11,7 @@ struct RootView: View {
     @Environment(PlanStore.self) private var store
     @Environment(PlanUpdateStore.self) private var updates
     @Environment(BackupStore.self) private var backup
+    @Environment(AutomaticBackupStore.self) private var copies
     @Environment(TodayStore.self) private var today
     @Environment(LaunchState.self) private var launch
     @Environment(\.scenePhase) private var scenePhase
@@ -73,15 +74,22 @@ struct RootView: View {
             .onChange(of: updates.noticeLine) { _, line in
                 if let line { AccessibilityNotification.Announcement(line).post() }
             }
+            // The log was read, for the first time or after something was saved.
+            .onChange(of: today.snapshot) {
+                Task { await copies.sendIfDue() }
+            }
             .onChange(of: scenePhase) { _, phase in
-                // Back from the background: the day may have turned over.
                 guard phase == .active else { return }
+                // A copy that couldn't go last time.
+                Task { await copies.sendIfDue() }
+                // Back from the background: the day may have turned over.
                 Task {
                     await today.refresh()
                     await updates.check()
                 }
             }
             .planImportFlow()
+            .automaticBackupFlow()
         }
     }
 

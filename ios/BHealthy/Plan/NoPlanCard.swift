@@ -3,9 +3,10 @@ import DesignTokens
 import SwiftUI
 
 /// The one card before a plan is in, on Today and You: import your own plan,
-/// or try the sample.
+/// try the sample, or bring back a log your computer holds.
 struct NoPlanCard: View {
     @Environment(PlanStore.self) private var store
+    @Environment(AutomaticBackupStore.self) private var copies
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
@@ -25,6 +26,10 @@ struct NoPlanCard: View {
                     Task { await store.checkSample() }
                 }
                 .medallion(.secondary, .icon(.train))
+                Button("Restore a backup") {
+                    copies.isSettingUp = true
+                }
+                .medallion(.secondary, .icon(.restoreBackup))
             }
         }
         .card()

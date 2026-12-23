@@ -8,6 +8,7 @@ struct BHealthyApp: App {
     @State private var updates: PlanUpdateStore
     @State private var today: TodayStore
     @State private var backup: BackupStore
+    @State private var copies: AutomaticBackupStore
     /// Made once per cold start, so the launch never plays between sets.
     @State private var launch = LaunchState()
 
@@ -17,10 +18,12 @@ struct BHealthyApp: App {
         // app says so rather than training into a database that isn't there.
         let database = try? AppDatabase.openAppFile()
         let plans = PlanStore(database: database), today = TodayStore(database: database)
+        let backup = BackupStore(database: database)
         _plans = State(initialValue: plans)
         _today = State(initialValue: today)
         _updates = State(initialValue: PlanUpdateStore(database: database, plans: plans, today: today))
-        _backup = State(initialValue: BackupStore(database: database))
+        _backup = State(initialValue: backup)
+        _copies = State(initialValue: AutomaticBackupStore(database: database, backup: backup, plans: plans, today: today))
     }
 
     var body: some Scene {
@@ -30,6 +33,7 @@ struct BHealthyApp: App {
                 .environment(updates)
                 .environment(today)
                 .environment(backup)
+                .environment(copies)
                 .environment(launch)
                 .task {
                     await plans.load()

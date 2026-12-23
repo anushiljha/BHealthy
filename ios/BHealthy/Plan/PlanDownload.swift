@@ -3,7 +3,6 @@ import CryptoKit
 import Foundation
 
 /// Reads the plan file at an address, treating it like one from a stranger.
-/// It sends a plain request: no account, no cookies, nothing kept on disk.
 nonisolated enum PlanDownload {
     /// What was there, checked, with the digest that tells one file from another.
     nonisolated struct File: Sendable {
@@ -32,14 +31,7 @@ nonisolated enum PlanDownload {
 
     @concurrent
     static func read(_ url: URL) async throws(Problem) -> File {
-        let settings = URLSessionConfiguration.ephemeral
-        settings.timeoutIntervalForRequest = patience
-        settings.timeoutIntervalForResource = patience
-        settings.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-        settings.urlCache = nil
-        settings.httpCookieStorage = nil
-        settings.urlCredentialStorage = nil
-        let session = URLSession(configuration: settings)
+        let session = PrivateAddress.session(patience: patience)
         defer { session.invalidateAndCancel() }
 
         var data = Data()
@@ -71,18 +63,5 @@ nonisolated enum PlanDownload {
 
     private static func digest(of data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-    }
-}
-
-/// Follows a redirect only within the same host, over `https`. Any other one
-/// ends the request, with the redirect itself as the answer.
-nonisolated private final class SameHostOnly: NSObject, URLSessionTaskDelegate {
-    func urlSession(
-        _ session: URLSession, task: URLSessionTask,
-        willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
-        completionHandler: @escaping @Sendable (URLRequest?) -> Void
-    ) {
-        let isSameHost = request.url?.scheme == "https" && request.url?.host() == task.originalRequest?.url?.host()
-        completionHandler(isSameHost ? request : nil)
     }
 }
