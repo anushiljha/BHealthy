@@ -1,0 +1,38 @@
+"""Tests for reading meals out of the downloads."""
+
+from pathlib import Path
+from zipfile import ZipFile
+
+import pytest
+
+from meals import sources
+from meals.sources import DownloadError, Meal, read_meals
+
+
+def test_only_meals_are_read_and_only_their_items_kept(downloads: Path) -> None:
+    assert read_meals(downloads) == [
+        Meal("food_com", frozenset({"chicken thigh", "soy sauce", "bok choy", "salt"})),
+        Meal("food_com", frozenset({"chicken thigh", "soy sauce", "rice"})),
+        Meal("indian", frozenset({"paneer", "peas", "salt"})),
+        Meal("indian", frozenset({"white fish", "lemon"})),
+    ]
+
+
+def test_a_missing_download_says_where_to_get_it(downloads: Path) -> None:
+    (downloads / "indian-recipes.zip").unlink()
+    with pytest.raises(DownloadError, match=r"indian-recipes\.zip is missing\. Download it from https://www\.kaggle\.com"):
+        read_meals(downloads)
+
+
+def test_another_version_of_a_download_is_refused(downloads: Path) -> None:
+    changed = sources.load_sources()
+    changed["indian"]["sha256"] = "0" * 64
+    with pytest.raises(DownloadError, match="isn't the version"):
+        read_meals(downloads, changed)
+
+
+def test_another_download_under_the_same_name_is_refused(downloads: Path) -> None:
+    with ZipFile(downloads / "food-com-2019.zip", "w") as download:
+        download.writestr("other.csv", "a,b")
+    with pytest.raises(DownloadError, match=r"holds no RAW_recipes\.csv"):
+        read_meals(downloads)

@@ -7,7 +7,7 @@ name = "meals"
 version = "0.1.0"
 description = "Meal ideas from what's in the pantry: the data and the logic behind them"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["numpy==2.5.5"]
 
 [project.optional-dependencies]
 test = ["pytest==8.4.2"]
@@ -20,3 +20,4 @@ meals = ["*.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["error"]

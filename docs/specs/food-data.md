@@ -9,7 +9,7 @@ app is in daily use.
 Every number below was measured on the real datasets in December 2026, with trial
 code that isn't in the repo. The pipeline in [`ml/`](../../ml/README.md) is built
 from this spec, and replaces the numbers here as each part of it is done. So far
-that's the matcher.
+that's the matcher and the pairings.
 
 ## What has to hold
 
@@ -46,23 +46,28 @@ measured spoons and no numbered steps.
 
 ### What goes with what
 
-This is the part learned from data. Across 123,380 real meals, count how often two
+This is the part learned from data. Across 122,580 real meals, count how often two
 ingredients turn up together, and compare that with how often they would by chance.
 An idea's score is the average over all its pairs.
 
-Tested on 12,324 meals kept aside, with no ingredient list shared with the rest.
-Take a real ingredient out, offer it next to an equally common one, and see which
-the score prefers:
+Tested once on 12,177 meals kept aside, with no ingredient list shared with the rest.
+Take a real ingredient out, offer it next to another one drawn by how common it is,
+and see which the score prefers:
 
 | Picking the real | Tests | Popularity | Fit with the protein only | **Fit with everything** | Ingredient vectors |
 | --- | --- | --- | --- | --- | --- |
-| Vegetable | 3,292 | 53% | 66% | **83%** | 77% |
-| Base | 1,897 | 51% | 67% | **83%** | 78% |
-| Flavor | 4,990 | 54% | 71% | **86%** | 82% |
+| Vegetable | 4,748 | 56% | 69% | **82%** | 78% |
+| Base | 3,250 | 51% | 73% | **86%** | 82% |
+| Flavor | 7,642 | 52% | 74% | **87%** | 83% |
 
-50% is a coin toss, and each figure is good to about 2 points. Plain counting beat
-the vectors, so there's no model to train or ship. The test shows that a pairing is
-one people cook, not that you'll like it. Only your own choices can show that.
+50% is a coin toss, and each figure is good to 1 or 2 points. Plain counting beat the
+vectors, so there's no model to train or ship. The test shows that a pairing is one
+people cook, not that you'll like it. Only your own choices can show that.
+
+Only 3% of the meals are from the Indian set, so it was also scored alone. It isn't
+drowned out: 94% of its flavors were picked right (146 tests, good to 4 points). It
+has too few vegetables and bases in the test, 79 and 28, to say more than that they
+do no worse.
 
 ### Which ideas are allowed
 
@@ -219,7 +224,7 @@ model's embeddings, was right on 87% and 89% of the common names, where the rule
 96%. Run only on the names the rules missed, the embeddings added 0.6 points on common
 names and 3.4 on the tail. That's a later improvement, not a requirement.
 
-The table also finds the items in 123,380 meals to learn pairings from, and turns
+The table also finds the items in 122,580 meals to learn pairings from, and turns
 what you type into the pantry into an item.
 
 ## Where the data comes from
@@ -254,12 +259,18 @@ SQLite, opened read-only beside the app's database, never merged with it.
 
 | Table | Holds |
 | --- | --- |
-| `item` | Pantry items: name, shelf, protein and calories |
-| `pair` | Two items and how well they go together |
+| `item` | Pantry items: name, shelf, protein and calories, and how many meals use it |
+| `pair` | Two items and how many meals use both |
 | `style` | The hand-written styles: needs, swaps, bases, how to cook |
 | `style_protein` | How many real meals back each pairing, and their usual minutes |
 
-The 40,099 pairs seen five times or more take 0.5 MB. The file reaches the phone the
+The 44,501 pairs seen five times or more take about 0.5 MB. **A pair that isn't in the
+file counts as never seen, not as unknown.** Two common foods nobody cooks together are
+a warning, and treating them as neutral cost 1.2 points on the meals used for tuning.
+That's why the file holds counts, and the phone works out the fit: scored that way, it
+does as well as with every pair.
+
+The file reaches the phone the
 way a plan first does: picked in Files, checked, then put to use. A file that fails
 the check changes nothing.
 
