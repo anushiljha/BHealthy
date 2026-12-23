@@ -37,15 +37,41 @@ final class FolderCheckUITests: XCTestCase {
         app.buttons["pick"].tap()
         let open = app.buttons["Open"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 30))
+        // The picker starts on Recents, where nothing can be opened.
+        let browse = app.tabBars.buttons["Browse"].firstMatch
+        if browse.waitForExistence(timeout: 10) { browse.tap() }
         sleep(3)
-        attach("picker")
-        add(XCTAttachment(string: app.debugDescription))
-        print("PICKER \(app.debugDescription)")
-        print("OPEN ENABLED \(open.isEnabled)")
+        show("browse")
+        let phone = app.cells.containing(.staticText, identifier: "On My iPhone").firstMatch
+        if phone.exists {
+            phone.tap()
+            sleep(3)
+            show("on-my-iphone")
+        }
+        print("ITSELF CAN BE PICKED \(open.isEnabled)")
+        if !open.isEnabled {
+            let folder = app.cells.containing(.staticText, identifier: "Check").firstMatch
+            if !folder.exists {
+                app.buttons["OverflowBarButtonItem"].firstMatch.tap()
+                app.buttons["New Folder"].firstMatch.tap()
+                sleep(2)
+                app.typeText("Check\n")
+                sleep(2)
+                show("new-folder")
+            }
+            folder.tap()
+            sleep(2)
+            show("inside")
+        }
         open.tap()
         XCTAssertTrue(app.staticTexts["message"].waitForExistence(timeout: 30))
         print("MESSAGE \(app.staticTexts["message"].label)")
         attach("after-pick")
+    }
+
+    private func show(_ name: String) {
+        attach(name)
+        print("SCREEN \(name)\n\(app.debugDescription)")
     }
 
     private func expect(_ check: String, _ state: String) {

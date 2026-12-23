@@ -18,7 +18,7 @@ nonisolated enum Check: String, CaseIterable, Identifiable {
 
     var step: String {
         switch self {
-        case .saved: "Tap Pick a folder. Try On My iPhone itself first."
+        case .saved: "Tap Pick a folder, then Browse, then On My iPhone, then Open."
         case .relaunch: "Swipe this app away, then open it."
         case .restart: "Restart the iPhone, then open this app."
         case .newBuild: "On the Mac: Product, Clean Build Folder, then Run."
