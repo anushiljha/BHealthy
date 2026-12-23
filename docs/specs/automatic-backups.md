@@ -156,9 +156,9 @@ arrives also sets `last_backup_at`, as an export does.
 
 ## Build order
 
-1. **The computer's side first,** tried through Tailscale Serve. Its guide doesn't say
-   whether `/backups/` is still in the path the program sees, or whether there's a
-   limit on size, so both are tried before anything relies on them.
+1. **The computer's side first,** tried through Tailscale Serve. Its guide leaves two
+   things open. Tried on December 22: Serve takes `/backups` off the path before the
+   program sees it, and a 48 MB copy arrives whole in 0.2 seconds.
 2. **The phone reaches the computer.** The plan updates use the same connection, so one
    plan read on the iPhone, at home and on cellular, shows it works.
 3. The engine's rules and the storage, with their tests.

@@ -272,6 +272,15 @@ def test_nothing_else_can_be_asked(ask, folder: Path, copy: bytes, method: str) 
     assert (folder / NAME).read_bytes() == copy
 
 
+def test_a_dropped_connection_is_no_news_but_a_bug_is(receiver: receive_backups.Receiver, capsys: pytest.CaptureFixture[str]) -> None:
+    for error, is_shown in [(ConnectionResetError("gone"), False), (ValueError("a bug"), True)]:
+        try:
+            raise error
+        except (ConnectionError, ValueError):
+            receiver.handle_error(None, ("127.0.0.1", 1))
+        assert (str(error) in capsys.readouterr().err) == is_shown
+
+
 # Starting
 
 
