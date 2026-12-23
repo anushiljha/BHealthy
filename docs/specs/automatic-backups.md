@@ -1,209 +1,226 @@
 # Automatic backups
 
-Finish a workout, and a copy of your log is saved to a folder on the iPhone that
-isn't part of the app. If BHealthy is ever deleted, install it again, pick that
-folder, and everything comes back.
+Finish a workout, and a copy of your log is saved on your own computer. It goes over
+the same private network the [plan updates](plan-updates.md) use. If BHealthy is
+deleted, or the phone is lost, install it again, give it the computer's address, and
+everything comes back.
 
-Exporting by hand stays, for a copy that leaves the phone.
+Exporting by hand stays, for a copy anywhere else and for phones with no address
+set.
 
 ## What has to hold
 
-1. Once the folder is picked, a backup needs no taps.
-2. The copies are still there after the app is deleted.
-3. Nothing the app does by itself removes the fullest copy. A fresh, empty install
-   can't push out a year of training.
-4. A copy that fails never blocks a workout, and you find out the same day.
-5. No copy goes to iCloud Drive.
+1. Once it's set up, a backup needs no taps.
+2. The copies outlive the app and the phone.
+3. Nothing the app sends can remove or replace a copy. A fresh, empty install can't
+   push out a year of training.
+4. A copy that can't be sent never blocks a workout, is tried again by itself, and
+   you can see that it's waiting.
+5. Only you can send, list or read the copies, and none goes to iCloud.
 
-## Setting it up
+## The computer's side
+
+`tools/receive_backups.py <folder> --login <you>` is a small program that waits for
+copies and saves them in a folder of their own, outside this repo and outside any
+folder a cloud service syncs. It uses only Python's standard library.
+
+- It listens on the computer itself and nowhere else.
+  [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) passes
+  requests on to it at `/backups/`, beside the plan's `/plan/`.
+- It answers only you. Serve adds the sender's login to each request and removes one
+  a sender made up, so a request with another login, or none, is refused.
+- It takes three requests: save a copy, list the copies, read one. There is no
+  request that deletes.
+- It accepts only the names described below, so a name can't reach outside the
+  folder, and nothing over 50 MB. It stops with 1 GB left on the disk.
+- It writes a copy under a temporary name and checks that it's a whole BHealthy
+  database. Then it gives it its real name and answers with the SHA-256 of the file
+  on the disk.
+- A name that's taken is never written over. The same file sent twice is fine; a
+  different one is refused.
+
+It starts when you sign in to the computer. After a restart, copies wait on the phone
+until then.
+
+**Every copy stays.** A log with three workouts a week and a daily weigh-in measured
+0.8 MB after a year, so the first year's copies, about 500, come to some 0.2 GB. You
+can delete old ones by hand.
+
+## Setting it up on the phone
 
 The Backup card on the You tab gains a row, **Automatic backups**, reading "Off" or
-"Last copy today, 14 sessions". It opens a sheet with one line, "A copy after every
-workout, in a folder that stays if the app goes", and one button, **Choose a
-folder**.
+"Last copy today, 14 sessions". It opens a sheet with one line, "A copy on your
+computer after every workout", and one field for the address. If automatic updates
+are on, the field already holds the same computer's `/backups/`.
 
-- The system's folder picker opens. The sheet suggests **On My iPhone**.
-- Unless the folder is already BHealthy's, the app makes one inside it called
-  `BHealthy backups`. A folder that belongs to another app would be deleted with
-  that app, so the sheet says to stay out of those.
-- A folder in iCloud Drive is turned down: "That folder is in iCloud, and your log
-  stays out of it. Pick one under On My iPhone."
-- The first copy is made at once, so a folder that doesn't work says so there and
-  then.
-- When it's on, the sheet also has **Back up now**, **Change folder** and **Turn
-  off**. Turning it off keeps the copies.
+- **Turn on** first looks at the copies already there. If one holds more sessions than
+  the phone, it's offered before anything is sent; see "Getting it back".
+- Then it sends the first copy at once, so a mistyped address or a computer that isn't
+  ready says so there and then. The address is saved only after that copy arrives.
+- Only `https` addresses are accepted.
+- When it's on, the sheet also has **Back up now** and **Turn off**. Turning it off
+  forgets the address and leaves the copies on the computer.
 
-## When a copy is made
+## When a copy is sent
 
-A copy is **due** when a finished session or a weigh-in is newer than the last copy.
-That is worked out from times the database already keeps, so nothing has to be
-remembered, and a crash between Finish and the copy costs nothing.
+A copy is **due** when either is true:
 
-The app looks:
+- a finished session or a weigh-in was saved after the last copy that arrived;
+- the phone holds more finished sessions than that copy did.
 
-- when a session is finished;
-- when a weigh-in is saved;
-- when the app opens or comes back to the front, which catches a copy that failed
-  and a session left open on an earlier day.
+The second catches a session left open. It's finished the next day at the time of its
+last set, which can be earlier than a copy a weigh-in made that evening.
 
-One copy is made at a time, off the main thread. The app asks iOS for a few more
-seconds if you lock the phone right after Finish. Plans, settings and fixes to past
-sessions don't make a copy due; they go along with the next one.
+The app looks when a session is finished, when a weigh-in is saved, and when it opens
+or comes back to the front. So a copy that couldn't go is caught the next time, and a
+crash between Finish and the copy costs nothing.
 
-## What is written
+One copy is sent at a time, off the main thread, and it gives up after 30 seconds. The
+app asks iOS for a few more seconds if you lock the phone right after Finish. Plans,
+settings and fixes to past sessions don't make a copy due; they go with the next one.
 
-The same file **Export backup** makes, so Restore, Python and pandas read it as they
-do today. Its name holds the day and the number of finished sessions:
-`BHealthy-auto-2027-01-05-42-sessions.sqlite`.
+## What is sent
+
+The same file **Export backup** makes, so Restore, Python and pandas read it as they do
+today. Its name holds the day, the time and the finished sessions in it:
+`BHealthy-auto-2027-01-05-181502-42-sessions.sqlite`.
 
 1. The copy is made in the app's own temporary folder, and SQLite checks it.
-2. It is written to the backup folder under a temporary name, then read back and
-   compared.
-3. It is renamed. A half-written file never carries a real name.
-4. Only then are older copies removed.
-
-**What stays:** one copy a day, the newest ten, and always the one with the most
-sessions. The app removes only files that carry its own `BHealthy-auto` name, so a
-backup you exported into the same folder is never touched. A year of three workouts
-a week with a daily weigh-in measured 0.8 MB, so ten copies stay small.
+2. It's sent, and the computer checks it again and saves it.
+3. The app compares the computer's SHA-256 with its own. Only a match counts.
+4. The phone's copy is deleted.
 
 ## Getting it back
 
 After a reinstall the app is empty. Beside **Import your plan** and **Try the sample
-plan**, on Home, Today and You, there is a third choice, **Restore a backup**. It
-opens the same sheet.
+plan**, on Home, Today and You, there is a third choice, **Restore a backup**. It opens
+the same sheet.
 
-- **Choose a folder** looks for copies in the folder you pick, and in a
-  `BHealthy backups` folder inside it.
-- If one holds more sessions than the phone, the app offers it before making any
-  copy of its own: the review that exists today, with the backup beside what's on
-  the phone, and the hold to confirm. It offers the fullest copy, and the newest of
-  those when several are equal.
-- Restoring also leaves automatic backups on, with that folder. One pick does both.
-- **Not now** turns backups on without restoring. The fullest copy stays, as above.
-- **Restore from backup** still opens any single file, including an older copy.
+- Give the address, and the app offers the copy with the most sessions, and the newest
+  of those when several are equal. The review that exists today follows, with the
+  backup beside what's on the phone, and the hold to confirm.
+- Restoring also turns automatic backups on. One address does both.
+- **Not now** turns backups on without restoring. Every copy stays on the computer.
+- **Restore from backup** still opens any single file, including an older copy brought
+  over by hand.
 
-## When something goes wrong
+## When a copy can't go
 
-| What happened | What the app does | What you see |
+| What happened | What the app does | What the sheet says |
 | --- | --- | --- |
-| The copy worked | Nothing more | The date and count on You; nothing on Today |
-| The folder is gone, or iOS no longer allows it | Stops until a folder is picked | "Backups stopped: the folder is gone · Choose a folder" |
-| No space left | Keeps the older copies; tries again next time | "No room for today's backup · Try again" |
-| The copy failed its check, or anything else | Keeps the older copies; tries again next time | "Today's backup didn't save · Try again" |
+| The copy arrived | Notes the time and count | "Last copy today, 14 sessions" |
+| No answer: the computer is off, or the phone is off the private network | Tries again next time | "Your computer didn't answer" |
+| The computer doesn't know you | The same | "Your computer turned the copy away" |
+| No room on the computer | The same | "Your computer is out of room" |
+| The copy failed a check, or anything else | The same | "The copy didn't save" |
 
-The line shows on Today's done card, where you land after a workout, and on You. It
-never shows during a session.
+Today says it one way, whatever the reason. While a finished workout is waiting, the
+done card adds "This workout is only on your phone · Try again". The line goes by
+itself once the copy arrives, and never shows during a session.
 
-## The reminder
-
-A copy in this folder survives losing the app, not losing the phone. Today's weekly
-line keeps its job but relaxes:
-
-| Automatic backups | Today's line appears | It reads |
-| --- | --- | --- |
-| Off | After 7 days without an export, as now | As now |
-| On, and up to date | After 30 days without an export | "Last copy off this phone 31 days ago · Back up now" |
-| On, but failing | At once | The line from the table above, in its place |
-
-Before any export, the 30 days count from the first session, as the 7 do now, and
-the line reads "No copy off this phone yet · Back up now".
-
-"Last backup" on the You tab still means the last one that left the phone. The two
-dates are never mixed.
+**The weekly reminder stays as it is.** A copy that arrives has left the phone, so it
+counts as a backup, like an export. While copies arrive you never see "Last backup 9
+days ago". If none has for more than 7 days, the reminder takes the place of the line
+above, and its **Back up now** exports by hand.
 
 ## Safety
 
-- The files aren't encrypted, like the ones you export. They hold workouts, body
-  weight and your plan with its notes. Anyone holding the unlocked phone can open
-  them, and so can an app you give that folder to.
-- **Before Health data or photos enter the database,** automatic copies must be
-  encrypted or switched off. That slice can't ship without settling it.
-- The app reaches only the folder you picked, and nothing goes over the network.
-- The iPhone's own backups may include the folder, as they may the app's database.
+- **The app now sends something.** Until this slice it only read a plan. It sends
+  nothing until you turn this on, only to that one address, and it follows no redirect
+  to another host.
+- A copy holds workouts, body weight, and your plan with its notes. It isn't encrypted,
+  like the ones you export. It's encrypted on the way, but anyone who can sign in to
+  the computer can open it.
+- The address must never be opened to the internet. If it were, by Tailscale Funnel,
+  those requests carry no login and are refused.
+- **Before Health data or photos enter the database,** copies must be encrypted or
+  switched off. That slice can't ship without settling it.
 
 ## Data
 
-No migration. The folder's bookmark (the token iOS gives an app to reach a folder
-again), the date and count of the last copy, and the last problem are kept in the
-app's preferences, not in the database. They belong to this install: a restore
-replaces the whole database, and must not switch backups off or point them at a
-folder from another install.
-
-A restored database says it was last exported when that copy was made, so after a
-restore the 30 days start from there.
+No migration. The address, the time and count of the last copy, and the last problem
+are kept in the app's preferences, not in the database. They belong to this install: a
+restore replaces the whole database, and must not switch backups off. A copy that
+arrives also sets `last_backup_at`, as an export does.
 
 ## Where the code goes
 
 - **`CoreEngine`:** pure functions for whether a copy is due, a copy's name, reading a
-  name back, which files to remove, and which to offer. `BackupReminder.due` learns
-  whether automatic backups are working.
-- **`Persistence`:** the time of the newest finished session or weigh-in, in one query,
-  and a check that a finished copy is whole. `exportBackup` is reused.
-- **The app:** the folder (picker, bookmark, coordinated reads and writes), the sheet,
-  and the two new lines. No new dependency.
+  name back, and which copy to offer.
+- **`Persistence`:** the time of the newest finished session or weigh-in and the count
+  of sessions, in one query, and a check that a finished copy is whole.
+  `exportBackup` and `recordBackup` are reused.
+- **The app:** sending, listing and reading copies (`URLSession`), the sheet, the third
+  choice and the line on Today. No new dependency.
+- **`tools/`:** `receive_backups.py` and its tests.
 
 ## Build order
 
-1. **Prove the folder first,** with a bare debug screen, before any other code. Apple's
-   guide to [folder access](https://developer.apple.com/documentation/uikit/providing-access-to-directories)
-   lets an app save a bookmark to a picked folder and use it on the next launch, and
-   warns that this can fail. It doesn't answer these, so they're tried in a simulator
-   where possible and then on the iPhone:
-   - the files are still there after BHealthy is deleted;
-   - the bookmark still works after a restart, and after a new build is installed
-     over the app;
-   - a folder in iCloud Drive can be recognized;
-   - On My iPhone itself can be picked, or the sheet has to ask for a folder inside it.
-
-   If the files don't survive, this design is dropped, and the spec comes back with
-   another place to put them.
-2. The engine's rules and their tests.
-3. The copy, then the sheet, the restore offer and the two lines.
+1. **The computer's side first,** tried through Tailscale Serve. Its guide doesn't say
+   whether `/backups/` is still in the path the program sees, or whether there's a
+   limit on size, so both are tried before anything relies on them.
+2. **The phone reaches the computer.** The plan updates use the same connection, so one
+   plan read on the iPhone, at home and on cellular, shows it works.
+3. The engine's rules and the storage, with their tests.
+4. The app: sending, then the sheet, the restore and the line on Today.
 
 ## Not in this slice
 
-- A copy that leaves the phone by itself, such as to a computer on the private
-  network.
-- Encrypted backups.
-- Copies on a schedule while the app is closed.
-- Choosing how many copies to keep.
+- Copies while the app is closed. iOS can finish an upload for a closed app, but the
+  app would have to wake up for the answer. It's worth adding if copies often wait.
+- Encrypted copies.
+- Removing old copies by itself.
+- A second copy in a folder on the iPhone.
 
 ## Done when
 
-- Engine tests cover: a copy due after a session, after a weigh-in and after a failure;
-  one copy a day; ten kept; the fullest kept when it's the oldest; an empty install
-  beside a full folder; and files with other names left alone.
+- Engine tests cover: a copy due after a session, after a weigh-in, after a failure and
+  after a session finished late; names that aren't copies; and the fullest copy
+  offered, or none when the phone holds as much.
 - Storage tests cover a copy made while a session is open, and one that fails its
   check.
+- The receiver's tests cover: another login and none; a name that tries to leave the
+  folder; a file that isn't BHealthy's, is cut short or is too big; a taken name; and a
+  failure that leaves no partial file.
 - On the iPhone:
-  - finishing a workout and locking the phone at once still leaves a copy;
-  - the app is deleted and installed again, and picking the folder brings everything
-    back with nothing missing;
-  - deleting the folder shows the line, and picking a new one clears it.
+  - finishing a workout on cellular and locking the phone at once still leaves a copy
+    on the computer;
+  - with the private network off, Finish is as fast as before, the line shows, and the
+    copy goes once the network is back;
+  - the app is deleted and installed again, and giving the address brings everything
+    back with nothing missing.
 
 ## How this was chosen
 
-**A folder you pick, not the app's own.** Files kept inside the app are deleted with
-it, even when they show up in Files. The same goes for storage shared between one
-developer's apps, once the last of them is gone. The keychain can outlast an app, but
-it's made for passwords, and Apple doesn't promise it.
+**The computer, not a folder on the iPhone.** The first version of this spec put the
+copies in a folder outside the app. That works with no connection, but it doesn't
+survive a lost phone, and Apple doesn't say whether the files outlive the app. A
+simulator suggested they do; it was never tried on an iPhone. The cost of the computer
+is that it must be on and the phone connected, so a copy can wait until the app is next
+opened.
 
-**Not iCloud Drive.** It would survive a lost phone too, but the log holds body weight
-and plan notes, and personal health information stays out of iCloud in this project.
+**Not both.** Two places mean two sheets, two kinds of failure and two dates to
+explain. The folder can still come later.
 
-**Not the computer, yet.** Plan updates already read from one over a private network,
-but sending a log there needs a program that accepts files, and a computer that's on
-when the workout ends. It would make a good second copy later.
+**Not a cloud service.** iCloud Drive or a server would work with the computer off, but
+the log holds body weight and plan notes, and personal health information stays out of
+iCloud in this project.
+
+**Our own small program.** Tailscale can send files between devices, but from the share
+sheet, with taps every time. A shared Windows folder would put the computer's password
+on the phone.
 
 **After the workout, not on a timer.** iOS decides when work runs in a closed app. The
 end of a workout is when there's something new to lose.
 
-**Ten copies, not one.** If the log were damaged, or a session deleted by mistake, a
-single copy would be overwritten with the damage the same day.
+**Every copy, not the last ten.** Room is short on a phone, not on a computer. With
+nothing ever deleted, no mistake in the app can cost a copy.
+
+**The time in the name.** Delete the app after one workout, log another the same day,
+and two different logs have the same day and count. The time keeps them apart.
 
 **The session count in the name.** The app can find the fullest copy without opening
-every file, and so can you, in Files.
+every file, and so can you.
 
-**Quiet when it works.** A "Backed up" line after every workout would soon go unread,
-and so would the one that matters.
+[Decision record 5](../adr/0005-backups-to-your-own-computer.md) keeps the short
+version.
