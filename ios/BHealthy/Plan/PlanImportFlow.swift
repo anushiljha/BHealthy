@@ -5,8 +5,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 extension View {
-    /// Files, then the review or the list of problems. Attached once, at the
-    /// root, so Today and You share one picker and one set of sheets.
+    /// The computer's address or Files, then the review or the list of problems.
+    /// Attached once, at the root, so every tab shares one set of sheets.
     func planImportFlow() -> some View {
         modifier(PlanImportFlow())
     }
@@ -14,10 +14,15 @@ extension View {
 
 private struct PlanImportFlow: ViewModifier {
     @Environment(PlanStore.self) private var store
+    @Environment(PlanUpdateStore.self) private var updates
 
     func body(content: Content) -> some View {
         @Bindable var store = store
+        @Bindable var updates = updates
         content
+            .sheet(isPresented: $updates.isSettingUp, onDismiss: updates.presentPending) {
+                PlanUpdatesSheet()
+            }
             .fileImporter(isPresented: $store.isPickingFile, allowedContentTypes: [.json]) { result in
                 if case .success(let url) = result {
                     Task { await store.check(fileAt: url) }

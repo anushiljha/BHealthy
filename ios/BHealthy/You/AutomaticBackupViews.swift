@@ -27,6 +27,7 @@ private struct AutomaticBackupFlow: ViewModifier {
 struct AutomaticBackupsSheet: View {
     @Environment(AutomaticBackupStore.self) private var copies
     @Environment(PlanUpdateStore.self) private var updates
+    @Environment(PlanStore.self) private var plans
     @Environment(\.dismiss) private var dismiss
     @State private var address = ""
 
@@ -35,10 +36,12 @@ struct AutomaticBackupsSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Automatic backups")
+                    Text(isRestoring ? "Restore a backup" : "Automatic backups")
                         .typeStyle(TypeScale.title)
                         .accessibilityAddTraits(.isHeader)
-                    Text("A copy on your computer after every workout.")
+                    Text(isRestoring
+                         ? "Straight from your computer. New workouts are copied there from then on."
+                         : "A copy on your computer after every workout.")
                         .typeStyle(TypeScale.callout)
                         .foregroundStyle(.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -54,6 +57,11 @@ struct AutomaticBackupsSheet: View {
                     Text(problem)
                         .typeStyle(TypeScale.callout)
                         .foregroundStyle(.warn)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let note = copies.note {
+                    Text(note)
+                        .typeStyle(TypeScale.callout)
+                        .foregroundStyle(.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 buttons
@@ -131,7 +139,7 @@ struct AutomaticBackupsSheet: View {
                 .medallion(.secondary, .icon(.close))
                 .disabled(copies.isBusy)
             } else {
-                Button(copies.isSending ? "Sending…" : copies.isBusy ? "Looking…" : "Turn on", action: turnOn)
+                Button(copies.isSending ? "Sending…" : copies.isBusy ? "Looking…" : isRestoring ? "Look for it" : "Turn on", action: turnOn)
                     .medallion(.main, .icon(.logSet))
                     .disabled(copies.isBusy || address.isBlank)
                 close
@@ -150,6 +158,11 @@ struct AutomaticBackupsSheet: View {
 
     // MARK: Words
 
+    /// Nothing is on the phone yet, so this is about getting the log back.
+    private var isRestoring: Bool {
+        copies.setup == nil && !plans.hasPlan
+    }
+
     /// What a step on this sheet came to, or why the last copy didn't go.
     private var problem: String? {
         copies.problem ?? copies.setup?.problem.map(AutomaticBackupStore.explained)
@@ -157,11 +170,8 @@ struct AutomaticBackupsSheet: View {
 
     /// The same computer the plan comes from, if updates are on.
     private var suggestedAddress: String {
-        guard let source = updates.source, var parts = URLComponents(string: source.address) else { return "" }
-        parts.path = "/backups/"
-        parts.query = nil
-        parts.fragment = nil
-        return parts.string ?? ""
+        guard let source = updates.source, let plan = URL(string: source.address) else { return "" }
+        return PrivateAddress.suggestion(from: plan, path: "/backups/") ?? ""
     }
 }
 

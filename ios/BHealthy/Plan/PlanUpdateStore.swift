@@ -16,11 +16,17 @@ final class PlanUpdateStore {
     /// The line above the tab bar.
     private(set) var notice: Notice?
     private(set) var isChecking = false
+    /// The sheet the address is given on is open.
+    var isSettingUp = false
+    /// The address typed last, so a second try doesn't mean typing it again.
+    private(set) var lastTyped = ""
     /// What Turn on or Check now came to, for the sheet they're on.
     private(set) var problem: String?
     private(set) var outcome: String?
     /// A review or a list of problems that waits for that sheet to close.
     private(set) var pending: Notice?
+    /// A file is picked by hand instead, once that sheet has closed.
+    private var picksFileNext = false
 
     private let database: AppDatabase?
     private let plans: PlanStore
@@ -102,7 +108,8 @@ final class PlanUpdateStore {
         guard let database, !isChecking else { return }
         isChecking = true
         defer { isChecking = false }
-        clearMessages()
+        startOver()
+        lastTyped = typed
         guard let url = PrivateAddress.url(from: typed) else {
             problem = "That isn't an https address, such as https://computer.example.net/plan.json."
             return
@@ -189,14 +196,32 @@ final class PlanUpdateStore {
         present(notice)
     }
 
-    /// Shows what the address sheet found, once that sheet has gone.
+    /// Closes the address sheet and opens Files.
+    func chooseFile() {
+        picksFileNext = true
+        isSettingUp = false
+    }
+
+    /// Shows what the address sheet found, or opens Files, once that sheet has gone.
     func presentPending() {
+        if picksFileNext {
+            picksFileNext = false
+            plans.isPickingFile = true
+            return
+        }
         guard let pending else { return }
         self.pending = nil
         present(pending)
     }
 
-    func clearMessages() {
+    /// Forgets what the last look came to, even one that ended after its sheet
+    /// was closed.
+    func startOver() {
+        clearMessages()
+        pending = nil
+    }
+
+    private func clearMessages() {
         problem = nil
         outcome = nil
     }

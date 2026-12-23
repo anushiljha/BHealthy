@@ -4,8 +4,8 @@ Change the plan on the computer, open BHealthy, and the new plan is there. The a
 is given one private address, once. Each time it opens it looks there for a newer
 plan file, checks it as it would any other, and puts it to use without a tap.
 
-Importing a file by hand stays, for a first plan and for phones with no address
-set. Everything else works as before, with or without a connection.
+The first plan can come the same way. Importing a file by hand stays, for phones
+with no address set. Everything else works as before, with or without a connection.
 
 ## What has to hold
 
@@ -51,6 +51,23 @@ The Plan card on the You tab gains a row, **Automatic updates**, reading "Off" o
 - Only `https` addresses are accepted.
 - When it's on, the sheet also has **Check now** and **Turn off**. Turning it off
   forgets the address and keeps the plan.
+
+### The first plan
+
+Before a plan is in, **Import your plan** on Home, Today, Train and You opens the
+same sheet, worded for it: "Straight from your computer."
+
+- **Get my plan** reads the file and opens the usual review. **Use this plan** saves
+  the plan and the address together, so updates are on from the start.
+- **Choose a file instead** closes the sheet and opens Files.
+- **Not now**, an address that doesn't work and a file with mistakes each leave the
+  app without a plan and updates off. The address stays in the field until the app is
+  closed, so trying again doesn't mean typing it again.
+- If automatic backups are already on, the field starts with that computer's address
+  and `/plan/plan.json`.
+
+After a reinstall this is rarely needed: a restored backup brings the plan, the log
+and this address back together.
 
 ## When it looks
 
@@ -179,6 +196,12 @@ dependable, and the computer's password would sit on the phone.
 **Applied without asking.** The import by hand always shows a review, because it
 can catch an id changed by mistake. Here the publish tool checks for that first and
 the app checks again, so only a plan with that problem has to stop and ask.
+
+**The computer first, for the first plan too.** The plan is made on the computer, so
+that's where the main button looks, and picking a file is the way around it. A fourth
+button, **Get it from your computer**, would have crowded a first screen and hidden the
+usual way among the others. One button for both the plan and the backup would need one
+address for two programs that are served separately.
 
 **Checked when the app opens, not pushed.** A push would need Apple's paid program
 and a server. A plan only matters once the app is open.

@@ -14,6 +14,15 @@ nonisolated enum PrivateAddress {
         return url
     }
 
+    /// `path` on the computer `address` is on, so one address suggests the other.
+    static func suggestion(from address: URL, path: String) -> String? {
+        guard var parts = URLComponents(url: address, resolvingAgainstBaseURL: true) else { return nil }
+        parts.path = path
+        parts.query = nil
+        parts.fragment = nil
+        return parts.string
+    }
+
     /// A session for one request, which gives up after `patience` seconds.
     static func session(patience: Double) -> URLSession {
         let settings = URLSessionConfiguration.ephemeral
