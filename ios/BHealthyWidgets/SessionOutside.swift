@@ -28,7 +28,7 @@ struct SessionOutside: Widget {
                     LogButton(next: next)
                 }
             } compactLeading: {
-                Text(next?.numbers ?? next?.line ?? "Done")
+                Text(next.map { $0.numbers ?? "Find a weight" } ?? "Done")
                     .typeStyle(TypeScale.body)
                     .foregroundStyle(.ink)
                     .lineLimit(1)
@@ -50,8 +50,8 @@ struct SessionOutside: Widget {
     }
 }
 
-/// Where the rest stands. iOS counts it down by itself and draws the activity once
-/// more when it goes stale, which is set to be the moment the rest is up.
+/// Where the rest stands. iOS counts it down to 0:00 by itself, and draws the activity
+/// once more, with Go, when it goes stale.
 enum RestNow {
     case none
     case running(ClosedRange<Date>)
@@ -202,7 +202,7 @@ private struct RestSun: View {
     }
 }
 
-/// The time left, counted down by iOS, then Go.
+/// The time left, counted down by iOS to 0:00, then Go.
 private struct RestWords: View {
     let rest: RestNow
 

@@ -34,6 +34,7 @@ struct BHealthyApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .pickedLook()
                 .environment(plans)
                 .environment(updates)
                 .environment(today)
