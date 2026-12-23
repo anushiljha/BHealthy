@@ -117,6 +117,8 @@ public enum Sizes {
     public static let stackPlate = 106.0
     public static let stackPinned = 118.0
     public static let pinWidth = 30.0
+    /// What you'd load, drawn beside a lift you could swap to.
+    public static let loadDrawing = 48.0
     /// The reps' paw prints: the room for a row of five, and a row's height,
     /// which shrinks from four rows on. Larger when there's no weight beside them.
     public static let paws = 142.0

@@ -16,6 +16,13 @@ struct WorkoutListView: View {
     /// The lift whose choices show, by its number in the workout.
     @State private var opened: Int?
     @State private var isAskingToFinish = false
+    @State private var swapping: Swapping?
+
+    /// The lift the swap sheet is open for.
+    private struct Swapping: Identifiable {
+        let slot: SessionSlot
+        var id: Int { slot.number }
+    }
 
     private var store: SessionStore { flow.store }
     private var setsDone: Int { store.live.loggedSetCount }
@@ -46,6 +53,16 @@ struct WorkoutListView: View {
                 },
                 keepGoing: { isAskingToFinish = false }
             )
+            .presentationDetents([.medium, .large])
+            .presentationBackground(.surface)
+        }
+        .sheet(item: $swapping) { swapping in
+            SwapPicker(flow: flow, slot: swapping.slot, words: words) { choice, keeping in
+                self.swapping = nil
+                Task { await flow.swap(swapping.slot, for: choice, keeping: keeping) }
+            }
+            .presentationDetents([.medium, .large])
+            .presentationBackground(.surface)
         }
     }
 
@@ -184,7 +201,8 @@ struct WorkoutListView: View {
                             Rectangle().fill(.trail).frame(height: 1)
                         }
                         LiftRow(
-                            slot: slot, words: words, isStarted: store.isStarted, isOpen: opened == slot.number,
+                            slot: slot, words: words, state: slot.state(isHere: slot.number == flow.lead?.number),
+                            canSwap: store.canSwap(slot), isStarted: store.isStarted, isOpen: opened == slot.number,
                             toggle: { toggle(slot) }, act: { act($0, on: slot) }
                         )
                     }
@@ -241,8 +259,13 @@ struct WorkoutListView: View {
 
     private func act(_ choice: LiftRow.Choice, on slot: SessionSlot) {
         toggle(slot)
+        if choice == .swap {
+            swapping = Swapping(slot: slot)
+            return
+        }
         Task {
             switch choice {
+            case .swap: break
             case .go: await flow.go(to: slot)
             case .skip: await store.skip(slot)
             case .putBack: await store.putBack(slot)
@@ -410,20 +433,20 @@ private struct RowLabel<Line: View>: View {
 /// One lift: its name and how far it is, and its choices once it's tapped.
 private struct LiftRow: View {
     enum Choice: Hashable {
-        case go, skip, putBack
+        case go, swap, skip, putBack
         case change(set: Int)
     }
 
     let slot: SessionSlot
     let words: SessionWords
+    let state: SessionLift.State
+    let canSwap: Bool
     let isStarted: Bool
     let isOpen: Bool
     let toggle: () -> Void
     let act: (Choice) -> Void
 
     private static let standsOut = TypeScale.footnote.weighted(.heavy)
-
-    private var state: SessionLift.State { slot.live.lift.state }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -463,7 +486,7 @@ private struct LiftRow: View {
     private var choices: [Choice] {
         switch state {
         case .toDo, .halfDone, .putOff:
-            return [.go, .skip]
+            return canSwap ? [.go, .swap, .skip] : [.go, .skip]
         case .skipped:
             return [.putBack]
         case .finished:
@@ -476,6 +499,7 @@ private struct LiftRow: View {
         let hasSets = !slot.live.sets.isEmpty
         return switch choice {
         case .go: isStarted ? "Go here" : "Start here"
+        case .swap: "Swap"
         case .skip: hasSets ? "Skip the rest" : "Skip today"
         case .putBack: hasSets ? "Put the rest back" : "Put it back"
         case .change(let set): "Change set \(set)"
@@ -535,7 +559,5 @@ struct FinishQuestion: View {
             .foregroundStyle(.ink)
             .padding(Space.inset)
         }
-        .presentationDetents([.medium, .large])
-        .presentationBackground(.surface)
     }
 }

@@ -8,7 +8,11 @@ enum WeightDrawing {
     case plate, dumbbell, pin
 
     init(_ slot: SessionSlot) {
-        self = switch (slot.exercise.load, slot.live.loadedWith ?? slot.exercise.defaultLoadedWith) {
+        self.init(slot.exercise, loadedWith: slot.live.loadedWith)
+    }
+
+    init(_ exercise: Exercise, loadedWith: Exercise.LoadedWith?) {
+        self = switch (exercise.load, loadedWith ?? exercise.defaultLoadedWith) {
         case (.assistance, _): .pin
         case (.perHand, _), (.bodyweight, _): .dumbbell
         case (.total, .plates): .plate
@@ -305,6 +309,61 @@ private struct WeightWheel: View {
 }
 
 // MARK: - The drawings
+
+/// What you'd load for a lift, small, beside its name: a plate, a dumbbell or a pin
+/// in its stack, or a paw print for one with no weight. The proportions are the
+/// card's.
+struct LoadDrawing: View {
+    let exercise: Exercise
+    let loadedWith: Exercise.LoadedWith?
+    let size: Double
+
+    var body: some View {
+        drawing
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var drawing: some View {
+        if exercise.load == .bodyweight {
+            Canvas { context, size in
+                let paw = PawPrint.path(
+                    side: 0.8 * min(size.width, size.height), around: CGPoint(x: size.width / 2, y: size.height / 2)
+                )
+                context.fill(paw, with: .color(.paw))
+            }
+        } else {
+            switch WeightDrawing(exercise, loadedWith: loadedWith) {
+            case .plate: WeightFace(isDumbbell: false)
+            case .dumbbell: WeightFace(isDumbbell: true)
+            case .pin: stack
+            }
+        }
+    }
+
+    /// The plate the pin is in, wider than its neighbors, with what it leaves on the
+    /// stack under it.
+    private var stack: some View {
+        let unit = size / Sizes.wheel
+        return VStack(spacing: Space.xs * unit) {
+            ForEach(0..<3, id: \.self) { row in
+                RoundedRectangle(cornerRadius: Radius.field * unit, style: .continuous)
+                    .fill(row == 2 ? Color.ironSoft : Color.iron)
+                    .frame(
+                        width: (row == 1 ? Sizes.stackPinned : Sizes.stackPlate) * unit,
+                        height: (Sizes.wheelRow - Space.xs) * unit
+                    )
+            }
+        }
+        .overlay {
+            PinShape()
+                .fill(.pin)
+                .frame(width: Sizes.pinWidth * unit, height: Sizes.pinWidth * unit / 2)
+                .offset(x: (Sizes.stackPinned / 2 + Space.xs) * unit)
+        }
+    }
+}
 
 /// A plate seen from the side, or the end of a dumbbell.
 private struct WeightFace: View {

@@ -64,18 +64,20 @@ extension AppDatabase {
     /// Keeps a swap from now on, in place of any kept before for that exercise.
     /// Keeping the plan's own exercise ends it.
     public func keepSwap(_ kept: KeptSwap) async throws {
-        try await writer.write { db in
-            if kept.swap == kept.exercise {
-                try Self.deleteKeptSwap(db, kept)
-            } else {
-                try db.execute(
-                    sql: """
-                        INSERT INTO kept_swap (workout, gym, exercise_id, swap_id) VALUES (?, ?, ?, ?)
-                        ON CONFLICT (workout, gym, exercise_id) DO UPDATE SET swap_id = excluded.swap_id
-                        """,
-                    arguments: [kept.workout, kept.gym, kept.exercise, kept.swap]
-                )
-            }
+        try await writer.write { db in try Self.keepSwap(db, kept) }
+    }
+
+    static func keepSwap(_ db: Database, _ kept: KeptSwap) throws {
+        if kept.swap == kept.exercise {
+            try deleteKeptSwap(db, kept)
+        } else {
+            try db.execute(
+                sql: """
+                    INSERT INTO kept_swap (workout, gym, exercise_id, swap_id) VALUES (?, ?, ?, ?)
+                    ON CONFLICT (workout, gym, exercise_id) DO UPDATE SET swap_id = excluded.swap_id
+                    """,
+                arguments: [kept.workout, kept.gym, kept.exercise, kept.swap]
+            )
         }
     }
 

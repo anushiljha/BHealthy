@@ -129,6 +129,14 @@ struct LiftChoiceStorageTests {
         #expect(try await database.setPutOff(false, inSlot: squat).slots.allSatisfy { !$0.isPutOff })
     }
 
+    @Test func puttingOneOffCanEndAnothersWait() async throws {
+        let session = try await database.startSession(try await plan())
+        let (squat, pulldown) = (session.slots[0].id, session.slots[1].id)
+        _ = try await database.setPutOff(true, inSlot: squat)
+        let swapped = try await database.setPutOff([squat: false, pulldown: true])
+        #expect(swapped.slots.map(\.isPutOff) == [false, true, false])
+    }
+
     @Test func aSwapTakesOverTheSlot() async throws {
         let session = try await database.startSession(try await plan())
         let squat = session.slots[0]
@@ -138,6 +146,37 @@ struct LiftChoiceStorageTests {
         #expect(swapped.slots[0].target == squat.target)
         #expect(swapped.slots[0].plannedSets == squat.plannedSets)
         #expect(swapped.slots[0].id == squat.id)
+    }
+
+    @Test func aSwapIsKeptInTheSameStep() async throws {
+        let session = try await database.startSession(try await plan())
+        let squat = session.slots[0].id
+        func kept(_ swap: String) -> KeptSwap {
+            KeptSwap(workout: "a", gym: "main", exercise: "barbell-back-squat", swap: swap)
+        }
+        _ = try await database.swapExercise(
+            inSlot: squat, for: "goblet-squat", loadedWith: .dumbbell, keeping: kept("goblet-squat")
+        )
+        #expect(try await database.keptSwaps() == [kept("goblet-squat")])
+
+        // Back for today only: the kept one stays.
+        _ = try await database.swapExercise(inSlot: squat, for: "barbell-back-squat", loadedWith: .plates)
+        #expect(try await database.keptSwaps() == [kept("goblet-squat")])
+        // Back from now on, which ends it.
+        let back = try await database.swapExercise(
+            inSlot: squat, for: "barbell-back-squat", loadedWith: .plates, keeping: kept("barbell-back-squat")
+        )
+        #expect(back.slots[0].exercise == "barbell-back-squat")
+        #expect(try await database.keptSwaps().isEmpty)
+
+        // A lift with a set stays, and so does what's kept.
+        _ = try await database.logSet(inSlot: squat, weight: 90, count: 8, drops: [], at: at(5))
+        await #expect(throws: SessionError.hasSets) {
+            _ = try await database.swapExercise(
+                inSlot: squat, for: "goblet-squat", loadedWith: .dumbbell, keeping: kept("goblet-squat")
+            )
+        }
+        #expect(try await database.keptSwaps().isEmpty)
     }
 
     @Test func aLiftWithASetKeepsItsExercise() async throws {

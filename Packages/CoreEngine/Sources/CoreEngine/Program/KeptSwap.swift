@@ -53,6 +53,13 @@ extension Program {
 }
 
 extension Slot {
+    /// What this slot offers in place of `exercise`, the lift in it now: the plan's
+    /// own lift first once another one has its place, so you can swap back, then the
+    /// plan's swaps, best first.
+    public func choices(besides exercise: String) -> [String] {
+        ([self.exercise] + swaps).filter { $0 != exercise }
+    }
+
     /// This slot with `swap` in it, at the same sets and target. The exercise it
     /// replaces heads the list of swaps, so you can swap back. The cue goes, since
     /// it's advice for that exercise.

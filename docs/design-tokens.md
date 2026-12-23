@@ -256,6 +256,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.sun`, `size.sunSmall`, `size.sunResting` | 84, 72, 42 | The sun as the rest timer, where a short scene leaves it less room, and while no rest runs |
 | `size.skyIsle`, `size.skyButton` | 104, 124 wide | A small island in the sky, and its button with the name under it, `space.s` clear of the edge. `LiftStage` works out where everything in the scene goes |
 | `size.dot`, `size.dotRing` | 9, 23 | A lift's dot in the top row, and the ring around the one you're on |
+| `size.loadDrawing` | 48 | The plate, dumbbell, pin stack or paw print beside a lift you could swap to |
 | `size.wheel`, `size.wheelRow` | 136, 44 | The plate, dumbbell or pin stack, and one weight on its wheel |
 | `size.stackPlate`, `size.stackPinned`, `size.pinWidth` | 106, 118, 30 | A weight in the stack, the one the pin is in, and the pin |
 | `size.paws`, `size.pawRow`, `size.pawRowOfFour` | 142 wide, 29 high, 23 | Five paw prints across; rows get lower once there are four |
@@ -280,7 +281,7 @@ label sits left-aligned after it.
 | --- | --- | --- | --- | --- |
 | Main | 60 | `ink`, label `inkOnFill` | `overlayOnInk` with a `ringOnInk` track that sweeps in `inkOnFill`; shows the workout's letter; an arrow ends the button | Start a workout, start over, log a set, move to the next set |
 | Secondary | 52 | `field` | `surface` with a `track` ring that sweeps in `accent`; a letter or an icon | Carry on, see a finished session |
-| Toggle | 52 | none | As secondary; while on it fills with `accent`, its icon turns `inkOnFill` and the label `accentText` | The lighter week |
+| Toggle | 52 | none | As secondary; while on it fills with `accent`, its icon turns `inkOnFill` and the label `accentText` | The lighter week, a swap to keep |
 | Small | 44 | `field`, label `accentText` | 36, a plus | Log body weight |
 
 Pressing squashes the button (`jellyPress`); letting go wobbles it back

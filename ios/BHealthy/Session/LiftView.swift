@@ -12,6 +12,9 @@ struct LiftView: View {
     @AppStorage("restAlertAsked") private var restAlertAsked = false
     @State private var isAskingForAlerts = false
     @State private var isMenuOpen = false
+    /// What was picked in the menu, done once it's out of the way: the cat's leap to
+    /// another island would be lost behind it.
+    @State private var picked: (() async -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var store: SessionStore { flow.store }
@@ -47,9 +50,16 @@ struct LiftView: View {
             .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion), value: lastSet)
             .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion), value: store.typing)
         }
-        .sheet(isPresented: $isMenuOpen) {
+        .sheet(isPresented: $isMenuOpen, onDismiss: {
+            guard let picked else { return }
+            self.picked = nil
+            Task { await picked() }
+        }) {
             if let slot = store.openSlot {
-                LiftMenu(flow: flow, slot: slot, words: words, close: { isMenuOpen = false })
+                LiftMenu(flow: flow, slot: slot, words: words) { action in
+                    picked = action
+                    isMenuOpen = false
+                }
             }
         }
         .task {

@@ -9,8 +9,9 @@ import Persistence
 struct SessionSlot {
     let live: LiveSlot
     let exercise: Exercise
-    /// The plan's slot, for its cue. Nil while another lift is swapped in.
-    let planSlot: Slot?
+    /// The plan's slot, with the lift the plan names and its swaps, whichever of
+    /// them is done here.
+    let planned: Slot?
     /// Its place among the workout's lifts, from 0.
     let number: Int
     let suggestion: Suggestion
@@ -21,6 +22,29 @@ struct SessionSlot {
     var tag: String {
         "\(Workout.blockLetter(live.block))\(live.slot + 1)"
     }
+
+    /// The plan's cue, unless another lift is swapped in: it's advice for its own.
+    var cue: String? {
+        planned?.exercise == exercise.id ? planned?.cue : nil
+    }
+
+    /// Where the lift stands, for the list and the dots. The one you're at isn't
+    /// waiting any more.
+    func state(isHere: Bool) -> SessionLift.State {
+        isHere && live.lift.state == .putOff ? .toDo : live.lift.state
+    }
+}
+
+/// A lift that can take another's place, as the swap sheet shows it.
+struct SwapChoice: Identifiable {
+    let exercise: Exercise
+    let loadedWith: Exercise.LoadedWith?
+    /// What you did last time you did it.
+    let lastTime: LoggedExercise?
+    /// The lift the plan names, offered to swap back to.
+    let isPlansOwn: Bool
+
+    var id: String { exercise.id }
 }
 
 /// The live session: what's logged, the set that's open and the rest running.
@@ -93,6 +117,8 @@ final class SessionStore: Identifiable {
     private(set) var slots: [SessionSlot] = []
     /// Your weight steps at this session's gym, where they aren't the plan's.
     private(set) var steps: [String: Double]
+    /// Plates or a pin, where you picked one at this session's gym.
+    private var loads: [String: Exercise.LoadedWith]
 
     /// The set on the card.
     private(set) var selected: SetPosition
@@ -126,23 +152,29 @@ final class SessionStore: Identifiable {
         guard let live = try await database.liveSession() else { return nil }
         let now = try await database.todaySnapshot()
         return SessionStore(
-            program: program.applying(keptSwaps: now.keptSwaps, gym: live.gym), database: database, live: live,
-            history: now.finished.map(\.logged), steps: now.weightSteps[live.gym] ?? [:]
+            program: program, database: database, live: live, history: now.finished.map(\.logged),
+            steps: now.weightSteps[live.gym] ?? [:], loads: now.machineLoads[live.gym] ?? [:]
         )
     }
 
     /// A session to look over and change before `begin()` saves it.
     convenience init(
         starting start: SessionStart, program: Program, database: AppDatabase,
-        history: [LoggedSession], steps: [String: Double]
+        history: [LoggedSession], steps: [String: Double], loads: [String: Exercise.LoadedWith]
     ) {
         self.init(
-            program: program, database: database, live: LiveSession(before: start), history: history, steps: steps
+            program: program, database: database, live: LiveSession(before: start), history: history,
+            steps: steps, loads: loads
         )
         unsaved = start
     }
 
-    init(program: Program, database: AppDatabase, live: LiveSession, history: [LoggedSession], steps: [String: Double]) {
+    /// `program` is the plan as it's written, without your kept swaps: the session's
+    /// slots already say which lift is done, and the plan's own is there to go back to.
+    init(
+        program: Program, database: AppDatabase, live: LiveSession, history: [LoggedSession],
+        steps: [String: Double], loads: [String: Exercise.LoadedWith]
+    ) {
         self.program = program
         self.engine = RulesEngine(program: program)
         self.database = database
@@ -157,6 +189,7 @@ final class SessionStore: Identifiable {
             isPicked: live.pickedWeek
         )
         self.steps = steps
+        self.loads = loads
         self.selected = SetPosition(block: 0, slot: 0, set: 1)
 
         rebuildSlots()
@@ -299,16 +332,21 @@ final class SessionStore: Identifiable {
     }
 
     private func setSkips(_ count: Int, in slot: SessionSlot) async {
-        guard var start = unsaved else {
-            await write { try await $0.skipSets(count, inSlot: slot.live.id) }
-            return
+        guard !changeUnsaved(slot, { $0.skippedSets = count }) else { return }
+        await write { try await $0.skipSets(count, inSlot: slot.live.id) }
+    }
+
+    /// Changes a lift of a session that isn't saved yet. Returns false once it is,
+    /// when the change belongs in the database.
+    private func changeUnsaved(_ slot: SessionSlot, _ change: (inout PlannedSlot) -> Void) -> Bool {
+        guard var start = unsaved else { return false }
+        if let index = start.slots.firstIndex(where: { $0.block == slot.live.block && $0.slot == slot.live.slot }) {
+            change(&start.slots[index])
+            unsaved = start
+            live = LiveSession(before: start)
+            rebuildSlots()
         }
-        guard let index = start.slots.firstIndex(where: { $0.block == slot.live.block && $0.slot == slot.live.slot })
-        else { return }
-        start.slots[index].skippedSets = count
-        unsaved = start
-        live = LiveSession(before: start)
-        rebuildSlots()
+        return true
     }
 
     /// Ends a lift's wait, since you went to it yourself.
@@ -327,6 +365,98 @@ final class SessionStore: Identifiable {
         await setSkips(skips, in: slot)
         guard self.slot(position)?.live.skippedSets == skips else { return }
         openNext(after: position)
+    }
+
+    /// Passes over what's left of the lift on the card and goes on to the next one.
+    func skipOpenLift() async {
+        dropTyping()
+        guard mode == .logging, let slot = openSlot, !slot.live.lift.isFinished else { return }
+        let position = selected
+        await skip(slot)
+        guard self.slot(position)?.live.lift.isFinished == true else { return }
+        openNext(after: position)
+    }
+
+    // MARK: Doing a lift later, or another one
+
+    /// Whether the lift on the card can wait: another one has to be left.
+    var canPutOff: Bool {
+        guard mode == .logging, let open = openSlot, !open.live.lift.isFinished else { return false }
+        return slots.contains { $0.number != open.number && !$0.live.lift.isFinished }
+    }
+
+    /// Puts the lift on the card off until the others are over, and goes on to the
+    /// next one.
+    func putOffOpenLift() async {
+        dropTyping()
+        guard canPutOff, let slot = openSlot else { return }
+        let position = selected
+        var waits: [Int64: Bool] = [:]
+        for (old, new) in zip(live.slots, RulesEngine.puttingOff(slot.live.lift, in: live.slots.map(\.lift)))
+        where old.isPutOff != new.isPutOff {
+            waits[old.id] = new.isPutOff
+        }
+        if !waits.isEmpty {
+            await write { try await $0.setPutOff(waits) }
+            guard problem == nil else { return }
+        }
+        openNext(after: position)
+    }
+
+    /// Whether another lift can take this one's place: not once it has a logged set,
+    /// so no set ends up under the wrong one.
+    func canSwap(_ slot: SessionSlot) -> Bool {
+        guard slot.live.sets.isEmpty, !slot.live.lift.isFinished, let planned = slot.planned else { return false }
+        return !planned.choices(besides: slot.exercise.id).isEmpty
+    }
+
+    /// The lifts that can take this one's place, as the swap sheet lists them.
+    func swaps(for slot: SessionSlot) -> [SwapChoice] {
+        guard canSwap(slot), let planned = slot.planned else { return [] }
+        return planned.choices(besides: slot.exercise.id).compactMap { id in
+            guard let exercise = program.exercise(id) else { return nil }
+            let loadedWith = exercise.loadedWith(picked: loads[id])
+            return SwapChoice(
+                exercise: exercise, loadedWith: loadedWith,
+                lastTime: suggestion(for: exercise, target: slot.live.target, loadedWith: loadedWith).lastTime,
+                isPlansOwn: id == planned.exercise
+            )
+        }
+    }
+
+    /// Puts another lift in this one's place, at its sets and target: for today, or
+    /// from now on in this workout at this gym. Returns whether it's in.
+    func swap(_ slot: SessionSlot, for choice: SwapChoice, keeping: Bool) async -> Bool {
+        guard canSwap(slot), let planned = slot.planned else { return false }
+        let kept = keeping
+            ? KeptSwap(workout: live.workout, gym: live.gym, exercise: planned.exercise, swap: choice.exercise.id)
+            : nil
+        if isStarted {
+            await write {
+                try await $0.swapExercise(
+                    inSlot: slot.live.id, for: choice.exercise.id, loadedWith: choice.loadedWith, keeping: kept
+                )
+            }
+            guard problem == nil else { return false }
+        } else {
+            // A kept swap stays even if the session never starts.
+            if let kept {
+                do {
+                    try await database.keepSwap(kept)
+                } catch {
+                    problem = "The swap didn't save: \(error.localizedDescription)"
+                    return false
+                }
+            }
+            _ = changeUnsaved(slot) {
+                $0.exercise = choice.exercise.id
+                $0.loadedWith = choice.loadedWith
+            }
+            problem = nil
+        }
+        // The card opens again, at the other lift's own weight.
+        if mode == .logging, let open = openSlot, open.number == slot.number { self.open(open) }
+        return true
     }
 
     // MARK: Opening a set
@@ -603,6 +733,7 @@ final class SessionStore: Identifiable {
         guard let slot = openSlot, slot.exercise.load == .total, slot.live.loadedWith != load else { return }
         await write { try await $0.switchLoad(load, planLoad: slot.exercise.defaultLoadedWith, inSlot: slot.live.id) }
         guard problem == nil, let now = openSlot else { return }
+        loads[slot.exercise.id] = load
         if mode == .logging, draft == opened, now.live.sets.isEmpty {
             open(now)
         } else {
@@ -747,30 +878,34 @@ final class SessionStore: Identifiable {
     /// change during a session, so a suggestion holds while its lift stays the same.
     private func rebuildSlots() {
         let previous = slots
-        let counted = history.filter(\.counts)
         slots = live.slots.enumerated().compactMap { number, liveSlot in
             guard let exercise = program.exercise(liveSlot.exercise) else { return nil }
-            let planSlot = workout.flatMap { workout -> Slot? in
+            let planned = workout.flatMap { workout -> Slot? in
                 guard liveSlot.block < workout.blocks.count else { return nil }
                 let block = workout.blocks[liveSlot.block]
                 guard liveSlot.slot < block.slots.count else { return nil }
-                return block.slots[liveSlot.slot].exercise == exercise.id ? block.slots[liveSlot.slot] : nil
+                // A plan changed since the session started may have another lift there.
+                let planned = block.slots[liveSlot.slot]
+                return planned.exercise == exercise.id || planned.swaps.contains(exercise.id) ? planned : nil
             }
             let same = previous.first {
                 $0.position == (liveSlot.block, liveSlot.slot)
                     && $0.exercise.id == exercise.id && $0.live.loadedWith == liveSlot.loadedWith
             }
-            let suggestion = same?.suggestion ?? engine.suggestion(
-                for: exercise,
-                target: liveSlot.target,
-                week: week,
-                step: steps[exercise.id] ?? exercise.defaultStep,
-                loadedWith: liveSlot.loadedWith,
-                history: counted
-            )
             return SessionSlot(
-                live: liveSlot, exercise: exercise, planSlot: planSlot, number: number, suggestion: suggestion
+                live: liveSlot, exercise: exercise, planned: planned, number: number,
+                suggestion: same?.suggestion
+                    ?? suggestion(for: exercise, target: liveSlot.target, loadedWith: liveSlot.loadedWith)
             )
         }
+    }
+
+    private func suggestion(
+        for exercise: Exercise, target: Target, loadedWith: Exercise.LoadedWith?
+    ) -> Suggestion {
+        engine.suggestion(
+            for: exercise, target: target, week: week, step: steps[exercise.id] ?? exercise.defaultStep,
+            loadedWith: loadedWith, history: history
+        )
     }
 }

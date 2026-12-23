@@ -159,6 +159,26 @@ final class SessionFlow {
         listWhenOver()
     }
 
+    /// Passes over what's left of the lift on the card.
+    func skipLift() async {
+        cheeredLift = nil
+        await store.skipOpenLift()
+        listWhenOver()
+    }
+
+    /// Leaves the lift on the card for the end.
+    func putOffLift() async {
+        cheeredLift = nil
+        await store.putOffOpenLift()
+    }
+
+    /// Does another lift in this one's place. The lighter sets are a lift's own, so
+    /// they start again for the one the warm-up now leads to.
+    func swap(_ slot: SessionSlot, for choice: SwapChoice, keeping: Bool) async {
+        let isLead = lead?.number == slot.number
+        if await store.swap(slot, for: choice, keeping: keeping), isLead { run.restartLighterSets() }
+    }
+
     /// With nothing left to do, the list has the button that finishes.
     private func listWhenOver() {
         if store.mode == .logging, store.here == nil { screen = .list }
