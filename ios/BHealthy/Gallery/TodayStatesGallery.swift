@@ -22,7 +22,8 @@ struct TodayStatesGallery: View {
                             let words = TodayWords(program: program, today: example.today)
                             WorkoutCard(
                                 card: example.card, words: words, gym: example.gym, minutesToday: 52,
-                                backupReminder: .lastBackup(daysAgo: 9)
+                                backupReminder: example.isOnlyOnPhone ? nil : .lastBackup(daysAgo: 9),
+                                isOnlyOnPhone: example.isOnlyOnPhone
                             )
                         }
                     }
@@ -51,6 +52,7 @@ private struct Example: Identifiable {
     let card: TodayCard
     let gym: Gym
     let today: Day
+    var isOnlyOnPhone = false
 
     var id: String { name }
 
@@ -107,7 +109,11 @@ private struct Example: Identifiable {
             examples.append(example("At \(other.name)", history: threeWeeksIn, gym: other))
         }
         examples.append(example("After a break", history: [session(0, on: today.adding(days: -10))]))
-        examples.append(example("Done today", history: [session(0, on: today.adding(days: -2)), session(1, on: today)]))
+        let doneToday = [session(0, on: today.adding(days: -2)), session(1, on: today)]
+        examples.append(example("Done today", history: doneToday))
+        var waiting = example("Done today, only on the phone", history: doneToday)
+        waiting.isOnlyOnPhone = true
+        examples.append(waiting)
         examples.append(example("Session open", history: threeWeeksIn, open: session(2, on: today, setsDone: 1)))
         return examples
     }

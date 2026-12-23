@@ -16,6 +16,16 @@ public struct BackupContents: Sendable, Equatable {
     public let lastBackupAt: Date?
 }
 
+/// What decides whether an automatic copy is due
+/// (docs/specs/automatic-backups.md).
+public struct LogState: Sendable, Equatable {
+    /// When the newest finished session or weigh-in was saved. Nil when there
+    /// are none.
+    public let newestEntry: Date?
+    /// Finished sessions, not counting Recently deleted.
+    public let sessions: Int
+}
+
 /// Why a file can't be restored. Nothing on the phone changes.
 public enum BackupRefusal: Error, Sendable, Equatable {
     /// Not an SQLite file, or one that isn't BHealthy's.
@@ -101,6 +111,44 @@ extension AppDatabase {
             try db.execute(sql: "UPDATE settings SET last_backup_at = ? WHERE id = 1", arguments: [date])
         }
         try copy.close()
+    }
+
+    /// Checks a copy `exportBackup` just made, before it's sent, and says what's
+    /// in it. It's opened to read only, so the file that was checked is the file
+    /// that goes.
+    public static func contents(ofExportAt url: URL) async throws -> BackupContents {
+        var configuration = Configuration()
+        configuration.readonly = true
+        do {
+            let copy = try DatabaseQueue(path: url.path, configuration: configuration)
+            let contents = try await copy.read { db in
+                guard try Int.fetchOne(db, sql: "PRAGMA application_id") == applicationID,
+                      try String.fetchOne(db, sql: "PRAGMA quick_check") == "ok",
+                      try Row.fetchOne(db, sql: "PRAGMA foreign_key_check") == nil
+                else { throw BackupRefusal.damaged }
+                return try Self.contents(db)
+            }
+            try copy.close()
+            return contents
+        } catch {
+            throw BackupRefusal.damaged
+        }
+    }
+
+    /// The newest entry and the count of sessions, in one read.
+    public func logState() async throws -> LogState {
+        try await writer.read { db in
+            guard let row = try Row.fetchOne(db, sql: """
+                SELECT max(saved_at) AS newest, count(session_id) AS sessions FROM (
+                    SELECT finished_at AS saved_at, id AS session_id FROM session
+                        WHERE finished_at IS NOT NULL AND deleted_at IS NULL
+                    UNION ALL
+                    SELECT logged_at, NULL FROM body_weight
+                )
+                """)
+            else { return LogState(newestEntry: nil, sessions: 0) }
+            return LogState(newestEntry: row["newest"], sessions: row["sessions"])
+        }
     }
 
     /// Notes that a backup made at `date` left the phone.

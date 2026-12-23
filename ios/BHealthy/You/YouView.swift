@@ -10,6 +10,7 @@ struct YouView: View {
     @Environment(TodayStore.self) private var today
     @Environment(BackupStore.self) private var backup
     @Environment(PlanUpdateStore.self) private var updates
+    @Environment(AutomaticBackupStore.self) private var copies
     @State private var isPickingPhase = false
     @State private var isSettingUpUpdates = false
 
@@ -122,18 +123,27 @@ struct YouView: View {
 
     /// Whether the plan updates by itself, and when it last looked.
     private var updatesRow: some View {
-        Button { isSettingUpUpdates = true } label: {
+        addressRow("Automatic updates", state: updates.source?.checkedLine) {
+            isSettingUpUpdates = true
+        }
+        .accessibilityHint("Opens where your plan updates come from")
+    }
+
+    /// Something that runs by itself once it has an address. `state` is how it's
+    /// going; nil means off.
+    private func addressRow(_ title: String, state: String?, open: @escaping () -> Void) -> some View {
+        Button(action: open) {
             HStack(spacing: Space.s) {
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text("Automatic updates")
+                    Text(title)
                         .typeStyle(TypeScale.footnote)
                         .foregroundStyle(.inkSoft)
-                    Text(updates.source?.checkedLine ?? "Off")
+                    Text(state ?? "Off")
                         .typeStyle(TypeScale.body)
                         .foregroundStyle(.ink)
                 }
                 Spacer(minLength: Space.s)
-                Text(updates.source == nil ? "Set up" : "Change")
+                Text(state == nil ? "Set up" : "Change")
                     .typeStyle(TypeScale.body)
                     .foregroundStyle(.accentText)
             }
@@ -141,7 +151,6 @@ struct YouView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Opens where your plan updates come from")
     }
 
     // MARK: Backup
@@ -158,6 +167,10 @@ struct YouView: View {
                     .foregroundStyle(.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            addressRow("Automatic backups", state: copies.setup?.last.line) {
+                copies.isSettingUp = true
+            }
+            .accessibilityHint("Opens where copies of your log go")
             VStack(spacing: Space.s) {
                 Button("Export backup") {
                     Task { await backup.exportBackup() }

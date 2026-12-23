@@ -10,6 +10,7 @@ struct TodayView: View {
     @Environment(PlanUpdateStore.self) private var updates
     @Environment(TodayStore.self) private var store
     @Environment(BackupStore.self) private var backup
+    @Environment(AutomaticBackupStore.self) private var copies
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var session: SessionStore?
     @State private var history: HistoryLink?
@@ -86,7 +87,10 @@ struct TodayView: View {
                 firstSession: store.snapshot?.finished.first?.logged.day,
                 today: store.today
             ),
-            backUp: { Task { await backup.exportBackup() } }
+            backUp: { Task { await backup.exportBackup() } },
+            isOnlyOnPhone: copies.isWaiting(for: store.snapshot?.finished ?? []),
+            isSendingCopy: copies.isSending,
+            sendCopy: { Task { await copies.sendIfDue() } }
         )
         if let problem = store.problem {
             Text(problem)

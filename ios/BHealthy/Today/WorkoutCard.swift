@@ -22,6 +22,11 @@ struct WorkoutCard: View {
     /// Shown on the done card when a backup is overdue.
     var backupReminder: BackupReminder?
     var backUp: () -> Void = {}
+    /// The last automatic copy couldn't go, and a finished workout isn't in one
+    /// yet. The reminder above takes this line's place.
+    var isOnlyOnPhone = false
+    var isSendingCopy = false
+    var sendCopy: () -> Void = {}
 
     private var program: Program { words.program }
 
@@ -161,16 +166,21 @@ struct WorkoutCard: View {
             }
         }
         if let backupReminder {
-            backupLine(backupReminder)
+            backupLine(words.backupLine(backupReminder), action: "Back up now", perform: backUp)
+        } else if isOnlyOnPhone {
+            backupLine(
+                "This workout is only on your phone", action: isSendingCopy ? "Sending…" : "Try again", perform: sendCopy
+            )
+            .disabled(isSendingCopy)
         }
     }
 
     /// "Last backup 9 days ago · Back up now", the whole line one button.
-    private func backupLine(_ reminder: BackupReminder) -> some View {
-        let lead = Text("\(words.backupLine(reminder)) · ").foregroundStyle(.inkSoft)
-        let action = Text("Back up now").foregroundStyle(.accentText)
-        return Button(action: backUp) {
-            Text("\(lead)\(action)")
+    private func backupLine(_ lead: String, action: String, perform: @escaping () -> Void) -> some View {
+        let quiet = Text("\(lead) · ").foregroundStyle(.inkSoft)
+        let accented = Text(action).foregroundStyle(.accentText)
+        return Button(action: perform) {
+            Text("\(quiet)\(accented)")
                 .typeStyle(TypeScale.callout)
                 .frame(maxWidth: .infinity, minHeight: Sizes.touch, alignment: .leading)
                 .contentShape(Rectangle())

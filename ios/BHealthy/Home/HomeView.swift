@@ -11,6 +11,7 @@ struct HomeView: View {
     @Environment(PlanStore.self) private var plans
     @Environment(PlanUpdateStore.self) private var updates
     @Environment(TodayStore.self) private var store
+    @Environment(AutomaticBackupStore.self) private var copies
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @State private var session: SessionStore?
@@ -116,6 +117,7 @@ struct HomeView: View {
                 openToday: openToday,
                 importPlan: { plans.isPickingFile = true },
                 trySample: { Task { await plans.checkSample() } },
+                restoreBackup: { copies.isSettingUp = true },
                 setLighter: { pick in Task { await store.setPickedWeek(pick) } },
                 logWeight: { isLoggingWeight = true }
             )

@@ -103,7 +103,7 @@ final class PlanUpdateStore {
         isChecking = true
         defer { isChecking = false }
         clearMessages()
-        guard let url = Self.address(typed) else {
+        guard let url = PrivateAddress.url(from: typed) else {
             problem = "That isn't an https address, such as https://computer.example.net/plan.json."
             return
         }
@@ -152,15 +152,6 @@ final class PlanUpdateStore {
             inUse = PlanInUse(document: stored.document, program: program, phase: today.phase(in: program))
         }
         return .weigh(file.result, isLastUsed: isLastUsed, inUse: inUse, isSessionOpen: today.snapshot?.open != nil)
-    }
-
-    /// The address as typed or pasted, with `https` added when it's left out.
-    private static func address(_ typed: String) -> URL? {
-        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: text.contains("://") ? text : "https://\(text)"),
-              url.scheme?.lowercased() == "https", url.host()?.isEmpty == false, url.user() == nil
-        else { return nil }
-        return url
     }
 
     // MARK: Saying so

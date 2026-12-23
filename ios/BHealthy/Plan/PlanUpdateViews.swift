@@ -91,26 +91,7 @@ struct PlanUpdatesSheet: View {
                     }
                     .card()
                 } else {
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        Text("Address")
-                            .typeStyle(TypeScale.footnote)
-                            .foregroundStyle(.inkSoft)
-                            .accessibilityHidden(true)
-                        TextField("https://", text: $address)
-                            .textContentType(.URL)
-                            .keyboardType(.URL)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .submitLabel(.go)
-                            .onSubmit(turnOn)
-                            .typeStyle(TypeScale.body)
-                            .foregroundStyle(.ink)
-                            .padding(.horizontal, Space.m)
-                            .frame(minHeight: Sizes.touch)
-                            .background(.field, in: .rect(cornerRadius: Radius.field, style: .continuous))
-                            .accessibilityLabel("Address")
-                    }
-                    .card()
+                    AddressField(address: $address, submit: turnOn)
                 }
                 if let problem = updates.problem {
                     message(problem, color: .warn)
@@ -121,7 +102,7 @@ struct PlanUpdatesSheet: View {
                     if updates.source == nil {
                         Button(updates.isChecking ? "Looking…" : "Turn on", action: turnOn)
                             .medallion(.main, .icon(.logSet))
-                            .disabled(updates.isChecking || address.trimmingCharacters(in: .whitespaces).isEmpty)
+                            .disabled(updates.isChecking || address.isBlank)
                     } else {
                         Button(updates.isChecking ? "Looking…" : "Check now") {
                             Task { await updates.check(byHand: true) }

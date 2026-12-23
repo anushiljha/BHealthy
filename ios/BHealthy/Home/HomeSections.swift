@@ -11,6 +11,7 @@ struct HomeSheet: View {
     var openToday: () -> Void = {}
     var importPlan: () -> Void = {}
     var trySample: () -> Void = {}
+    var restoreBackup: () -> Void = {}
     var setLighter: (WeekPick?) -> Void = { _ in }
     var logWeight: () -> Void = {}
 
@@ -74,6 +75,8 @@ struct HomeSheet: View {
                 .medallion(.main, .icon(.importPlan))
             Button("Try the sample plan", action: trySample)
                 .medallion(.secondary, .icon(.train))
+            Button("Restore a backup", action: restoreBackup)
+                .medallion(.secondary, .icon(.restoreBackup))
         case .sessionOpen(let session, _):
             Button("Resume \(words.workoutName(session.workout))", action: start)
                 .medallion(.main, .letter(words.letter(session.rotationWorkout)), detail: words.openDetail(session))
