@@ -30,4 +30,14 @@ struct BackupReminderTests {
     @Test func nothingLoggedNeedsNothing() {
         #expect(BackupReminder.due(lastBackup: nil, firstSession: nil, today: today) == nil)
     }
+
+    @Test func workingCopiesMakeTheWeekThirtyDays() {
+        func due(lastBackup: Day?, firstSession: Day? = day(2026, 11, 1)) -> BackupReminder? {
+            BackupReminder.due(lastBackup: lastBackup, firstSession: firstSession, today: today, copiesWork: true)
+        }
+        #expect(due(lastBackup: day(2026, 12, 21)) == nil)
+        #expect(due(lastBackup: day(2026, 12, 20)) == .lastBackup(daysAgo: 31))
+        #expect(due(lastBackup: nil, firstSession: day(2026, 12, 21)) == nil)
+        #expect(due(lastBackup: nil, firstSession: day(2026, 12, 20)) == .never)
+    }
 }
