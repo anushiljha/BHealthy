@@ -63,7 +63,7 @@ struct PickWorkoutSheet: View {
                         }
                         .medallion(
                             choice.isNext ? .main : .secondary, .letter(words.letter(choice.upNext.rotationWorkout)),
-                            trailing: .next, detail: words.choiceDetail(choice)
+                            trailing: .next, detail: words.choiceDetail(choice, on: day)
                         )
                     }
                     if isEarlier {

@@ -78,7 +78,7 @@ struct BodyWeightSheet: View {
         .padding(.horizontal, Space.inset)
         .padding(.top, Space.xl)
         .frame(maxHeight: .infinity, alignment: .top)
-        .presentationDetents([.fraction(0.72), .large])
+        .presentationDetents([.fraction(0.62), .large])
         .presentationBackground(.surface)
         .onChange(of: fieldFocused) { _, focused in
             if !focused { commitTyping() }

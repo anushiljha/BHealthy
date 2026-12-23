@@ -148,9 +148,11 @@ struct TodayWords {
         return first.map { "\($0.exercise.name) first" }
     }
 
-    /// Under a workout you can pick: "Next, last done Monday", "Not done yet".
-    func choiceDetail(_ choice: WorkoutChoice) -> String {
-        let last = choice.lastDone.map { "last done \($0.spoken(from: today))" } ?? "not done yet"
+    /// Under a workout you can pick: "Next, last done Monday", "Not done yet". For an
+    /// earlier day it's as things stood then: "Not done by then".
+    func choiceDetail(_ choice: WorkoutChoice, on day: Day) -> String {
+        let last = choice.lastDone.map { "last done \($0.spoken(from: today))" }
+            ?? (day < today ? "not done by then" : "not done yet")
         return choice.isNext ? "Next, \(last)" : last.prefix(1).uppercased() + last.dropFirst()
     }
 

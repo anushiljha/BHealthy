@@ -16,7 +16,7 @@ open. It opens a sheet:
    with. A dot marks a day that has a workout.
 2. **The rotation's workouts,** each with its letter and when you last did it: "Next,
    last done Monday", "Last done today", "Not done yet". The one that's next is the
-   main button.
+   main button. For an earlier day they read as things stood then: "Not done by then".
 
 Picking one opens [the whole-workout list](live-session.md#the-whole-workout), since
 Today didn't show its lifts. Nothing is saved until you start it. A day holds as many
@@ -53,6 +53,8 @@ the rotation as it always was. Out of order, the one you jumped over comes back:
 | A, C, B | A |
 | A, B, B | C |
 
+It goes by the day a workout is for, not by when it was typed in: with A and C done today
+and B then added for yesterday, B is next again, since yesterday is the longest ago.
 Workouts never done in this phase come first, in the rotation's order. The full rules
 are in [the rules engine](rules-engine.md#the-next-workout).
 
@@ -93,8 +95,9 @@ one added for yesterday would be finished under your thumbs.
   several weigh-ins.
 - Migration 6 runs on a copy of a version 5 database with its rows unchanged.
 - A simulator walk-through logs A and then C on one day, adds B for the day before,
-  leaves it, resumes it, and sees A come next. Another logs two weigh-ins on one day and
-  one for the day before, and removes one.
+  leaves it, resumes it, and finds it on the Train tab without minutes. A second adds a
+  workout at the other gym and finds today's gym unchanged. A third logs two weigh-ins
+  on one day and one for the day before, and removes one.
 - On the iPhone, a workout added for yesterday takes no longer than reading it out.
 
 ## How these were chosen

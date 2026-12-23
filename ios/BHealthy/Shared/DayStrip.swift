@@ -47,6 +47,7 @@ struct DayStrip: View {
             }
             .lineLimit(1)
             .fixedSize()
+            .padding(.horizontal, Space.xs)
             .padding(.vertical, Space.s)
             .frame(minWidth: Sizes.dayChip)
             .background(
