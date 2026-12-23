@@ -97,7 +97,7 @@ color: green for climbing, apricot for the nudge, blue for body weight.
 | The restart question is waiting | Ease back in, with "Start over at A, or carry on with C" | Opens Today, where the question is |
 | Finished today | Workout A, done, with "52 min, 26 sets" (quiet) | Opens Today |
 | Rest day | Workout B is next, with "Whenever you're ready" (quiet) | Opens Today |
-| No plan | Import your plan, with **Try the sample plan** under it | As on Today |
+| No plan | Import your plan, with **Try the sample plan** and **Restore a backup** under it | As on Today |
 
 Quiet means the secondary style: Home never presses for a workout on a day off.
 

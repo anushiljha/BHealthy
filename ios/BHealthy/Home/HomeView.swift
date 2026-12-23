@@ -115,7 +115,7 @@ struct HomeView: View {
                 model: model,
                 start: { start(model) },
                 openToday: openToday,
-                importPlan: { plans.isPickingFile = true },
+                importPlan: { updates.isSettingUp = true },
                 trySample: { Task { await plans.checkSample() } },
                 restoreBackup: { copies.isSettingUp = true },
                 setLighter: { pick in Task { await store.setPickedWeek(pick) } },

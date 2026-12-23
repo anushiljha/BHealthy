@@ -19,16 +19,17 @@ struct NoPlanCard: View {
     }
 }
 
-/// The ways to get a plan in: import your own, try the sample, or bring back a log
-/// your computer holds.
+/// The ways to get a plan in: your own or a log, both from your computer, or the
+/// sample.
 struct PlanChoices: View {
     @Environment(PlanStore.self) private var store
+    @Environment(PlanUpdateStore.self) private var updates
     @Environment(AutomaticBackupStore.self) private var copies
 
     var body: some View {
         VStack(spacing: Space.m) {
             Button("Import your plan") {
-                store.isPickingFile = true
+                updates.isSettingUp = true
             }
             .medallion(.main, .icon(.importPlan))
             Button("Try the sample plan") {

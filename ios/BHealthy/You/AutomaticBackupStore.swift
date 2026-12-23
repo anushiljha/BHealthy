@@ -42,6 +42,8 @@ final class AutomaticBackupStore {
     var review: BackupStore.Review?
     /// What Turn on or a restore came to, for the sheet.
     private(set) var problem: String?
+    /// What to say when a backup was looked for and none was there.
+    private(set) var note: String?
     /// One thing happens at a time: a copy, or a step on the sheet.
     private(set) var isBusy = false
     private(set) var isSending = false
@@ -157,6 +159,9 @@ final class AutomaticBackupStore {
                     offer = Offer(computer: computer, copy: copy, phoneSessions: phone)
                 } else {
                     await start(with: computer)
+                    if setup != nil, !plans.hasPlan {
+                        note = "There were no workouts there to bring back. Yours are copied there from now on."
+                    }
                 }
             } catch let found as BackupComputer.Problem {
                 problem = Self.explained(found)
@@ -196,6 +201,7 @@ final class AutomaticBackupStore {
 
     func clearMessages() {
         problem = nil
+        note = nil
         offer = nil
     }
 

@@ -94,7 +94,7 @@ today. Its name holds the day, the time and the finished sessions in it:
 
 After a reinstall the app is empty. Beside **Import your plan** and **Try the sample
 plan**, on Home, Today and You, there is a third choice, **Restore a backup**. It opens
-the same sheet.
+the same sheet, worded for it: **Look for it** takes the place of **Turn on**.
 
 - Give the address, and the app offers the copy with the most sessions, and the newest
   of those when several are equal. **Bring it back** opens the review that exists today,
@@ -102,6 +102,7 @@ the same sheet.
 - Restoring also turns automatic backups on. One address does both. If the first copy
   after it doesn't arrive, the log is back but backups stay off, and the sheet says so.
 - **Not now** turns backups on without restoring. Every copy stays on the computer.
+- With no workouts there to bring back, backups turn on and the sheet says so.
 - **Restore from backup** still opens any single file, including an older copy brought
   over by hand.
 

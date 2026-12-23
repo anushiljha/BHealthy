@@ -62,9 +62,12 @@ private struct PlanNotice: ViewModifier {
     }
 }
 
-/// Where automatic updates are set up: one address, and what it last said.
+/// Where the plan comes from: one address on your computer, and what it last
+/// said. Before a first plan it's also where a file can be picked instead.
 struct PlanUpdatesSheet: View {
     @Environment(PlanUpdateStore.self) private var updates
+    @Environment(PlanStore.self) private var plans
+    @Environment(AutomaticBackupStore.self) private var copies
     @Environment(\.dismiss) private var dismiss
     @State private var address = ""
 
@@ -72,10 +75,12 @@ struct PlanUpdatesSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Automatic updates")
+                    Text(isFirstPlan ? "Import your plan" : "Automatic updates")
                         .typeStyle(TypeScale.title)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Change the plan on your computer, and it's here the next time you open BHealthy.")
+                    Text(isFirstPlan
+                         ? "Straight from your computer. Change it there later, and it's here the next time you open BHealthy."
+                         : "Change the plan on your computer, and it's here the next time you open BHealthy.")
                         .typeStyle(TypeScale.callout)
                         .foregroundStyle(.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -100,9 +105,14 @@ struct PlanUpdatesSheet: View {
                 }
                 VStack(spacing: Space.m) {
                     if updates.source == nil {
-                        Button(updates.isChecking ? "Looking…" : "Turn on", action: turnOn)
+                        Button(updates.isChecking ? "Looking…" : isFirstPlan ? "Get my plan" : "Turn on", action: turnOn)
                             .medallion(.main, .icon(.logSet))
                             .disabled(updates.isChecking || address.isBlank)
+                        if isFirstPlan {
+                            Button("Choose a file instead") { updates.chooseFile() }
+                                .medallion(.secondary, .icon(.importPlan))
+                                .disabled(updates.isChecking)
+                        }
                     } else {
                         Button(updates.isChecking ? "Looking…" : "Check now") {
                             Task { await updates.check(byHand: true) }
@@ -122,11 +132,26 @@ struct PlanUpdatesSheet: View {
         }
         .background(.page)
         .presentationDetents([.medium, .large])
-        .onAppear { updates.clearMessages() }
+        .onAppear {
+            updates.startOver()
+            if address.isEmpty { address = suggestedAddress }
+        }
         // The review is a sheet of its own, so this one makes way for it.
         .onChange(of: updates.pending != nil) { _, isPending in
             if isPending { dismiss() }
         }
+    }
+
+    /// Nothing is in use yet, so this is about getting a plan, not updating one.
+    private var isFirstPlan: Bool {
+        updates.source == nil && !plans.hasPlan
+    }
+
+    /// The one typed last, or the computer the backups go to.
+    private var suggestedAddress: String {
+        guard updates.lastTyped.isBlank else { return updates.lastTyped }
+        guard let backups = copies.setup?.address else { return "" }
+        return PrivateAddress.suggestion(from: backups, path: "/plan/plan.json") ?? ""
     }
 
     private func turnOn() {

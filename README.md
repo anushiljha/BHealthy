@@ -71,9 +71,11 @@ xcodebuild build -project ios/BHealthy.xcodeproj -scheme BHealthy \
 
 `python tools/publish_plan.py plan.json <folder>` checks a plan, says what it
 changes and puts it in a folder of its own. Serve that folder at a private `https`
-address, enter the address under Automatic updates on the You tab, and the app
-picks up each new plan when it opens. [The spec](docs/specs/plan-updates.md) has
-the details.
+address: `tailscale serve --bg --set-path /plan <folder>` puts it at
+`/plan/plan.json`, for your own devices only. Give the app that address under
+**Import your plan**, or later under Automatic updates on the You tab, and it picks
+up each new plan when it opens. [The spec](docs/specs/plan-updates.md) has the
+details.
 
 ## Backing up to a computer
 
@@ -81,7 +83,8 @@ the details.
 log and keeps every one. It listens on the computer itself only;
 `tailscale serve --bg --set-path /backups http://127.0.0.1:8765` lets your own
 devices reach it, and it answers only your Tailscale login. Pick a private folder
-outside the repo that no cloud service syncs. The app doesn't send copies yet.
+outside the repo that no cloud service syncs. In the app, give the address, ending in
+`/backups/`, under Automatic backups on the You tab.
 [The spec](docs/specs/automatic-backups.md) has the details.
 
 ## Running the app on an iPhone
@@ -94,9 +97,9 @@ outside the repo that no cloud service syncs. The app doesn't send copies yet.
    `DEVELOPMENT_TEAM = <your team ID>`, and undo Xcode's change with
    `git checkout ios/BHealthy.xcodeproj`. The file stays out of git.
 4. Pick your iPhone as the destination and run.
-5. Send your plan file to the phone (Drive, email or AirDrop), save it to Files,
-   and tap **Import your plan** on Today. **Try the sample plan** loads the one
-   in `samples/`.
+5. Tap **Import your plan** and give its address on your computer (see above), or
+   send the file to the phone (Drive, email or AirDrop), save it to Files and tap
+   **Choose a file instead**. **Try the sample plan** loads the one in `samples/`.
 
 The project's source folders are synchronized, so a new Swift file needs no change to
 the project: `ios/BHealthy/` is the app, `ios/BHealthyWidgets/` the extension that

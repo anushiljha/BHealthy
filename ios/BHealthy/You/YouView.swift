@@ -12,7 +12,6 @@ struct YouView: View {
     @Environment(PlanUpdateStore.self) private var updates
     @Environment(AutomaticBackupStore.self) private var copies
     @State private var isPickingPhase = false
-    @State private var isSettingUpUpdates = false
 
     var body: some View {
         @Bindable var backup = backup
@@ -45,9 +44,6 @@ struct YouView: View {
                     Task { await today.setPhase(phase) }
                 }
             }
-        }
-        .sheet(isPresented: $isSettingUpUpdates, onDismiss: updates.presentPending) {
-            PlanUpdatesSheet()
         }
         .sheet(item: $backup.review) { review in
             RestoreReviewSheet(review: review) {
@@ -125,7 +121,7 @@ struct YouView: View {
     /// Whether the plan updates by itself, and when it last looked.
     private var updatesRow: some View {
         addressRow("Automatic updates", state: updates.source?.checkedLine) {
-            isSettingUpUpdates = true
+            updates.isSettingUp = true
         }
         .accessibilityHint("Opens where your plan updates come from")
     }
