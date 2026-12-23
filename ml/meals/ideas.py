@@ -15,11 +15,13 @@ from itertools import combinations
 from pathlib import Path
 from statistics import median
 
+import numpy as np
+
 from .items import ItemTable, load_items
 from .matcher import Matcher
 from .names import plain
 from .pairings import Pairings, count, load_roles
-from .sources import Meal, Nutrition, read_meals, read_nutrition
+from .sources import Meal, Nutrition, read_meals, read_nutrition, read_sample
 from .styles import Foods, Serving, Style, fill, load_foods, load_styles
 
 # Always at home, so nobody has to list them: whole shelves, and three more.
@@ -93,48 +95,23 @@ class Idea:
         return self.fit + PER_GRAM * (self.grams - 25) - PER_MINUTE * slow
 
 
+@dataclass(frozen=True)
 class Cook:
-    """Everything an idea is made from, apart from the pantry."""
+    """Everything an idea is made from, apart from the pantry. `learn` counts one from real
+    meals, and the phone's file holds one."""
 
-    def __init__(self, meals: Sequence[Meal], nutrition: dict[str, Nutrition], table: ItemTable | None = None) -> None:
-        self.table = table or load_items()
-        self.foods: Foods = load_foods(self.table)
-        self.styles = load_styles(self.foods, self.table)
-        self.known: Pairings = count(meals, self.table).without_rare()
-        self.fit = self.known.fit()
-        self.nutrition = nutrition  # by USDA's name
-        self.roles = load_roles(self.table)
-        self.backing = self._count_backing(meals)
+    table: ItemTable
+    assumed: frozenset[str]  # always at home
+    roles: dict[str, tuple[str, ...]]
+    foods: Foods
+    nutrition: dict[str, Nutrition]  # by USDA's name
+    styles: tuple[Style, ...]
+    known: Pairings
+    backing: dict[tuple[str, str], Backing]  # by protein and style, for those that go together
 
     @cached_property
-    def assumed(self) -> frozenset[str]:
-        return frozenset(item for item, shelf in self.table.shelf.items() if shelf in ASSUMED_SHELVES) | set(ASSUMED_TOO)
-
-    def main_protein(self, items: frozenset[str]) -> str | None:
-        """The one protein a meal is about, if there is one. An egg or beans only count with
-        no meat, fish or tofu around, and an egg not at all where it holds things together."""
-        proteins = {item for item in items.intersection(self.roles["protein"]) if items.isdisjoint(self.foods.binds.get(item, ()))}
-        first = {item for item in proteins if item != "egg" and self.table.shelf[item] != "legume"}
-        main = first or proteins
-        return next(iter(main)) if len(main) == 1 else None
-
-    def _count_backing(self, meals: Sequence[Meal]) -> dict[tuple[str, str], Backing]:
-        """How many real meals back each protein in each style, for those with enough."""
-        cooked: dict[str, list[Meal]] = {}
-        for meal in meals:
-            if main := self.main_protein(meal.items):
-                cooked.setdefault(main, []).append(meal)
-        backing = {}
-        for style in self.styles:
-            in_style = {main: [meal for meal in some if is_in_style(meal, style)] for main, some in cooked.items()}
-            for protein in self.foods.proteins:
-                found = in_style.get(protein, [])
-                if len(found) < FEWEST_MEALS:
-                    found = [meal for member in self.foods.family_of(protein) for meal in in_style.get(member, [])]
-                if len(found) >= FEWEST_MEALS:
-                    minutes = [meal.minutes for meal in found if 5 <= meal.minutes <= LONGEST]
-                    backing[protein, style.name] = Backing(len(found), round(median(minutes)) if minutes else 0)
-        return backing
+    def fit(self) -> np.ndarray:
+        return self.known.fit()
 
     def _fits(self, item: str, others: Iterable[str]) -> float:
         place = self.known.place
@@ -194,6 +171,53 @@ class Cook:
         )
 
 
+def learn(meals: Sequence[Meal], nutrition: dict[str, Nutrition], table: ItemTable | None = None) -> Cook:
+    """Count what goes with what, and which protein suits which style."""
+    table = table or load_items()
+    foods, roles = load_foods(table), load_roles(table)
+    styles = load_styles(foods, table)
+    about = [main_protein(meal.items, foods, roles, table) for meal in meals]
+    return Cook(
+        table=table,
+        assumed=frozenset(item for item, shelf in table.shelf.items() if shelf in ASSUMED_SHELVES) | set(ASSUMED_TOO),
+        roles=roles,
+        foods=foods,
+        nutrition=nutrition,
+        styles=styles,
+        known=count(meals, table).without_rare(),
+        backing=count_backing(zip(meals, about, strict=True), foods, styles),
+    )
+
+
+def main_protein(items: frozenset[str], foods: Foods, roles: dict[str, tuple[str, ...]], table: ItemTable) -> str | None:
+    """The one protein a meal is about, if there is one. An egg or beans only count with
+    no meat, fish or tofu around, and an egg not at all where it holds things together."""
+    proteins = {item for item in items.intersection(roles["protein"]) if items.isdisjoint(foods.binds.get(item, ()))}
+    first = {item for item in proteins if item != "egg" and table.shelf[item] != "legume"}
+    main = first or proteins
+    return next(iter(main)) if len(main) == 1 else None
+
+
+def count_backing(meals: Iterable[tuple[Meal, str | None]], foods: Foods, styles: Sequence[Style]) -> dict[tuple[str, str], Backing]:
+    """How many real meals back each protein in each style, for those with enough. Each meal
+    comes with the protein it's about."""
+    cooked: dict[str, list[Meal]] = {}
+    for meal, main in meals:
+        if main:
+            cooked.setdefault(main, []).append(meal)
+    backing = {}
+    for style in styles:
+        in_style = {main: [meal for meal in some if is_in_style(meal, style)] for main, some in cooked.items()}
+        for protein in foods.proteins:
+            found = in_style.get(protein, [])
+            if len(found) < FEWEST_MEALS:
+                found = [meal for member in foods.family_of(protein) for meal in in_style.get(member, [])]
+            if len(found) >= FEWEST_MEALS:
+                minutes = [meal.minutes for meal in found if 5 <= meal.minutes <= LONGEST]
+                backing[protein, style.name] = Backing(len(found), round(median(minutes)) if minutes else 0)
+    return backing
+
+
 def is_in_style(meal: Meal, style: Style) -> bool:
     enough = max(math.ceil(ENOUGH_NEEDS * len(style.needs)), min(2, len(style.needs)))
     return sum(not meal.items.isdisjoint(options) for options in style.needs) >= enough
@@ -249,5 +273,8 @@ def lines(ideas: Sequence[Idea], start: int = 1) -> Iterator[str]:
         yield ""
 
 
-def load_cook(folder: Path) -> Cook:
-    return Cook(read_meals(folder), read_nutrition(folder, load_foods().usda))
+def load_cook(folder: Path | None) -> Cook:
+    """Count one from the downloads in a folder, or from the repo's sample when there's none."""
+    if folder is None:
+        return learn(*read_sample())
+    return learn(read_meals(folder), read_nutrition(folder, load_foods().usda))

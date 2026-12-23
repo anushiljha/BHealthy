@@ -43,6 +43,13 @@ class Style:
             return self.alone_title or self.title, self.alone_how
         return self.title, self.how
 
+    @property
+    def unfillable(self) -> set[str]:
+        """Blanks in its words that no idea has anything for."""
+        titles = blanks(self.title) | blanks(self.alone_title)
+        hows = blanks(self.how) | blanks(self.alone_how)
+        return (titles - {"style", "protein", "vegetable", "base"}) | (hows - {"protein", *(options[0] for options in self.needs)})
+
 
 @dataclass(frozen=True)
 class Serving:
@@ -118,8 +125,7 @@ def load_styles(foods: Foods | None = None, table: ItemTable | None = None, path
             raise ValueError(f"{where}: no serving in foods.toml for {', '.join(missing)}")
         if missing := [item for item in style.adds if item not in foods.proteins]:
             raise ValueError(f"{where}: no serving in foods.toml for {', '.join(missing)}")
-        fillable = {"protein", *(options[0] for options in groups)}
-        if odd := (blanks(style.how) | blanks(style.alone_how)) - fillable:
+        if odd := style.unfillable:
             raise ValueError(f"{where}: nothing fills {', '.join(sorted(odd))}")
         if bool(style.adds) != bool(style.alone_how):
             raise ValueError(f"{where}: `adds` and `alone` go together")

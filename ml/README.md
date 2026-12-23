@@ -5,9 +5,9 @@ and how much protein it comes to. Everything runs on a computer and ends in one
 small file for the phone. What it does and why is in
 [the food data spec](../docs/specs/food-data.md).
 
-Built so far: the pantry items, the matcher that turns an ingredient's name into one
-of them, the pairings, which say what goes with what, and the ideas themselves. Next is
-the file for the phone.
+It goes from the pantry items, and the matcher that turns an ingredient's name into one
+of them, to the pairings, which say what goes with what, to the ideas themselves and the
+file. Nothing in the app reads that file yet.
 
 ## Setting up
 
@@ -62,6 +62,21 @@ Each idea has a rough number of calories and says what it counted besides the am
 above it, such as a spoon of oil. It's for those amounts: half the rice is another
 number.
 
+No downloads? `--sample` instead of `--data` counts the forty recipes in `sample/`. They're
+enough to see it work, and too few to say what goes with what.
+
+## Building the phone's file
+
+```
+python -m meals build
+python -m meals check-file build/food.sqlite
+python -m meals ideas --pantry sample/pantry.txt --file build/food.sqlite
+```
+
+The first makes the file from the downloads in about 20 seconds, checks it, and only then
+puts it in `build/`, which git ignores. The last makes the ideas from the file, the way the
+phone will, and takes half a second.
+
 ## What's here
 
 | File | Holds |
@@ -82,8 +97,10 @@ number.
 | `meals/styles.py` | Reading those two, and refusing a style that names something it can't have |
 | `meals/ideas.py` | From a pantry to ideas, and the order they come in |
 | `meals/weeks.py` | How many ideas a kitchen gives |
+| `meals/food.sql` | The tables of the phone's file, and the rules it keeps itself |
+| `meals/phone.py` | Writing that file, checking one and reading it back |
 | `labels/` | The labeled names, and how they were drawn |
-| `sample/` | A made-up kitchen to try the ideas with |
+| `sample/` | A made-up kitchen, forty recipes written for this repo, and USDA's numbers for each serving |
 
 ## Adding a food
 
@@ -94,11 +111,12 @@ things or if the scores drop.
 ## Adding a style or a protein
 
 Add a card to `styles.toml` or `foods.toml`; the notes at the top of each say what goes
-in it. A protein's `usda` is the exact name in USDA's SR Legacy. The tests check that a
+in it. A protein's `usda` is the exact name in USDA's SR Legacy, and `sample/usda.csv` needs
+its numbers too. The tests check that a
 style names no food in its how-to that it could be made without. Then look at what
 `ideas` makes of it: a protein and a style need ten real meals between them.
 
 ## What isn't here
 
-The recipes, anything counted from them, and the file built for the phone. They
+The downloaded recipes, anything counted from them, and the file built for the phone. They
 aren't ours to share.

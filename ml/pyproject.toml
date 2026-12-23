@@ -16,7 +16,7 @@ test = ["pytest==8.4.2"]
 packages = ["meals"]
 
 [tool.setuptools.package-data]
-meals = ["*.toml"]
+meals = ["*.toml", "*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

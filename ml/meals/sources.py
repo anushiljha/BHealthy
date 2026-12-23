@@ -21,6 +21,8 @@ from .names import HERE, plain
 
 Row = dict[str, str]
 
+SAMPLE = HERE.parent / "sample"
+
 
 class DownloadError(Exception):
     """A download is missing, or isn't the one the counts were made from."""
@@ -108,6 +110,15 @@ def read_nutrition(folder: Path, foods: Iterable[str], sources: dict[str, dict] 
     if missing := sorted(food for food, amount in found.items() if len(amount) < len(asked)):
         raise DownloadError(f"USDA has no protein or calories for: {'; '.join(missing)}")
     return {food: Nutrition(**amount) for food, amount in found.items()}
+
+
+def read_sample(folder: Path = SAMPLE, matcher: Matcher | None = None) -> tuple[list[Meal], dict[str, Nutrition]]:
+    """The recipes written for this repo, and USDA's numbers, for when there are no downloads."""
+    matcher = matcher or default_matcher()
+    recipes = tomllib.loads((folder / "recipes.toml").read_text(encoding="utf-8")).values()
+    meals = [Meal("sample", items_of(recipe["ingredients"], matcher), recipe["minutes"]) for recipe in recipes]
+    with (folder / "usda.csv").open(encoding="utf-8", newline="") as table:
+        return meals, {row["food"]: Nutrition(float(row["protein"]), float(row["calories"])) for row in csv.DictReader(table)}
 
 
 def items_of(names: Iterable[str], matcher: Matcher) -> frozenset[str]:

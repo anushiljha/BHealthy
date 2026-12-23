@@ -9,7 +9,7 @@ app is in daily use.
 Every number below was measured on the real datasets in December 2026, with trial
 code that isn't in the repo. The pipeline in [`ml/`](../../ml/README.md) is built
 from this spec, and replaces the numbers here as each part of it is done. So far
-that's the matcher, the pairings and the ideas.
+that's everything but the protein estimate for recipes.
 
 ## What has to hold
 
@@ -294,24 +294,53 @@ question to settle before one, not now.
 
 ## The phone's file
 
-SQLite, opened read-only beside the app's database, never merged with it.
+SQLite, kept beside the app's database and never merged with it. `python -m meals build`
+makes it, and [`food.sql`](../../ml/meals/food.sql) describes every column.
 
 | Table | Holds |
 | --- | --- |
-| `item` | Pantry items: name, shelf, protein and calories, and how many meals use it |
+| `about` | How many meals were counted |
+| `item` | Pantry items: shelf, part in a meal, if it's always at home, and how many meals use it |
+| `item_name` | The 2,959 names they go by, so what you type finds its item |
 | `pair` | Two items and how many meals use both |
-| `style` | The hand-written styles: needs, swaps, bases, how to cook |
+| `serving` | A serving of each protein, base and rich extra, its USDA food, protein and calories |
+| `style` | The hand-written styles: title, how to cook, and if a spoon of oil is counted |
+| `style_need`, `style_nice`, `style_base`, `style_adds` | What each needs, with swaps, and what goes with it |
 | `style_protein` | How many real meals back each pairing, and their usual minutes |
 
-The 44,501 pairs seen five times or more take about 0.5 MB. **A pair that isn't in the
-file counts as never seen, not as unknown.** Two common foods nobody cooks together are
+It takes 0.77 MB, and 0.6 of that is the 44,501 pairs seen five times or more. **A pair
+that isn't in the file counts as never seen, not as unknown.** Two common foods nobody cooks together are
 a warning, and treating them as neutral cost 1.2 points on the meals used for tuning.
 That's why the file holds counts, and the phone works out the fit: scored that way, it
 does as well as with every pair.
 
-The file reaches the phone the
-way a plan first does: picked in Files, checked, then put to use. A file that fails
-the check changes nothing.
+- **It's enough on its own.** In 300 random kitchens, the ideas made from the file were
+  the same as those made from the downloads, word for word.
+- **The same downloads give the same file,** byte for byte, as long as the same version of
+  SQLite writes it. The build prints its SHA-256.
+- **Items have numbers in it, to keep the pairs small.** They change when the item table
+  grows, so the app's own database has to remember items by name.
+
+### The check
+
+The build checks a file before putting it in place, and the phone has to do the same, however
+the file gets there. One that fails changes nothing. In this order:
+
+1. It's a food file, all of it is there, and its format is one the reader knows. A copy of the
+   app's own log is told apart.
+2. Its tables are exactly that format's, and every row keeps their rules.
+3. It passes 14 more rules that tables can't express, such as no pair being seen more often
+   than either of its items. They're queries in [`phone.py`](../../ml/meals/phone.py), so the
+   phone can use them as they are.
+4. Every blank in a sentence has something to fill it, and a kitchen with everything gives
+   ideas.
+
+SQLite's own check has two holes, found by breaking files on purpose. Opened to read only, it
+skips the tables' rules and still says "ok", so the check needs a copy it could write to. And
+it opens a file that was cut short, with zeros for the missing part, so the length has to be
+compared with the one in the header.
+
+This isn't a checksum: a changed letter in a food's name gets through.
 
 ## Recipes, later and only if missed
 
@@ -349,8 +378,8 @@ recipe. That is exact and fast enough, so MinHash isn't needed.
 - **`ml/`:** Python 3.12, with versions pinned. The table of items, the styles, the
   matcher, the pairings, the protein estimate, the build and the reports, each with
   tests. The labeled names are in the repo, since they're ours.
-- **`ml/sample/`:** about 40 recipes written for the repo, so tests and CI run
-  without any download.
+- **`ml/sample/`:** 40 recipes written for the repo, so tests and CI run without any
+  download.
 - **The phone** never parses ingredient lines. It reads the built file and puts the
   ideas together itself, since only it knows the pantry.
 
