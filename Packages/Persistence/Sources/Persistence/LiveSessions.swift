@@ -146,7 +146,8 @@ public struct LiveSlot: Sendable, Equatable {
     public var lift: SessionLift {
         SessionLift(
             block: block, slot: slot, planned: plannedSets.high,
-            logged: sets.count, skipped: skippedSets, isPutOff: isPutOff
+            logged: sets.count, skipped: skippedSets, isPutOff: isPutOff,
+            lastLogged: sets.map(\.loggedAt).max()?.timeIntervalSinceReferenceDate
         )
     }
 
