@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from meals.__main__ import SAMPLE_PANTRY, main
-from meals.ideas import Cook, covered_by, in_order, is_in_style, lines, read_pantry
+from meals.ideas import Cook, covered_by, in_order, is_in_style, learn, lines, main_protein, read_pantry
 from meals.matcher import default_matcher
 from meals.names import plain
 from meals.sources import Meal, Nutrition, items_of
@@ -38,7 +38,7 @@ HOME = ["tofu", "soy sauce", "garlic", "ginger", "broccoli", "cabbage", "corn", 
 
 @pytest.fixture(scope="module")
 def cook() -> Cook:
-    return Cook(MEALS, {food: Nutrition(protein=10, calories=200) for food in load_foods().usda})
+    return learn(MEALS, {food: Nutrition(protein=10, calories=200) for food in load_foods().usda})
 
 
 def test_a_style_needs_most_of_its_needs() -> None:
@@ -51,7 +51,7 @@ def test_a_style_needs_most_of_its_needs() -> None:
 
 def test_what_a_meal_is_about(cook: Cook) -> None:
     def about(items: str) -> str | None:
-        return cook.main_protein(frozenset(items.split(", ")))
+        return main_protein(frozenset(items.split(", ")), cook.foods, cook.roles, cook.table)
 
     assert about("tofu, egg, rice") == "tofu"
     assert about("egg, onion") == "egg"

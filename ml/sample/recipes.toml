@@ -1,0 +1,165 @@
+# Forty weeknight meals, written for this repo, so that the tests and anyone without the
+# downloads have something to count. They come in four kinds of ten, because a protein and a
+# style need ten meals between them before they're suggested together.
+#
+# They only show that the counting works. Forty meals can't say what goes with what.
+
+["Soy-garlic tofu with broccoli"]
+minutes = 30
+ingredients = ["extra firm tofu", "low sodium soy sauce", "minced garlic", "grated ginger", "broccoli florets", "rice", "toasted sesame oil"]
+
+["Crispy tofu and broccoli bowls"]
+minutes = 40
+ingredients = ["tofu", "soy sauce", "garlic", "ginger", "broccoli", "basmati rice", "cornstarch", "scallions"]
+
+["Tofu noodles with cabbage"]
+minutes = 25
+ingredients = ["tofu", "soy sauce", "garlic", "ginger", "shredded cabbage", "egg noodles", "red pepper flakes"]
+
+["Sticky honey tofu"]
+minutes = 35
+ingredients = ["extra firm tofu", "soy sauce", "garlic", "ginger", "honey", "broccoli", "rice", "sesame seeds"]
+
+["Tofu, cabbage and carrot stir-fry"]
+minutes = 25
+ingredients = ["tofu", "soy sauce", "garlic cloves", "fresh ginger", "cabbage", "carrots", "rice"]
+
+["Late-night garlic tofu"]
+minutes = 20
+ingredients = ["tofu", "soy sauce", "garlic", "ginger", "broccoli", "egg noodles", "sesame oil"]
+
+["Tofu fried rice"]
+minutes = 25
+ingredients = ["firm tofu", "soy sauce", "garlic", "ginger", "eggs", "frozen peas", "cooked rice", "scallions"]
+
+["Ginger tofu with green cabbage"]
+minutes = 30
+ingredients = ["tofu", "soy sauce", "garlic", "ginger", "green cabbage", "rice", "rice vinegar"]
+
+["Broccoli and tofu in a hurry"]
+minutes = 15
+ingredients = ["tofu", "soy sauce", "garlic", "ginger", "broccoli", "carrots", "rice", "cornstarch"]
+
+["Saucy tofu and cabbage noodles"]
+minutes = 30
+ingredients = ["tofu", "soy sauce", "garlic", "ginger", "cabbage", "egg noodles", "brown sugar", "sesame oil"]
+
+["Weeknight chicken masala"]
+minutes = 45
+ingredients = ["boneless chicken thighs", "onion", "diced tomatoes", "garlic", "ginger", "garam masala", "turmeric", "baby spinach", "basmati rice"]
+
+["Chicken and pea curry"]
+minutes = 40
+ingredients = ["chicken thighs", "onions", "tomatoes", "garlic", "ginger", "garam masala", "turmeric", "frozen peas", "rice", "fresh cilantro"]
+
+["Spinach chicken with naan"]
+minutes = 50
+ingredients = ["chicken thighs", "onion", "tomatoes", "garlic", "ginger", "garam masala", "turmeric", "spinach", "naan"]
+
+["Chicken masala with cauliflower"]
+minutes = 45
+ingredients = ["chicken breast", "red onion", "canned tomatoes", "garlic", "ginger", "garam masala", "turmeric powder", "cauliflower florets", "rice", "ground cumin"]
+
+["Tomato chicken curry"]
+minutes = 55
+ingredients = ["chicken thighs", "onion", "tomatoes", "garlic", "ginger", "garam masala", "turmeric", "chili powder", "peas", "basmati rice"]
+
+["Leftover chicken masala wraps"]
+minutes = 20
+ingredients = ["chicken breast", "onion", "tomato paste", "garlic", "ginger", "garam masala", "turmeric", "spinach", "flour tortillas"]
+
+["Chicken keema with peas"]
+minutes = 35
+ingredients = ["ground chicken", "onion", "tomatoes", "garlic", "ginger", "garam masala", "turmeric", "green peas", "naan", "cilantro"]
+
+["Slow Sunday chicken masala"]
+minutes = 240
+ingredients = ["chicken thighs", "onions", "canned tomatoes", "garlic", "ginger", "garam masala", "turmeric", "ground coriander", "spinach", "rice"]
+
+["Chicken, spinach and tomato masala"]
+minutes = 40
+ingredients = ["boneless chicken breast", "onion", "diced tomatoes", "garlic", "ginger", "garam masala", "turmeric", "spinach", "rice", "ground cumin"]
+
+["Chicken and cauliflower curry"]
+minutes = 45
+ingredients = ["chicken thighs", "onion", "tomatoes", "garlic", "ginger", "garam masala", "turmeric", "cauliflower", "peas", "naan"]
+
+["Lemon-garlic cod with asparagus"]
+minutes = 25
+ingredients = ["cod fillets", "lemon juice", "garlic", "unsalted butter", "asparagus spears", "baby potatoes", "fresh parsley"]
+
+["Buttery salmon and green beans"]
+minutes = 25
+ingredients = ["salmon fillets", "lemon", "garlic", "butter", "green beans", "potatoes", "dill"]
+
+["Salmon and asparagus pasta"]
+minutes = 30
+ingredients = ["salmon", "lemon juice", "garlic", "butter", "asparagus", "spaghetti", "parmesan cheese"]
+
+["Tilapia in garlic butter"]
+minutes = 20
+ingredients = ["tilapia fillets", "lemon", "garlic", "butter", "green beans", "rice", "parsley"]
+
+["One-tray haddock and potatoes"]
+minutes = 45
+ingredients = ["haddock", "lemon", "garlic", "olive oil", "potatoes", "asparagus", "dried oregano"]
+
+["Lemon cod with peas"]
+minutes = 20
+ingredients = ["cod", "lemon juice", "garlic cloves", "butter", "frozen peas", "potatoes", "parsley"]
+
+["Salmon with lemony green beans"]
+minutes = 25
+ingredients = ["salmon fillets", "lemon zest", "garlic", "olive oil", "green beans", "potatoes", "thyme"]
+
+["Garlic butter fish and pasta"]
+minutes = 30
+ingredients = ["white fish", "lemon", "garlic", "butter", "asparagus", "pasta", "red pepper flakes"]
+
+["Pan-fried cod, beans and potatoes"]
+minutes = 35
+ingredients = ["cod fillets", "lemon", "garlic", "butter", "green beans", "potatoes"]
+
+["Salmon, asparagus and lemon rice"]
+minutes = 30
+ingredients = ["salmon", "lemon", "garlic", "butter", "asparagus", "rice", "dill"]
+
+["Scrambled eggs with peppers"]
+minutes = 15
+ingredients = ["large eggs", "onion", "red bell pepper", "sourdough bread", "butter"]
+
+["Mushroom eggs on toast"]
+minutes = 15
+ingredients = ["eggs", "onion", "sliced mushrooms", "bread", "butter", "thyme"]
+
+["Breakfast-for-dinner tacos"]
+minutes = 20
+ingredients = ["eggs", "onion", "bell pepper", "flour tortillas", "salsa", "cheddar cheese"]
+
+["Tomato and onion scramble"]
+minutes = 15
+ingredients = ["eggs", "red onion", "tomatoes", "turmeric", "bread", "cilantro"]
+
+["Pepper and mushroom scramble"]
+minutes = 20
+ingredients = ["eggs", "onion", "green bell pepper", "mushrooms", "bread"]
+
+["Eggs with scallions and mushrooms"]
+minutes = 10
+ingredients = ["eggs", "scallions", "mushrooms", "bread", "butter"]
+
+["Egg and pepper wraps"]
+minutes = 15
+ingredients = ["eggs", "onion", "bell pepper", "tortillas", "hot sauce"]
+
+["Cheesy tomato eggs"]
+minutes = 15
+ingredients = ["eggs", "onion", "cherry tomatoes", "cheddar cheese", "bread"]
+
+["Everything scramble"]
+minutes = 25
+ingredients = ["eggs", "onion", "bell pepper", "mushrooms", "tomatoes", "bread"]
+
+["Soft eggs with tomatoes"]
+minutes = 15
+ingredients = ["eggs", "green onions", "tomatoes", "bread", "butter"]
