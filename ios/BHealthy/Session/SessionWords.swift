@@ -127,6 +127,18 @@ struct SessionWords {
         }
     }
 
+    /// Under a past session's name: "Fri, Mar 19, 54 min", then the gym when it isn't
+    /// the plan's default.
+    func pastLine(_ session: LiveSession) -> String {
+        [
+            session.day.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()),
+            session.minutes.map { "\($0) min" },
+            session.gym == program.defaultGym?.id ? nil : gymName(session.gym),
+        ]
+        .compactMap { $0 }
+        .joined(separator: ", ")
+    }
+
     // MARK: The lift's card
 
     /// "Set 2 of 3": the lift's next set.

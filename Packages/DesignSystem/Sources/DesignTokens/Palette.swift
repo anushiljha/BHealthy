@@ -12,6 +12,9 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case control
     case field
     case fieldTyping
+    /// A switch's track straight on the page, and on a sky.
+    case switchTrack
+    case switchTrackOnSky
     case track
     case tickMajor
     case tickMinor
@@ -29,6 +32,8 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case climbTile
     case climbHill
     case climbInk
+    /// The gain on a lift tile's landing, over `climbHill`.
+    case climbGain
     case nudgeTile
     case weightTile
     case weightHill
@@ -60,6 +65,8 @@ public enum ColorToken: String, Sendable, CaseIterable {
     case pin
     case paw
     case pawEmpty
+    /// The count on a paw print.
+    case onPaw
 
     public func value(in appearance: Appearance) -> RGBA {
         let (light, dark) = pair
@@ -72,6 +79,8 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .surface: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0x302D29))
         case .control: (RGBA(hex: 0xFFFFFF), RGBA(hex: 0x36322E))
         case .field: (RGBA(hex: 0xEEF0F3), RGBA(hex: 0x423D38))
+        case .switchTrack: (RGBA(hex: 0xE1E5EA), RGBA(hex: 0x423D38))
+        case .switchTrackOnSky: (RGBA(hex: 0xFFFFFF, alpha: 0.42), RGBA(hex: 0x000000, alpha: 0.24))
         case .fieldTyping: (RGBA(hex: 0xE4F0DA), RGBA(hex: 0x3E4A2C))
         case .track: (RGBA(hex: 0xCBD1D8), RGBA(hex: 0x544D46))
         case .tickMajor: (RGBA(hex: 0xA3A9B1), RGBA(hex: 0x857D72))
@@ -90,6 +99,7 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .climbTile: (RGBA(hex: 0xDDF3C8), RGBA(hex: 0x35452A))
         case .climbHill: (RGBA(hex: 0xA5DA78), RGBA(hex: 0x5A7F35))
         case .climbInk: (RGBA(hex: 0x2F6114), RGBA(hex: 0xC9F285))
+        case .climbGain: (RGBA(hex: 0x2F6114), RGBA(hex: 0xFFFFFF))
         case .nudgeTile: (RGBA(hex: 0xFFDFBF), RGBA(hex: 0x5C3F2A))
         case .weightTile: (RGBA(hex: 0xCDECF6), RGBA(hex: 0x23474F))
         case .weightHill: (RGBA(hex: 0x93D0E4), RGBA(hex: 0x35697A))
@@ -117,6 +127,7 @@ public enum ColorToken: String, Sendable, CaseIterable {
         case .pin: (RGBA(hex: 0xE8603C), RGBA(hex: 0xE8603C))
         case .paw: (RGBA(hex: 0xE07A2C), RGBA(hex: 0xFFAD66))
         case .pawEmpty: (RGBA(hex: 0xD5D9DF), RGBA(hex: 0x544D46))
+        case .onPaw: (RGBA(hex: 0x2B1206), RGBA(hex: 0x2B1206))
         }
     }
 }

@@ -18,8 +18,37 @@ public struct ExerciseRow: Sendable, Equatable {
 
     /// The working weight, or nil before the first session. A picked week, such
     /// as a lighter one, only shows when there's nothing else.
-    public var weight: Double? {
-        (history.climb.last ?? history.entries.last)?.weight
+    public var weight: Double? { latest?.weight }
+
+    /// The session its tile shows.
+    public var latest: ExerciseHistory.Entry? {
+        history.climb.last ?? history.entries.last
+    }
+
+    /// How far it has come, for the landing of its tile. Nil with nothing gained:
+    /// not done twice yet, or eased back to where it began or below.
+    public var gain: Gain? {
+        if history.isUnloaded {
+            return history.countGain.flatMap { $0 > 0 ? .count($0) : nil }
+        }
+        return history.gain.flatMap { $0 > RulesEngine.weightTolerance ? .weight($0) : nil }
+    }
+
+    public enum Gain: Sendable, Equatable {
+        /// Pounds more, or pounds less help on an assist machine.
+        case weight(Double)
+        /// More of what its target counts, for a lift with no weight.
+        case count(Int)
+    }
+
+    /// The steps of its tile: one for each time it went up. 0 is level ground,
+    /// so a lift that eased back below where it began never shows a loss.
+    public var steps: Int {
+        switch gain {
+        case nil: 0
+        case .weight: history.stepsUp
+        case .count: history.countStepsUp
+        }
     }
 }
 
@@ -102,6 +131,16 @@ public struct SessionSummary: Sendable, Equatable {
     public let minutes: Int
     public let sets: Int
     public let failedSets: Int
+    /// The workout's blocks, in order.
+    public let blocks: [Block]
+
+    /// What became of a block.
+    public enum Block: Sendable, Equatable {
+        /// `lift` is the first of its lifts you did, by its place in the workout
+        /// from 0, which also says which plant it grew.
+        case trained(lift: Int)
+        case skipped
+    }
 }
 
 extension Program {
@@ -116,7 +155,22 @@ extension Program {
             gym: isDefaultGym ? nil : gym(gymID)?.name ?? gymID,
             minutes: minutes,
             sets: session.loggedSetCount,
-            failedSets: session.failedSetCount
+            failedSets: session.failedSetCount,
+            blocks: session.blocks
         )
+    }
+}
+
+extension LoggedSession {
+    /// Each block in the workout's order, trained once any of its lifts has a set.
+    var blocks: [SessionSummary.Block] {
+        var blocks: [(number: Int, firstDone: Int?)] = []
+        for (lift, logged) in exercises.enumerated() {
+            if blocks.last?.number != logged.block { blocks.append((logged.block, nil)) }
+            if !logged.sets.isEmpty, blocks[blocks.count - 1].firstDone == nil {
+                blocks[blocks.count - 1].firstDone = lift
+            }
+        }
+        return blocks.map { $0.firstDone.map { .trained(lift: $0) } ?? .skipped }
     }
 }

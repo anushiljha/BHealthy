@@ -23,8 +23,7 @@ come: **the plate, dumbbell or pin stands at the top of the steps it has climbed
   went down. They lead to a landing at the right, where the weight stands. Four steps
   reach the full height; after that the treads get narrower, and stop at ten.
 - **The gain** on the landing, such as "+45 lb", or "25 lb less" on an assist
-  machine. It is `climbInk` in light mode and white in dark, where `climbInk` is only
-  3.7 : 1 on the steps.
+  machine. Its color is `climbGain`, since `climbInk` isn't readable on the steps.
 
 | The lift | Its tile |
 | --- | --- |

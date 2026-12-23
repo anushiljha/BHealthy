@@ -22,16 +22,61 @@ public struct TrainSnapshot: Sendable {
     public let droppedExercises: [Exercise]
 }
 
+/// A finished session opened again, to look over or fix, with what it was logged
+/// by, all from the same moment.
+public struct ReopenedSession: Sendable {
+    public let live: LiveSession
+    /// The plan it ran under, which a later one may have changed.
+    public let program: Program
+    /// Every session before it, oldest first: what its weights were suggested from.
+    public let earlier: [LoggedSession]
+    /// Your weight steps at its gym.
+    public let weightSteps: [String: Double]
+}
+
 extension StoredSession {
     /// How long it ran, in whole minutes and at least one. Nil while it's open.
-    public var minutes: Int? {
-        finishedAt.map { max(1, Int(($0.timeIntervalSince(startedAt) / 60).rounded())) }
+    public var minutes: Int? { Self.minutes(from: startedAt, to: finishedAt) }
+
+    static func minutes(from start: Date, to finish: Date?) -> Int? {
+        finish.map { max(1, Int(($0.timeIntervalSince(start) / 60).rounded())) }
     }
+}
+
+extension LiveSession {
+    /// How long it ran, as `StoredSession` counts it.
+    public var minutes: Int? { StoredSession.minutes(from: startedAt, to: finishedAt) }
 }
 
 extension AppDatabase {
     /// How many days a session can be put back after it's deleted.
     public static let daysKeptAfterDeleting = 30
+
+    /// Opens a finished session. One that's open, deleted or gone isn't found.
+    public func reopenSession(_ id: Int64) async throws -> ReopenedSession {
+        try await writer.read { db in
+            let finished = try Self.finishedSessions(db)
+            guard let index = finished.firstIndex(where: { $0.id == id }) else { throw SessionError.notFound }
+            let live = try Self.liveSession(db, id: id)
+            return ReopenedSession(
+                live: live,
+                program: try Self.program(db, version: live.planVersionID),
+                earlier: finished[..<index].map(\.logged),
+                weightSteps: try Self.weightSteps(db)[live.gym] ?? [:]
+            )
+        }
+    }
+
+    /// The plan as a version of it was imported.
+    private static func program(_ db: Database, version: Int64) throws -> Program {
+        let document = try String.fetchOne(
+            db, sql: "SELECT document FROM plan_version WHERE id = ?", arguments: [version]
+        )
+        guard let document else {
+            throw DatabaseError(message: "Plan version \(version) isn't there.")
+        }
+        return try Program.decode(from: Data(document.utf8))
+    }
 
     public func trainSnapshot() async throws -> TrainSnapshot {
         try await writer.read { db in
@@ -54,13 +99,7 @@ extension AppDatabase {
             var programs: [Int64: Program] = [:]
             func program(_ version: Int64) throws -> Program {
                 if let program = programs[version] { return program }
-                let document = try String.fetchOne(
-                    db, sql: "SELECT document FROM plan_version WHERE id = ?", arguments: [version]
-                )
-                guard let document else {
-                    throw DatabaseError(message: "Plan version \(version) isn't there.")
-                }
-                let program = try Program.decode(from: Data(document.utf8))
+                let program = try Self.program(db, version: version)
                 programs[version] = program
                 return program
             }

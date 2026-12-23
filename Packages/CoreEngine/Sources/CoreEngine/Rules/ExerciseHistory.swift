@@ -61,6 +61,19 @@ public struct ExerciseHistory: Sendable, Equatable {
         climb.count { stronger($0.weightChange ?? 0) > RulesEngine.weightTolerance }
     }
 
+    /// How many more reps, or seconds, meters or steps, the latest ordinary
+    /// session's final set has than the first's. Nil until there are two.
+    public var countGain: Int? {
+        let climb = self.climb
+        guard climb.count > 1, let first = climb.first, let last = climb.last else { return nil }
+        return last.finalCount - first.finalCount
+    }
+
+    /// How many times the final set's count went up.
+    public var countStepsUp: Int {
+        climb.count { ($0.finalChange ?? 0) > 0 }
+    }
+
     /// Whether every weight is 0, as on push-ups with nothing added. The climb
     /// is then in the counts, not the weight.
     public var isUnloaded: Bool {

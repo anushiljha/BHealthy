@@ -94,6 +94,7 @@ func logged(
     _ target: Target,
     planned: IntRange = IntRange(3),
     with loadedWith: Exercise.LoadedWith? = nil,
+    block: Int = 0,
     _ sets: [(Double, Int)]
 ) -> LoggedExercise {
     LoggedExercise(
@@ -101,6 +102,7 @@ func logged(
         target: target,
         plannedSets: planned,
         loadedWith: loadedWith,
+        block: block,
         sets: sets.map { LoggedSet(weight: $0.0, count: $0.1) }
     )
 }

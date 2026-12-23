@@ -4,10 +4,10 @@ import DesignTokens
 import SwiftUI
 
 /// What a weight is drawn as, which also says what its number counts.
-enum WeightDrawing {
+nonisolated enum WeightDrawing {
     case plate, dumbbell, pin
 
-    init(_ slot: SessionSlot) {
+    @MainActor init(_ slot: SessionSlot) {
         self.init(slot.exercise, loadedWith: slot.live.loadedWith)
     }
 
@@ -334,12 +334,26 @@ struct LoadDrawing: View {
                 context.fill(paw, with: .color(.paw))
             }
         } else {
-            switch WeightDrawing(exercise, loadedWith: loadedWith) {
+            WeightPicture(drawing: WeightDrawing(exercise, loadedWith: loadedWith), size: size)
+        }
+    }
+}
+
+/// A plate, a dumbbell or a pin in its stack, `size` across and without its number.
+struct WeightPicture: View {
+    let drawing: WeightDrawing
+    let size: Double
+
+    var body: some View {
+        Group {
+            switch drawing {
             case .plate: WeightFace(isDumbbell: false)
             case .dumbbell: WeightFace(isDumbbell: true)
             case .pin: stack
             }
         }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 
     /// The plate the pin is in, wider than its neighbors, with what it leaves on the
@@ -393,18 +407,47 @@ private struct WeightFace: View {
     }
 
     private static func dumbbell(_ context: GraphicsContext) {
-        let outer = hexagon([(34, 9), (86, 9), (113, 60), (86, 111), (34, 111), (7, 60)])
+        let outer = Path(corners: WeightOutline.dumbbell)
         context.fill(outer, with: .color(.iron))
         context.stroke(outer, with: .color(.iron), style: StrokeStyle(lineWidth: 12, lineJoin: .round))
-        let inner = hexagon([(37, 15), (83, 15), (106, 60), (83, 105), (37, 105), (14, 60)])
+        let inner = Path(corners: [(37, 15), (83, 15), (106, 60), (83, 105), (37, 105), (14, 60)])
         context.stroke(inner, with: .color(.onIron.opacity(0.2)), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
     }
+}
 
-    private static func hexagon(_ points: [(Double, Double)]) -> Path {
-        var path = Path()
-        path.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
-        path.closeSubpath()
-        return path
+nonisolated private extension Path {
+    /// A closed shape with straight sides.
+    init(corners: [(Double, Double)]) {
+        self.init()
+        addLines(corners.map { CGPoint(x: $0.0, y: $0.1) })
+        closeSubpath()
+    }
+}
+
+/// The edge of a plate, a dumbbell or the pinned weight, for a lift not done yet.
+nonisolated struct WeightOutline: Shape {
+    let drawing: WeightDrawing
+
+    /// The end of a dumbbell, on a canvas 120 across.
+    static let dumbbell: [(Double, Double)] = [(34, 9), (86, 9), (113, 60), (86, 111), (34, 111), (7, 60)]
+
+    func path(in rect: CGRect) -> Path {
+        switch drawing {
+        case .plate:
+            return Path(ellipseIn: rect)
+        case .dumbbell:
+            return Path(corners: Self.dumbbell)
+                .applying(CGAffineTransform(scaleX: rect.width / 120, y: rect.height / 120))
+        case .pin:
+            let unit = rect.width / Sizes.wheel
+            let size = CGSize(width: Sizes.stackPinned * unit, height: (Sizes.wheelRow - Space.xs) * unit)
+            return Path(
+                roundedRect: CGRect(
+                    x: rect.midX - size.width / 2, y: rect.midY - size.height / 2, width: size.width, height: size.height
+                ),
+                cornerRadius: Radius.field * unit
+            )
+        }
     }
 }
 

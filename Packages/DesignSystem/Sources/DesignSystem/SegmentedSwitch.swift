@@ -7,13 +7,15 @@ import SwiftUI
 /// switch is the first; Train's Exercises and Sessions switch is drawn the same.
 ///
 /// The pill moves the moment it's tapped, then `onSelect` reports the pick;
-/// a new `selection` from outside moves it too.
+/// a new `selection` from outside moves it too. `track` is for a switch that
+/// isn't on a card: straight on the page, or on the sky.
 public struct SegmentedSwitch<Option: Hashable>: View {
     private let selection: Option
     private let options: [Option]
     private let title: (Option) -> String
     private let onSelect: (Option) -> Void
     private let accessibilityName: String
+    private let track: Color
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var pill
@@ -24,6 +26,7 @@ public struct SegmentedSwitch<Option: Hashable>: View {
         selection: Option,
         options: [Option],
         title: @escaping (Option) -> String,
+        track: Color = .field,
         onSelect: @escaping (Option) -> Void
     ) {
         self.selection = selection
@@ -31,6 +34,7 @@ public struct SegmentedSwitch<Option: Hashable>: View {
         self.title = title
         self.onSelect = onSelect
         self.accessibilityName = accessibilityName
+        self.track = track
         _shown = State(initialValue: selection)
     }
 
@@ -66,7 +70,7 @@ public struct SegmentedSwitch<Option: Hashable>: View {
         }
         .padding(Sizes.switchInset)
         .frame(height: Sizes.switchHeight)
-        .background(.field, in: Capsule())
+        .background(track, in: Capsule())
         .onChange(of: selection) { _, newSelection in
             withAnimation(Motion.allowed(Motion.snappy, reduceMotion: reduceMotion)) {
                 shown = newSelection

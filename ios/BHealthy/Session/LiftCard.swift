@@ -168,8 +168,16 @@ struct LiftCard: View {
             WordButton("Remove the drop", color: .inkSoft) { store.removeOpenDrop() }
                 .frame(maxWidth: .infinity)
         } else if store.mode == .changing {
-            WordButton("Remove set", color: .warn) { Task { await flow.removeSet() } }
-                .frame(maxWidth: .infinity)
+            if store.canRemoveSet {
+                WordButton("Remove set", color: .warn) { Task { await flow.removeSet() } }
+                    .frame(maxWidth: .infinity)
+            } else {
+                Text("It's the only set. To remove it, delete the session.")
+                    .typeStyle(TypeScale.footnote)
+                    .foregroundStyle(.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: Sizes.touch)
+            }
         }
     }
 }

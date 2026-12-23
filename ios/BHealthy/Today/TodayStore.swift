@@ -79,11 +79,13 @@ final class TodayStore {
         snapshot?.finished.last { $0.logged.counts }
     }
 
-    /// How long today's finished session ran, in whole minutes.
-    var minutesToday: Int? {
-        guard let last = lastSession, last.logged.day == today else { return nil }
-        return last.minutes
+    /// Today's finished session, once there is one.
+    var finishedToday: StoredSession? {
+        lastSession.flatMap { $0.logged.day == today ? $0 : nil }
     }
+
+    /// How long it ran, in whole minutes.
+    var minutesToday: Int? { finishedToday?.minutes }
 
     // MARK: Choices
 

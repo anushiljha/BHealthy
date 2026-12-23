@@ -82,6 +82,24 @@ struct ExerciseHistoryTests {
         #expect(try !planks(10).isUnloaded)
     }
 
+    @Test func aLiftWithoutWeightClimbsInItsFinalSet() throws {
+        let engine = try TestPlan.engine()
+        let target = Target(.reps, IntRange(8, 15))
+        let sessions = [[10, 8], [10, 10], [12, 9], [12, 9], [12, 12]].enumerated().map { index, counts in
+            session(day(2026, 10, 5).adding(days: 7 * index), exercises: [
+                logged("plank", target, counts.map { (0, $0) }),
+            ])
+        }
+        let history = engine.exerciseHistory(
+            for: try engine.exerciseNamed("plank"), target: target, step: 5, history: sessions
+        )
+        #expect(history.countGain == 4)
+        // 8, 10, 9, 9, 12: up twice.
+        #expect(history.countStepsUp == 2)
+        #expect(history.stepsUp == 0)
+        #expect(try squats(weekly([[(100, 8)]])).countGain == nil)
+    }
+
     // MARK: What counts
 
     @Test func aPickedWeekShowsButNeverMovesTheClimb() throws {

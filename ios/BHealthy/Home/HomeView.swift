@@ -15,6 +15,7 @@ struct HomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @State private var session: SessionStore?
+    @State private var history: HistoryLink?
     @State private var isLoggingWeight = false
     @State private var isVisible = false
     /// What the scene shows, which stays a moment behind a new lift so the cat
@@ -38,6 +39,17 @@ struct HomeView: View {
     }
 
     var body: some View {
+        NavigationStack {
+            home
+                .toolbarVisibility(.hidden, for: .navigationBar)
+                .navigationDestination(item: $history) { link in
+                    HistoryView(link)
+                }
+        }
+    }
+
+    @ViewBuilder
+    private var home: some View {
         // Nothing is drawn before the first read, so the week never flashes empty.
         if store.snapshot == nil, store.problem == nil {
             Color.sheet.ignoresSafeArea()
@@ -119,7 +131,8 @@ struct HomeView: View {
                 trySample: { Task { await plans.checkSample() } },
                 restoreBackup: { copies.isSettingUp = true },
                 setLighter: { pick in Task { await store.setPickedWeek(pick) } },
-                logWeight: { isLoggingWeight = true }
+                logWeight: { isLoggingWeight = true },
+                openHistory: { history = $0 }
             )
             if let problem = store.problem {
                 Text(problem)

@@ -72,7 +72,9 @@ struct LiftMenu: View {
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                if let loadedWith = slot.live.loadedWith, slot.exercise.load == .total, loadedWith != .dumbbell {
+                // Switching is kept for the gym from now on, so it isn't offered on a past session.
+                if let loadedWith = slot.live.loadedWith, slot.exercise.load == .total, loadedWith != .dumbbell,
+                   !store.isPast {
                     control("Loads with") {
                         SegmentedSwitch(
                             "Loads with", selection: loadedWith, options: [.plates, .pin],
@@ -137,7 +139,7 @@ struct LiftMenu: View {
                 }
             }
             MenuRow("History", opensMore: true) { pages = [.history] }
-            if store.live.loggedSetCount > 0 {
+            if store.live.loggedSetCount > 0, !store.isPast {
                 MenuRow("Finish workout") { isAskingToFinish = true }
             }
         }

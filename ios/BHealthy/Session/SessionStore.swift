@@ -199,11 +199,21 @@ final class SessionStore: Identifiable {
         self.selected = SetPosition(block: 0, slot: 0, set: 1)
 
         rebuildSlots()
+        guard !isPast else { return }
         openNext(after: lastLogged)
         if let lastLogged { startRest(after: lastLogged) }
     }
 
     // MARK: Reading the session
+
+    /// Whether it's a finished session, opened again from the Train tab. Nothing
+    /// comes next in one: its sets are only there to look over and fix.
+    var isPast: Bool { live.finishedAt != nil }
+
+    /// The workout's blocks, each with its lifts.
+    var blocks: [[SessionSlot]] {
+        Dictionary(grouping: slots, by: \.live.block).sorted { $0.key < $1.key }.map(\.value)
+    }
 
     func slot(_ position: SetPosition) -> SessionSlot? {
         slots.first { $0.live.block == position.block && $0.live.slot == position.slot }
@@ -243,6 +253,7 @@ final class SessionStore: Identifiable {
     /// The lift you're at: the one whose next set is open, else the one that comes
     /// next. Nil once nothing is left.
     var here: SessionSlot? {
+        guard !isPast else { return nil }
         if let open = slot(selected), !isLogged(selected), !open.live.lift.isFinished, !open.live.isPutOff {
             return open
         }
@@ -517,6 +528,10 @@ final class SessionStore: Identifiable {
         guard mode != .logging else { return true }
         let paused = self.paused
         self.paused = nil
+        guard !isPast else {
+            mode = .logging
+            return false
+        }
         if let paused, let slot = slots.first(where: { $0.number == paused.lift }), !slot.live.lift.isFinished {
             if paused.draft == paused.opened {
                 open(slot)
@@ -705,7 +720,7 @@ final class SessionStore: Identifiable {
             await write {
                 try await $0.logSet(
                     inSlot: slot.live.id, weight: draft.weight, count: draft.count, drops: draft.drops,
-                    replacingSkipped: true, at: .now
+                    replacingSkipped: true, at: live.finishedAt ?? .now
                 )
             }
             if problem == nil { Haptics.play(.setLogged) }
@@ -713,13 +728,17 @@ final class SessionStore: Identifiable {
         return problem == nil
     }
 
+    /// A finished session keeps its only set: without it, it's the session that goes.
+    var canRemoveSet: Bool { !isPast || live.loggedSetCount > 1 }
+
     /// Removes the set being changed, logged by mistake. Returns whether it's gone.
     func removeOpenSet() async -> Bool {
-        guard mode == .changing, let set = loggedSet(selected) else { return false }
+        guard mode == .changing, canRemoveSet, let set = loggedSet(selected) else { return false }
         let wasLast = lastLogged == selected
         await write { try await $0.removeSet(set.id) }
         guard problem == nil else { return false }
-        if wasLast { endRest() }
+        // A rest may be running in another session, so a past one leaves it be.
+        if wasLast, !isPast { endRest() }
         return true
     }
 

@@ -232,6 +232,11 @@ struct YouView: View {
                 linkRow("Exercise history", icon: .train)
             }
             NavigationLink {
+                TrainGallery()
+            } label: {
+                linkRow("Train tab", icon: .train)
+            }
+            NavigationLink {
                 HomeMomentsGallery()
             } label: {
                 linkRow("Home's moments", icon: .home)

@@ -25,6 +25,7 @@ steps, not outlines.
 | `surface` | Sheets, cards | `#FFFFFF` | `#302D29` |
 | `control` | The pill of a switch | `#FFFFFF` | `#36322E` |
 | `field` | Fills inside a surface: a switch's track, a held key of the number pad, ring tracks | `#EEF0F3` | `#423D38` |
+| `switchTrack`, `switchTrackOnSky` | Under Train's switch, which isn't on a card: on `page`, and on the trail's sky | `#E1E5EA`, white at 42% | `#423D38`, black at 24% |
 | `fieldTyping` | Behind a number while it is typed | `#E4F0DA` | `#3E4A2C` |
 | `track` | The preview braid's ribbon and empty medallion rings | `#CBD1D8` | `#544D46` |
 | `tickMajor` | Ruler ticks that carry a label | `#A3A9B1` | `#857D72` |
@@ -43,6 +44,7 @@ steps, not outlines.
 | `climbTile` | A climbing lift | `#DDF3C8` | `#35452A` |
 | `climbHill` | Under its staircase | `#A5DA78` | `#5A7F35` |
 | `climbInk` | Its gain, such as "+7.5 lb" | `#2F6114` | `#C9F285` |
+| `climbGain` | The same on a Train tile's landing, over `climbHill` | `#2F6114` | `#FFFFFF` |
 | `nudgeTile` | A stalled lift | `#FFDFBF` | `#5C3F2A` |
 | `weightTile` | Body weight | `#CDECF6` | `#23474F` |
 | `weightHill` | Under its line | `#93D0E4` | `#35697A` |
@@ -82,7 +84,8 @@ Flowers are coral `#FF7A59` or white with a `#FFC93C` heart; a comeback's is gol
 
 ### The live session's islands
 
-On Home's sunset, or its night in dark mode.
+On Home's sunset, or its night in dark mode. The Train tab's trail of past sessions
+uses the same islands on Home's morning.
 
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
@@ -99,6 +102,7 @@ On Home's sunset, or its night in dark mode.
 | `ironSoft`, `onIronSoft` | The weights left on the stack; their numbers | `#A9AEB8`, `#0B0B0C` | `#3F3A35`, `#FFFFFF` |
 | `pin` | The pin | `#E8603C` | `#E8603C` |
 | `paw`, `pawEmpty` | Reps done, and to go | `#E07A2C`, `#D5D9DF` | `#FFAD66`, `#544D46` |
+| `onPaw` | The count on a paw print, on a Train tile | `#2B1206` | `#2B1206` |
 
 The sun is the sunset's in light mode and the moon's color in dark mode. `sunRing`
 is about 2.5 : 1 on it, which is allowed because the time inside says the same thing;
@@ -241,6 +245,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.ruler` | 48 high | Body weight's ruler: 12 pt per step; marker 3 × 24 |
 | `size.rulerStep`, `size.rulerTick*` | 12 per step; ticks 24 high with a label, 12 between, 2 wide | The marker (`size.rulerMarkerWidth`, 3) is as tall as a labelled tick |
 | `size.switchHeight` | 44 high, pill inset 4 | A `field` track and a `control` pill that glides: the gym switch, and Train's Exercises and Sessions switch |
+| `size.trainSwitch` | 220 wide | Train's switch, beside the tab's name |
 | `size.unitSwitch` | 112 wide | The same switch between lb and kg, beside the goal weight |
 | `size.previewRow`, `size.previewMedallion`, `size.previewRibbon` | 44 a row, 32, 5 | Today's preview braid: a row per superset, its medallion ringed 3 pt, and the ribbon through them |
 | `size.buttonMedallion` | 40, or 36 in a small button | Ring 3 pt wide |
@@ -250,6 +255,8 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.detailButton` | 64 | A main or secondary button with a second line |
 | `size.listIsle`, `size.listRow`, `size.listCat` | 112 wide, 104 high, 42 | The whole-workout list: an island, the least its row takes, and the cat on it |
 | `size.listChoice` | 100 | The least width of a choice under a lift, where they don't fit on one line |
+| `size.liftTile`, `size.liftTileLoad` | 136 at least, 60 | A lift on the Train tab, and the weight on its stairs. `ClimbTile` works out the stairs |
+| `size.trailIsle`, `size.trailRow`, `size.trailCat` | 124 wide, 112 high, 44 | The Train tab's trail: a past session's island, the least its row takes, and the cat on the newest. `Trail` says where the islands and their dots go |
 | `size.trailDot`, `size.trailGap` | 4, 9 | The trail's dots, and how far apart they are |
 | `size.stageIsle`, `size.stageCat` | 270, 92 | The one island over the card, and the cat on it |
 | `size.stage`, `size.stageShortest` | 250, 104 | The room above the card; under 250 the island shrinks with it |

@@ -12,12 +12,15 @@ public struct Climb: Sendable, Equatable {
     }
 
     public let exercise: String
-    /// The window's ordinary sessions at today's target, oldest first.
+    /// The target it was last done at, which its history opens at.
+    public let target: Target
+    /// The window's ordinary sessions at that target, oldest first.
     public let points: [Point]
 
-    public init(exercise: String, points: [Point]) {
+    public init(exercise: String, target: Target, points: [Point]) {
         precondition(points.count > 1, "A climb needs somewhere to start and somewhere to be.")
         self.exercise = exercise
+        self.target = target
         self.points = points
     }
 
@@ -57,7 +60,7 @@ extension RulesEngine {
     ) -> [Climb] {
         let ranked = recentLifts(history: history, today: today).compactMap { lift -> (Climb, Double, Int)? in
             guard lift.entries.count > 1 else { return nil }
-            let climb = Climb(exercise: lift.exercise.id, points: lift.entries.map {
+            let climb = Climb(exercise: lift.exercise.id, target: lift.target, points: lift.entries.map {
                 Climb.Point(day: $0.day, weight: Weights.working($0.entry.sets))
             })
             let gain = lift.exercise.load == .assistance ? -climb.change : climb.change
@@ -128,6 +131,8 @@ extension RulesEngine {
 
     private struct RecentLift {
         let exercise: Exercise
+        /// The one it was last done at.
+        let target: Target
         let entries: [(day: Day, entry: LoggedExercise)]
         /// The last session's place in the history, which breaks ties.
         let lastDone: Int
@@ -149,6 +154,7 @@ extension RulesEngine {
             let loadedWith = last.entry.loadedWith ?? exercise.defaultLoadedWith
             return RecentLift(
                 exercise: exercise,
+                target: last.entry.target,
                 entries: done
                     .filter { $0.entry.target == last.entry.target && exercise.counts($0.entry, as: loadedWith) }
                     .map { ($0.day, $0.entry) },

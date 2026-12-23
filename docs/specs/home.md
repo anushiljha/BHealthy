@@ -117,8 +117,7 @@ machine, less help is the climb.
 
 Each tile has the name, the change ("+7.5 lb"), "since Nov 2", and the history
 screen's staircase with a flag on today's step. Tapping it opens that lift's
-history, from the slice that builds that screen on. A single lift takes the full
-width.
+history at the target it was last done at. A single lift takes the full width.
 
 ### Could use a nudge
 
