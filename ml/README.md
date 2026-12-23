@@ -6,7 +6,8 @@ small file for the phone. What it does and why is in
 [the food data spec](../docs/specs/food-data.md).
 
 Built so far: the pantry items, the matcher that turns an ingredient's name into one
-of them, and the pairings, which say what goes with what.
+of them, the pairings, which say what goes with what, and the ideas themselves. Next is
+the file for the phone.
 
 ## Setting up
 
@@ -30,7 +31,7 @@ names labeled by hand and lists the ones it got wrong.
 
 ## Trying the pairings
 
-These need the two recipe downloads. `meals/sources.toml` says where each one is and
+These need the downloads. `meals/sources.toml` says where each one is and
 what to name it. Put them in `data/`, which git ignores, or name another folder with
 `--data`.
 
@@ -42,6 +43,20 @@ python -m meals check-pairings
 The first lists what people cook with those foods, and what they rarely do. The second
 quizzes the pairings on meals they've never seen, next to simpler and fancier ways of
 choosing. Each takes about 20 seconds.
+
+## Trying the ideas
+
+```
+python -m meals ideas tofu eggs rice broccoli onions garlic "soy sauce"
+python -m meals ideas --pantry sample/pantry.txt --avoid tuna --show 20
+python -m meals check-ideas
+```
+
+The first two say what to eat with what's at home, and what one more thing would add.
+Herbs, spices, oil, butter and such are assumed. A food to avoid covers everything with
+that word in its name, so "beef" is beef broth too, and the list is printed so you can
+see what it missed: "fish" doesn't cover salmon. The last counts the ideas that a full
+kitchen, a normal week and half a kitchen give.
 
 ## What's here
 
@@ -58,13 +73,26 @@ choosing. Each takes about 20 seconds.
 | `meals/roles.toml` | Which foods can be a meal's protein, vegetable, base or flavor |
 | `meals/pairings.py` | Counting pairs, and how well two foods go together |
 | `meals/quiz.py` | Testing the pairings on meals kept aside |
+| `meals/styles.toml` | The 18 styles: what each needs, its swaps, its bases and how to cook it |
+| `meals/foods.toml` | A serving of each protein and base, and the USDA food behind its protein |
+| `meals/styles.py` | Reading those two, and refusing a style that names something it can't have |
+| `meals/ideas.py` | From a pantry to ideas, and the order they come in |
+| `meals/weeks.py` | How many ideas a kitchen gives |
 | `labels/` | The labeled names, and how they were drawn |
+| `sample/` | A made-up kitchen to try the ideas with |
 
 ## Adding a food
 
 Add a line to its shelf in `items.toml`, with other names only where the matcher
 doesn't get there by itself. Then run the tests: they fail if a name now means two
 things or if the scores drop.
+
+## Adding a style or a protein
+
+Add a card to `styles.toml` or `foods.toml`; the notes at the top of each say what goes
+in it. A protein's `usda` is the exact name in USDA's SR Legacy. The tests check that a
+style names no food in its how-to that it could be made without. Then look at what
+`ideas` makes of it: a protein and a style need ten real meals between them.
 
 ## What isn't here
 
