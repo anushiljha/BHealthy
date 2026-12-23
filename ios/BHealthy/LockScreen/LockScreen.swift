@@ -58,7 +58,8 @@ final class LockScreen {
 
     private func show(_ store: SessionStore, starts: Bool) async {
         let state = SessionActivity.ContentState(store)
-        // Going stale is what turns the countdown to Go: a closed app can't.
+        // Going stale turns 0:00 to Go, since a sleeping app can't. iOS marks nothing
+        // stale within two minutes of a change, so after a short rest Go comes late.
         let content = ActivityContent(state: state, staleDate: state.rest?.upperBound)
         let session = store.live.id
         if await update(session, to: content) {
