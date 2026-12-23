@@ -15,6 +15,8 @@ struct TodayView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var session: SessionStore?
     @State private var history: HistoryLink?
+    /// Today's finished session, opened to look over or fix.
+    @State private var pastSession: PastSessionLink?
 
     var body: some View {
         NavigationStack {
@@ -22,6 +24,9 @@ struct TodayView: View {
                 .toolbarVisibility(.hidden, for: .navigationBar)
                 .navigationDestination(item: $history) { link in
                     HistoryView(link)
+                }
+                .navigationDestination(item: $pastSession) { link in
+                    PastSessionView(link)
                 }
         }
         .fullScreenCover(item: $session, onDismiss: {
@@ -88,6 +93,9 @@ struct TodayView: View {
             },
             endPickedWeek: { Task { await store.endPickedWeek() } },
             openHistory: { history = $0 },
+            seeSession: store.finishedToday == nil ? nil : {
+                pastSession = store.finishedToday.map { PastSessionLink(id: $0.id) }
+            },
             backupReminder: BackupReminder.due(
                 lastBackup: backup.lastBackupAt.map { Day.on($0) },
                 firstSession: store.snapshot?.finished.first?.logged.day,

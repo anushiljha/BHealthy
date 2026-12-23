@@ -19,6 +19,8 @@ struct WorkoutCard: View {
     var endPickedWeek: () -> Void = {}
     /// An exercise's name was tapped.
     var openHistory: (HistoryLink) -> Void = { _ in }
+    /// Opens today's finished session. Nil leaves its button out.
+    var seeSession: (() -> Void)?
     /// Shown on the done card when a backup is overdue.
     var backupReminder: BackupReminder?
     var backUp: () -> Void = {}
@@ -164,6 +166,11 @@ struct WorkoutCard: View {
                     .accessibilityHint("Opens its history")
                 }
             }
+        }
+        if let seeSession {
+            Button("See today's session", action: seeSession)
+                .medallion(.secondary, .letter(words.letter(done.session.rotationWorkout)), trailing: .next)
+                .padding(.top, Space.m)
         }
         if let backupReminder {
             backupLine(words.backupLine(backupReminder), action: "Back up now", perform: backUp)

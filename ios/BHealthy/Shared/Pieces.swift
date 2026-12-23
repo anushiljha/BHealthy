@@ -32,26 +32,13 @@ extension View {
     }
 }
 
-/// Where the mascot will stand. Until the art exists, an empty circle, so
-/// each empty state already has its place for it.
-struct MascotSlot: View {
-    var size = Sizes.mascotSlot
-
-    var body: some View {
-        Circle()
-            .fill(.field)
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
-    }
-}
-
-/// The pairing every empty state uses: the mascot slot and a duotone icon.
+/// The pairing every empty state uses: the cat and a duotone icon.
 struct EmptyStateArt: View {
     let icon: Icon
 
     var body: some View {
         HStack(alignment: .bottom, spacing: Space.m) {
-            MascotSlot()
+            Mascot(pose: .waving, width: Sizes.mascotSlot)
             icon.image(.duotone)
                 .resizable()
                 .frame(width: Sizes.emptyStateIcon, height: Sizes.emptyStateIcon)

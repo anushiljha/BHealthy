@@ -48,6 +48,8 @@ public enum Sizes {
     /// A two-way switch, such as the gym switch, and the inset of its sliding pill.
     public static let switchHeight = 44.0
     public static let switchInset = 4.0
+    /// The width of Train's switch, beside the tab's name.
+    public static let trainSwitch = 220.0
     /// The width of a switch between two short units, lb and kg.
     public static let unitSwitch = 112.0
     /// The preview braid on Today: a row per superset, its medallion, and the
@@ -91,6 +93,15 @@ public enum Sizes {
     public static let listCat = 42.0
     /// The least width of a choice under a lift, such as "Change set 1".
     public static let listChoice = 100.0
+    /// The Train tab's lift tiles: the least a tile is high, and the weight standing
+    /// on its stairs.
+    public static let liftTile = 136.0
+    public static let liftTileLoad = 60.0
+    /// The Train tab's trail: a past session's island, the least its row takes, and
+    /// the cat on the newest one.
+    public static let trailIsle = 124.0
+    public static let trailRow = 112.0
+    public static let trailCat = 44.0
     /// The dots of the trail between islands, middle to middle.
     public static let trailDot = 4.0
     public static let trailGap = 9.0

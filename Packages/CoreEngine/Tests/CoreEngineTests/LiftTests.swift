@@ -27,6 +27,7 @@ struct LiftTests {
         #expect(climbs.map(\.exercise) == ["assisted-pull-up", "squat"])
         #expect(climbs[0].change == -15)
         #expect(climbs[1].since == start)
+        #expect(climbs[1].target == squatTarget)
         #expect(climbs[1].points.map(\.weight) == [100, 110])
         // At a 2.5 lb step the pulldown's 5 lb is two steps, a tie with squat,
         // and it was done last.

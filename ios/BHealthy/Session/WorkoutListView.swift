@@ -27,10 +27,6 @@ struct WorkoutListView: View {
     private var store: SessionStore { flow.store }
     private var setsDone: Int { store.live.loggedSetCount }
 
-    private var blocks: [[SessionSlot]] {
-        Dictionary(grouping: store.slots, by: \.live.block).sorted { $0.key < $1.key }.map(\.value)
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -40,7 +36,7 @@ struct WorkoutListView: View {
                     .padding(.vertical, Space.l)
             }
             .scrollIndicators(.hidden)
-            .mask { edgeFade }
+            .fadedEdges()
             footer
         }
         .foregroundStyle(.ink)
@@ -63,17 +59,6 @@ struct WorkoutListView: View {
             }
             .presentationDetents([.medium, .large])
             .presentationBackground(.surface)
-        }
-    }
-
-    /// Rows fade out under the header and over the button instead of being cut.
-    private var edgeFade: some View {
-        VStack(spacing: 0) {
-            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-                .frame(height: Space.s)
-            Rectangle()
-            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
-                .frame(height: Space.xl)
         }
     }
 
@@ -180,7 +165,7 @@ struct WorkoutListView: View {
 
     private var path: some View {
         VStack(alignment: .leading, spacing: 0) {
-            let blocks = self.blocks
+            let blocks = store.blocks
             if let warmup = store.warmup {
                 IsleRow(
                     patches: flow.run.patches, cat: here == .warmup ? catPose : nil,
@@ -191,7 +176,7 @@ struct WorkoutListView: View {
             }
             ForEach(blocks, id: \.first?.live.block) { slots in
                 IsleRow(
-                    patches: patches(of: slots),
+                    patches: slots.blockPatches,
                     cat: here == slots.first.map { Place.block($0.live.block) } ? catPose : nil,
                     isFirst: store.warmup == nil && slots.first?.number == 0,
                     isLast: slots.last?.number == store.slots.last?.number
@@ -234,18 +219,6 @@ struct WorkoutListView: View {
                 label
             }
             .buttonStyle(.plain)
-        }
-    }
-
-    /// The plants a block's lifts have grown, a row per lift.
-    private func patches(of slots: [SessionSlot]) -> [IsleView.Patch] {
-        let rows = FloatingIsle.rows(slots.map(\.live.plannedSets.high))
-        return zip(slots, rows).flatMap { slot, spots in
-            zip(spots, slot.live.sets).map { spot, set in
-                IsleView.Patch(
-                    id: slot.number * 100 + set.number, spot: spot, growth: .plant(.forLift(slot.number))
-                )
-            }
         }
     }
 
@@ -318,6 +291,38 @@ struct WorkoutListView: View {
     }
 }
 
+extension View {
+    /// Rows fade out under a header, and over a button if there is one, instead of
+    /// being cut. Without one they run on to the bottom of the screen.
+    func fadedEdges(overButton: Bool = true) -> some View {
+        mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                    .frame(height: Space.s)
+                Rectangle()
+                    .ignoresSafeArea(edges: overButton ? [] : .bottom)
+                if overButton {
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: Space.xl)
+                }
+            }
+        }
+    }
+}
+
+extension [SessionSlot] {
+    /// The plants a block's lifts have grown, a row per lift.
+    var blockPatches: [IsleView.Patch] {
+        zip(self, FloatingIsle.rows(map(\.live.plannedSets.high))).flatMap { slot, spots in
+            zip(spots, slot.live.sets).map { spot, set in
+                IsleView.Patch(
+                    id: slot.number * 100 + set.number, spot: spot, growth: .plant(.forLift(slot.number))
+                )
+            }
+        }
+    }
+}
+
 extension WarmupRun {
     /// The warm-up's island: a sprout for each move done, a stone for each passed
     /// over, and soil for the ones to go.
@@ -334,9 +339,9 @@ extension WarmupRun {
 
 /// An island on the trail with its lines beside it. At the accessibility text
 /// sizes the lines go under the island, for their full width.
-private struct IsleRow<Lines: View>: View {
+struct IsleRow<Lines: View>: View {
     let patches: [IsleView.Patch]
-    let cat: Mascot.Pose?
+    var cat: Mascot.Pose?
     let isFirst: Bool
     let isLast: Bool
     @ViewBuilder let lines: Lines
@@ -431,7 +436,7 @@ private struct RowLabel<Line: View>: View {
 }
 
 /// One lift: its name and how far it is, and its choices once it's tapped.
-private struct LiftRow: View {
+struct LiftRow: View {
     enum Choice: Hashable {
         case go, swap, skip, putBack
         case change(set: Int)
@@ -440,8 +445,10 @@ private struct LiftRow: View {
     let slot: SessionSlot
     let words: SessionWords
     let state: SessionLift.State
-    let canSwap: Bool
-    let isStarted: Bool
+    var canSwap = false
+    var isStarted = true
+    /// In a finished session, where a lift can't be gone to any more.
+    var isPast = false
     let isOpen: Bool
     let toggle: () -> Void
     let act: (Choice) -> Void
@@ -450,18 +457,32 @@ private struct LiftRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button(action: toggle) {
-                RowLabel(name: slot.exercise.name, isStruck: state == .skipped, isOpen: isOpen) { line }
+            if choices.isEmpty {
+                label
+                    .accessibilityElement(children: .combine)
+            } else {
+                Button(action: toggle) { label }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint(isOpen ? "Hides its choices" : "Shows its choices")
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint(isOpen ? "Hides its choices" : "Shows its choices")
             if isOpen {
                 choiceButtons
                     .transition(.opacity)
             }
         }
+    }
+
+    private var label: some View {
+        RowLabel(name: slot.exercise.name, isStruck: state == .skipped, isOpen: isOpen, hasMore: !choices.isEmpty) {
+            if isPast { pastLine } else { line }
+        }
+    }
+
+    private var pastLine: some View {
+        Text(!slot.live.sets.isEmpty ? words.logged(slot) : state == .skipped ? "Skipped" : "Not done")
+            .typeStyle(TypeScale.footnote)
     }
 
     @ViewBuilder
@@ -484,13 +505,14 @@ private struct LiftRow: View {
     }
 
     private var choices: [Choice] {
+        let changes = slot.live.sets.map { Choice.change(set: $0.number) }
+        guard !isPast else { return changes }
         switch state {
         case .toDo, .halfDone, .putOff:
             return canSwap ? [.go, .swap, .skip] : [.go, .skip]
         case .skipped:
             return [.putBack]
         case .finished:
-            let changes = slot.live.sets.map { Choice.change(set: $0.number) }
             return slot.live.skippedSets > 0 ? changes + [.putBack] : changes
         }
     }

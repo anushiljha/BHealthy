@@ -144,16 +144,98 @@ struct TrainListsTests {
         #expect(try row("squat", in: try list(steps: ["squat": 2.5], done)).history.next?.weight == 102.5)
     }
 
+    @Test func aTileClimbsAStepEachTimeTheWeightWentUp() throws {
+        func squat(_ weights: [Double]) throws -> ExerciseRow {
+            try row("squat", in: try list(weights.enumerated().map { index, weight in
+                session(day(2026, 10, 5).adding(days: 7 * index), exercises: [logged([(weight, 7)])])
+            }))
+        }
+        let climbed = try squat([100, 105, 105, 110])
+        #expect(climbed.steps == 2)
+        #expect(climbed.gain == .weight(10))
+
+        // Level ground: once, the same again, and eased back below the start.
+        for weights in [[100], [100, 100], [100, 105, 95]] as [[Double]] {
+            let level = try squat(weights)
+            #expect(level.steps == 0)
+            #expect(level.gain == nil)
+            #expect(level.weight == weights.last)
+        }
+
+        // Nothing done, nothing shown.
+        let fresh = try row("squat", in: try list())
+        #expect(fresh.latest == nil)
+        #expect(fresh.steps == 0)
+    }
+
+    @Test func aTileOfALiftWithoutWeightClimbsInItsCounts() throws {
+        func plank(_ sets: [(Double, Int)]) throws -> ExerciseRow {
+            let target = Target(.seconds, IntRange(30, 45))
+            return try row("plank", in: try list(sets.enumerated().map { index, set in
+                session(day(2026, 10, 5).adding(days: 7 * index), exercises: [logged("plank", target, [set])])
+            }))
+        }
+        let longer = try plank([(0, 30), (0, 35), (0, 45)])
+        #expect(longer.steps == 2)
+        #expect(longer.gain == .count(15))
+        #expect(longer.latest?.finalCount == 45)
+        #expect(try plank([(0, 45), (0, 30)]).gain == nil)
+
+        // Once weight is added, it climbs by the weight.
+        let loaded = try plank([(0, 45), (10, 30)])
+        #expect(loaded.steps == 1)
+        #expect(loaded.gain == .weight(10))
+    }
+
+    @Test func aTileOfAnAssistMachineClimbsAsTheHelpGoesDown() throws {
+        let target = Target(.reps, IntRange(6, 10))
+        let done = [60.0, 55, 45].enumerated().map { index, help in
+            session(day(2026, 10, 5).adding(days: 7 * index), "c", exercises: [
+                logged("assisted-pull-up", target, [(help, 8)]),
+            ])
+        }
+        let pullUp = try row("assisted-pull-up", in: try list(done))
+        #expect(pullUp.steps == 2)
+        #expect(pullUp.gain == .weight(15))
+        #expect(pullUp.weight == 45)
+    }
+
+    @Test func onlyLighterWeeksAreLevelGround() throws {
+        let lighter = [90.0, 95].enumerated().map { index, weight in
+            session(
+                day(2026, 12, 7).adding(days: 7 * index), weekType: "lighter", picked: true,
+                exercises: [logged([(weight, 8)])]
+            )
+        }
+        let squat = try row("squat", in: try list(lighter))
+        #expect(squat.weight == 95)
+        #expect(squat.steps == 0)
+        #expect(squat.gain == nil)
+    }
+
     // MARK: Sessions
 
     @Test func aSessionIsSummedUp() throws {
         let program = try TestPlan.program()
         let logged = session(day(2026, 12, 14), exercises: [
-            logged([(100, 8), (100, 5)]), logged("plank", Target(.seconds, IntRange(30, 45)), [(0, 20)]),
+            logged([(100, 8), (100, 5)]), logged("plank", Target(.seconds, IntRange(30, 45)), block: 1, [(0, 20)]),
         ])
         #expect(program.summary(of: logged, gym: "main", minutes: 52) == SessionSummary(
-            day: day(2026, 12, 14), letter: "A", workout: "A", gym: nil, minutes: 52, sets: 3, failedSets: 2
+            day: day(2026, 12, 14), letter: "A", workout: "A", gym: nil, minutes: 52, sets: 3, failedSets: 2,
+            blocks: [.trained(lift: 0), .trained(lift: 1)]
         ))
+    }
+
+    @Test func aSessionSaysWhichBlocksWereTrained() throws {
+        let program = try TestPlan.program()
+        let summary = program.summary(of: session(day(2026, 12, 14), exercises: [
+            // The first pair, with only its second lift done.
+            logged("squat", squatTarget, []), logged("pulldown", squatTarget, [(80, 10)]),
+            // All of the next one passed over.
+            logged("plank", squatTarget, block: 1, []), logged("db-press", squatTarget, block: 1, []),
+            logged("curl", squatTarget, block: 2, [(25, 10)]),
+        ]), gym: "main", minutes: 40)
+        #expect(summary.blocks == [.trained(lift: 1), .skipped, .trained(lift: 4)])
     }
 
     @Test func aSubstituteKeepsTheLetterItStoodInFor() throws {

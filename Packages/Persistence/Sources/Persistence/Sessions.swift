@@ -106,7 +106,7 @@ extension AppDatabase {
         for row in try Row.fetchAll(db, sql: """
             SELECT session_exercise.id, session_exercise.session_id, session_exercise.exercise_id,
                    target_kind, target_low, target_high, target_single,
-                   planned_sets_low, planned_sets_high, loaded_with, sets_skipped
+                   planned_sets_low, planned_sets_high, loaded_with, sets_skipped, block
             FROM session_exercise
             JOIN session ON session.id = session_exercise.session_id
             WHERE \(filter)
@@ -119,6 +119,7 @@ extension AppDatabase {
                 plannedSets: IntRange(row["planned_sets_low"], row["planned_sets_high"]),
                 loadedWith: loadedWith(row),
                 skippedSets: row["sets_skipped"],
+                block: row["block"],
                 sets: sets[id] ?? []
             ))
         }

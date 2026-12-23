@@ -173,6 +173,8 @@ public enum SessionError: Error, Sendable, Equatable {
     case hasSets
     /// The set was logged already, so its lift has moved on to the next one.
     case notNext
+    /// A finished session keeps at least one set. Without any it has to be deleted.
+    case onlySet
 }
 
 extension AppDatabase {
@@ -300,7 +302,8 @@ extension AppDatabase {
         }
     }
 
-    /// Removes a set logged by mistake; the slot's later sets move up a number.
+    /// Removes a set logged by mistake; the slot's later sets move up a number. The
+    /// only set of a finished session stays.
     public func removeSet(_ setID: Int64) async throws -> LiveSession {
         try await writer.write { db in
             let sessionID = try Self.sessionID(db, ofSet: setID)
@@ -309,6 +312,10 @@ extension AppDatabase {
             ) else { throw SessionError.notFound }
             let slotID: Int64 = row["session_exercise_id"]
             let number: Int = row["number"]
+            let session = try Self.liveSession(db, id: sessionID)
+            if session.finishedAt != nil, session.loggedSetCount == 1 {
+                throw SessionError.onlySet
+            }
             // Its drops go with it (ON DELETE CASCADE).
             try db.execute(sql: "DELETE FROM logged_set WHERE id = ?", arguments: [setID])
             // One at a time from the lowest, so (slot, number) stays unique

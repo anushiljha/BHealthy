@@ -40,6 +40,8 @@ extension ShapeStyle where Self == Color {
     public static var surface: Color { Color(token: .surface) }
     public static var control: Color { Color(token: .control) }
     public static var field: Color { Color(token: .field) }
+    public static var switchTrack: Color { Color(token: .switchTrack) }
+    public static var switchTrackOnSky: Color { Color(token: .switchTrackOnSky) }
     public static var fieldTyping: Color { Color(token: .fieldTyping) }
     public static var track: Color { Color(token: .track) }
     public static var tickMajor: Color { Color(token: .tickMajor) }
@@ -58,6 +60,7 @@ extension ShapeStyle where Self == Color {
     public static var climbTile: Color { Color(token: .climbTile) }
     public static var climbHill: Color { Color(token: .climbHill) }
     public static var climbInk: Color { Color(token: .climbInk) }
+    public static var climbGain: Color { Color(token: .climbGain) }
     public static var nudgeTile: Color { Color(token: .nudgeTile) }
     public static var weightTile: Color { Color(token: .weightTile) }
     public static var weightHill: Color { Color(token: .weightHill) }
@@ -85,6 +88,7 @@ extension ShapeStyle where Self == Color {
     public static var pin: Color { Color(token: .pin) }
     public static var paw: Color { Color(token: .paw) }
     public static var pawEmpty: Color { Color(token: .pawEmpty) }
+    public static var onPaw: Color { Color(token: .onPaw) }
 }
 
 extension View {

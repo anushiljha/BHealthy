@@ -14,6 +14,8 @@ struct HomeSheet: View {
     var restoreBackup: () -> Void = {}
     var setLighter: (WeekPick?) -> Void = { _ in }
     var logWeight: () -> Void = {}
+    /// A climbing lift was tapped.
+    var openHistory: (HistoryLink) -> Void = { _ in }
 
     private var words: HomeWords { HomeWords(model: model) }
 
@@ -27,7 +29,14 @@ struct HomeSheet: View {
                 section("Going up") {
                     HStack(spacing: Space.m) {
                         ForEach(model.climbs, id: \.exercise) { climb in
-                            ClimbTile(climb: climb, words: words, isAssisted: isAssisted(climb.exercise))
+                            Button {
+                                guard let exercise = model.program?.exercise(climb.exercise) else { return }
+                                openHistory(HistoryLink(exercise: exercise, target: climb.target))
+                            } label: {
+                                ClimbTile(climb: climb, words: words, isAssisted: isAssisted(climb.exercise))
+                            }
+                            .buttonStyle(JellyButtonStyle())
+                            .accessibilityHint("Opens its history")
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -120,7 +129,7 @@ struct HomeSheet: View {
 // MARK: - Tiles
 
 /// A lift that has climbed: its name, its gain and its staircase, with a flag
-/// on today's step. It opens the lift's history once that screen exists.
+/// on today's step.
 private struct ClimbTile: View {
     let climb: Climb
     let words: HomeWords

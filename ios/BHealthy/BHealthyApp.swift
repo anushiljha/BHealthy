@@ -7,6 +7,7 @@ struct BHealthyApp: App {
     @State private var plans: PlanStore
     @State private var updates: PlanUpdateStore
     @State private var today: TodayStore
+    @State private var train: TrainStore
     @State private var backup: BackupStore
     @State private var copies: AutomaticBackupStore
     @State private var lockScreen: LockScreen
@@ -22,6 +23,7 @@ struct BHealthyApp: App {
         let backup = BackupStore(database: database)
         _plans = State(initialValue: plans)
         _today = State(initialValue: today)
+        _train = State(initialValue: TrainStore(database: database, today: today))
         _updates = State(initialValue: PlanUpdateStore(database: database, plans: plans, today: today))
         _backup = State(initialValue: backup)
         // Here, since the Lock Screen's button can start the app without a screen.
@@ -35,6 +37,7 @@ struct BHealthyApp: App {
                 .environment(plans)
                 .environment(updates)
                 .environment(today)
+                .environment(train)
                 .environment(backup)
                 .environment(copies)
                 .environment(lockScreen)

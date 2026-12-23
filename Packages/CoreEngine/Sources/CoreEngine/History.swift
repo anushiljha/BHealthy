@@ -52,17 +52,20 @@ public struct LoggedExercise: Sendable, Equatable {
     public var loadedWith: Exercise.LoadedWith?
     /// The sets passed over. They weren't done, so progression sees too few.
     public var skippedSets: Int
+    /// The block of the workout it was in, counted from 0.
+    public var block: Int
     public var sets: [LoggedSet]
 
     public init(
         exercise: String, target: Target, plannedSets: IntRange,
-        loadedWith: Exercise.LoadedWith? = nil, skippedSets: Int = 0, sets: [LoggedSet]
+        loadedWith: Exercise.LoadedWith? = nil, skippedSets: Int = 0, block: Int = 0, sets: [LoggedSet]
     ) {
         self.exercise = exercise
         self.target = target
         self.plannedSets = plannedSets
         self.loadedWith = loadedWith
         self.skippedSets = skippedSets
+        self.block = block
         self.sets = sets
     }
 }

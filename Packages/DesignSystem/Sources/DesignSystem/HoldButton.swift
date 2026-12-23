@@ -3,7 +3,7 @@ import DesignTokens
 import SwiftUI
 
 /// A button that acts only once it has been held for 1.2 s, for what can't
-/// be taken back with a tap: Finish, and later Delete session. A fill sweeps
+/// be taken back with a tap, such as Delete session. A fill sweeps
 /// across it while it's held (`hold`) and eases back if it's let go early.
 /// VoiceOver acts on a double tap, since holding is hard to do there.
 public struct HoldButton: View {

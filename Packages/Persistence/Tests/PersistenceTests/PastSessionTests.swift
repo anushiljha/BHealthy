@@ -71,6 +71,7 @@ struct PastSessionTests {
         #expect(first.minutes == 50)
         #expect(first.sets == 2)
         #expect(first.failedSets == 1)
+        #expect(first.blocks == [.trained(lift: 0)])
         #expect(train.sessions[0].summary.letter == "A")
         #expect(train.sessions[0].summary.workout == program.workout(away.workout(for: "a"))?.name)
         #expect(train.sessions[0].summary.gym == away.name)
@@ -101,6 +102,61 @@ struct PastSessionTests {
         try await addSession(id: 1, plan: first.id, day: "2026-12-14")
         let exercises = try await database.trainSnapshot().droppedExercises
         #expect(exercises.map(\.id) == ["goblet-squat"])
+    }
+
+    // MARK: Opening one again
+
+    @Test func aFinishedSessionOpensWithThePlanAndHistoryOfItsTime() async throws {
+        let first = try await importPlan()
+        let name = try #require(try Program.decode(from: Data(first.document.utf8)).workout("a")?.name)
+        try await addSession(id: 1, plan: first.id, day: "2026-12-14")
+        try await addSession(id: 2, plan: first.id, day: "2026-12-16")
+        _ = try await importPlan({ $0.replacingOccurrences(of: "\"\(name)\"", with: "\"Legs day\"") }, after: 60)
+        try await addSession(id: 3, plan: first.id + 1, day: "2026-12-18")
+        try await database.setWeightStep(2.5, planStep: 5, exercise: "goblet-squat", gym: "main")
+
+        let opened = try await database.reopenSession(2)
+        #expect(opened.live.id == 2)
+        #expect(opened.live.finishedAt != nil)
+        #expect(opened.live.minutes == 50)
+        #expect(opened.live.loggedSetCount == 2)
+        #expect(opened.program.workout("a")?.name == name)
+        #expect(opened.earlier.map(\.day) == [Day(year: 2026, month: 12, day: 14)])
+        #expect(opened.weightSteps == ["goblet-squat": 2.5])
+    }
+
+    @Test func onlyAFinishedSessionThatIsntDeletedOpens() async throws {
+        let plan = try await importPlan()
+        try await addSession(id: 1, plan: plan.id, day: "2026-12-14")
+        try await addSession(id: 2, plan: plan.id, day: "2026-12-16")
+        try await database.deleteSession(1, at: deleted)
+        try await database.writer.write { db in
+            try db.execute(sql: "UPDATE session SET finished_at = NULL WHERE id = 2")
+        }
+        for id in [Int64(1), 2, 9] {
+            await #expect(throws: SessionError.notFound) { try await database.reopenSession(id) }
+        }
+    }
+
+    @Test func aFixReachesTheHistoryAndLeavesTheSessionFinished() async throws {
+        let plan = try await importPlan()
+        try await addSession(id: 1, plan: plan.id, day: "2026-12-14")
+        let before = try #require(try await database.finishedSessions().first)
+
+        let fixed = try await database.updateSet(101, weight: 45, count: 9, drops: [])
+        #expect(fixed.finishedAt == before.finishedAt)
+        let after = try #require(try await database.finishedSessions().first)
+        #expect(after.finishedAt == before.finishedAt)
+        #expect(after.logged.exercises[0].sets.map(\.weight) == [45, 50])
+        #expect(after.logged.exercises[0].sets[0].count == 9)
+    }
+
+    @Test func aFinishedSessionKeepsItsOnlySet() async throws {
+        let plan = try await importPlan()
+        try await addSession(id: 1, plan: plan.id, day: "2026-12-14")
+        #expect(try await database.removeSet(102).loggedSetCount == 1)
+        await #expect(throws: SessionError.onlySet) { try await database.removeSet(101) }
+        #expect(try await database.trainSnapshot().sessions.map(\.summary.sets) == [1])
     }
 
     // MARK: Deleting
