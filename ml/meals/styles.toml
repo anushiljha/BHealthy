@@ -9,6 +9,8 @@
 # title   only when "Masala tofu with peas, over rice" isn't the way to say it.
 # adds    grams of a protein that's part of the style, such as the egg in fried rice.
 #         `alone` is for when that's the only protein.
+# oil     false when nothing is fried, or when the style needs a fat of its own. Otherwise
+#         a spoon of oil is counted.
 
 [masala]
 needs = [
@@ -68,6 +70,7 @@ how = "Cook the {protein} and vegetables with {cumin} and {chili powder}, and fi
 needs = [["lemon"], ["garlic"], ["butter", "olive oil"]]
 nice = ["parsley", "parmesan", "red pepper flakes", "oregano", "thyme"]
 bases = ["pasta", "rice", "potato", "couscous"]
+oil = false
 how = "Cook the {protein} and vegetables. Soften the garlic with {butter} in the same pan, add lemon and a splash of water, and toss everything together."
 
 [tomato-basil]
@@ -86,6 +89,7 @@ how = "Cook the {protein} with most of the seasoning, then the vegetables and ga
 needs = [["lemon"], ["olive oil"], ["oregano"]]
 nice = ["garlic", "feta", "parsley", "onion", "olives", "plain yogurt"]
 bases = ["rice", "couscous", "quinoa", "pita bread"]
+oil = false
 how = "Cook the {protein} with the oregano. Chop the vegetables, and dress it all with lemon and olive oil."
 
 [honey-mustard]
@@ -127,4 +131,5 @@ title = "Creamy {protein} and {vegetable}, {base}"
 needs = [["mayonnaise", "greek yogurt"], ["mustard", "lemon"]]
 nice = ["celery", "onion", "dill", "pickles"]
 bases = ["bread", "tortillas", "pita bread", "buns"]
+oil = false
 how = "Mix the cooked {protein} with {mayonnaise}, {mustard} and the chopped vegetables."

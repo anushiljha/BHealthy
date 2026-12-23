@@ -50,4 +50,6 @@ page = "https://fdc.nal.usda.gov/download-datasets.html"
 file = "usda-sr-legacy.zip"
 table = "FoodData_Central_sr_legacy_food_csv_2018-04/food_nutrient.csv"
 sha256 = "6d07e6fc062b09750c4d95112be5a5cdb56a2346efcfd0c96b7a7d705812d4bd"
-protein = "1003"  # the number USDA gives protein
+# The numbers USDA gives them
+protein = "1003"
+calories = "1008"

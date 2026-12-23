@@ -1,4 +1,5 @@
-# One serving of each protein and base, and the USDA food its protein is read from.
+# One serving of each protein and base, and the USDA food its protein and calories are read
+# from. At the end, what else in a style carries calories worth counting.
 #
 # amount   how to say the serving; {grams} is filled in, so the two can't disagree
 # usda     the name in USDA's SR Legacy. The same name on two packs can hide different
@@ -181,3 +182,75 @@ grams = 75
 amount = "3 corn tortillas ({grams} g)"
 phrase = "in corn tortillas"
 usda = "Tortillas, ready-to-bake or -fry, corn"
+
+# What a style can use that carries calories of its own, and about how much ends up on one
+# plate. These are guesses, and the reason a meal's calories are only rough.
+[extras."vegetable oil"]
+grams = 14
+amount = "1 tbsp of oil"
+usda = "Oil, canola"
+
+[extras."olive oil"]
+grams = 14
+amount = "1 tbsp of olive oil"
+usda = "Oil, olive, salad or cooking"
+
+[extras.butter]
+grams = 14
+amount = "1 tbsp of butter"
+usda = "Butter, salted"
+
+[extras."coconut milk"]
+grams = 100
+amount = "a quarter can of coconut milk"
+usda = "Nuts, coconut milk, canned (liquid expressed from grated meat and water)"
+
+[extras."peanut butter"]
+grams = 32
+amount = "2 tbsp of peanut butter"
+usda = "Peanut butter, smooth style, with salt (Includes foods for USDA's Food Distribution Program)"
+
+[extras."peanut sauce"]
+grams = 50
+amount = "3 tbsp of peanut sauce"
+usda = "Sauce, peanut, made from peanut butter, water, soy sauce"
+
+[extras.mayonnaise]
+grams = 28
+amount = "2 tbsp of mayonnaise"
+usda = "Salad dressing, mayonnaise, regular"
+
+[extras."plain yogurt"]
+grams = 60
+amount = "4 tbsp of yogurt"
+usda = "Yogurt, plain, whole milk"
+
+[extras."greek yogurt"]
+grams = 60
+amount = "4 tbsp of Greek yogurt"
+usda = "Yogurt, Greek, plain, whole milk"
+
+[extras.honey]
+grams = 21
+amount = "1 tbsp of honey"
+usda = "Honey"
+
+[extras."brown sugar"]
+grams = 13
+amount = "1 tbsp of brown sugar"
+usda = "Sugars, brown"
+
+[extras."barbecue sauce"]
+grams = 34
+amount = "2 tbsp of barbecue sauce"
+usda = "Sauce, barbecue"
+
+[extras."teriyaki sauce"]
+grams = 36
+amount = "2 tbsp of teriyaki sauce"
+usda = "Sauce, teriyaki, ready-to-serve"
+
+[extras.pesto]
+grams = 32
+amount = "2 tbsp of pesto"
+usda = "Sauce, pesto, ready-to-serve, refrigerated"

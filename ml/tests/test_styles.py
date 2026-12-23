@@ -16,6 +16,7 @@ def test_every_card_is_there() -> None:
     assert len(STYLES) == 18
     assert len(FOODS.proteins) == 11
     assert all(food.say() and str(food.grams) in food.say() for food in (*FOODS.proteins.values(), *FOODS.bases.values()))
+    assert all(food.say() and food.grams for food in FOODS.extras.values())
     assert all(food.before or food.after for food in FOODS.proteins.values())
     assert all(food.phrase for food in FOODS.bases.values())
 
@@ -42,6 +43,14 @@ def test_a_style_that_brings_a_protein_reads_well_without_another() -> None:
     title, how = BY_NAME["scramble"].words_for("egg")
     assert "{protein}" not in title + how
     assert "{protein}" in "".join(BY_NAME["scramble"].words_for("shrimp"))
+
+
+def test_every_style_counts_one_fat() -> None:
+    """Oil, or a fat of its own, or a sandwich nobody fries."""
+    fats = {"butter", "olive oil", "mayonnaise"}
+    for style in STYLES:
+        own = any(fats.intersection(options) for options in style.needs)
+        assert style.oil != own, style.name
 
 
 def test_families() -> None:

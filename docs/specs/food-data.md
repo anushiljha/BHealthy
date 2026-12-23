@@ -15,18 +15,21 @@ that's the matcher, the pairings and the ideas.
 
 1. An idea uses only what you have. If one thing is missing, the idea says which.
 2. A food you never eat is never suggested.
-3. Every protein number says which food it counts and how much of it.
+3. Every protein number says which food it counts and how much of it. Calories are
+   only rough, and say what else they counted.
 4. No recipe text, and nothing built from the recipes, enters this repo.
 5. One command rebuilds the phone's file from the raw downloads, and the same
    downloads always give the same file.
 6. It all works offline. Nothing about your pantry, the foods you avoid or your
-   choices leaves the phone, and none of it is written in this repo.
+   choices leaves the phone, and none of it is written in this repo. Looking up a
+   barcode will be the one exception, and sends only the number on the pack.
 
 ## A meal idea
 
 > **Soy-garlic tofu with broccoli, over rice**
 > or with cabbage, or bell pepper
 > 250 g extra-firm tofu, 75 g dry rice · about 30 g protein · usually 35 min
+> Roughly 650 calories, counting 1 tbsp of oil
 > Press the tofu for ten minutes and cube it, so it crisps. Cook the tofu in a hot
 > pan, then set aside. Vegetables next, then everything back in with the soy sauce,
 > garlic and ginger.
@@ -154,11 +157,26 @@ People on a recipe site mostly rate what the site shows them, so popularity look
 strong there. The last column takes that away, and taste is still faint. A trained
 model would add weight to the app for a gain nobody would notice.
 
-## Protein
+## Protein and calories
 
 **Ideas** use USDA values for a stated weight of the protein and the base, and leave
 the vegetables out. The 81 ideas above run from 29 to 45 g a serving. Chickpeas are the
 one protein that can fall short of 25 g: a can with rice comes to 23.
+
+**Calories** are for the same amounts, and shown to the nearest 50. They count the
+protein and the base, and what else in a style carries a lot: a tablespoon of oil for
+anything cooked, unless the style has a fat of its own, and the coconut milk, peanut
+butter, mayonnaise and so on, at about what ends up on one plate. The vegetables, onion,
+tomato and thin sauces are 50 together. The 81 ideas come to between 450 and 950.
+
+Checked outside the repo on 1,030 Food.com recipes that state their calories, at the
+same amount of protein, because their servings are smaller. Over 39 kinds of meal, such
+as soy-garlic chicken over rice, the estimate was typically 78 off, and within 200 for
+34 of them. For a single recipe it's typically 20% off, and more often low than high,
+since cheese and the other extras aren't counted. **One number for every meal would
+have done as well there,** because with the protein held equal, cooks differ more than
+dishes do. So the estimate is only worth showing if it follows the amounts: change the
+rice, and it has to change too.
 
 The pack's label wins when you type it in, because the same name can hide very
 different foods. USDA's tofu runs from 7 to 17 g of protein per 100 g, and its raw
@@ -349,7 +367,11 @@ the build uses SR Legacy, which is final and won't change.
 
 ## Not in this spec
 
-- Any screen, the protein tally, barcodes and receipts.
+- Any screen, the protein tally and receipts.
+- Barcodes, which come after the pantry. A scan will put the product in the pantry with
+  the numbers on its label. The lookup sends only the barcode, never the pantry, what was
+  eaten or anything about you, and the answer is kept on the phone, so each product is
+  looked up once.
 - Prices. No source was looked at; you can put cheap foods first by hand.
 - Writing ideas with a language model.
 - Allergies. The matcher can be wrong, so it must never be what keeps someone safe.
