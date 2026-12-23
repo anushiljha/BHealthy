@@ -6,6 +6,7 @@ import SwiftUI
 struct AddressField: View {
     @Binding var address: String
     let submit: () -> Void
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
@@ -19,12 +20,16 @@ struct AddressField: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.go)
+                .focused($isFocused)
                 .onSubmit(submit)
                 .typeStyle(TypeScale.body)
                 .foregroundStyle(.ink)
                 .padding(.horizontal, Space.m)
                 .frame(minHeight: Sizes.touch)
                 .background(.field, in: .rect(cornerRadius: Radius.field, style: .continuous))
+                // The whole box takes a tap, not only the line of text in it.
+                .contentShape(.rect)
+                .onTapGesture { isFocused = true }
                 .accessibilityLabel("Address")
         }
         .card()
