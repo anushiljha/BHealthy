@@ -313,14 +313,17 @@ A Live Activity shows the session on the Lock Screen and in the Dynamic Island,
 from the first lift's card until Finish.
 
 - **The sun is the rest** here too, on the live session's sky: a countdown the system
-  runs by itself inside a ring that drains, then "Go". With no rest it's small.
+  runs by itself inside a ring that drains. It stops at `0:00` with the ring empty, and
+  turns to `Go` when iOS draws the card again. After a rest under two minutes that can
+  be up to two minutes from the set, so `0:00` has to say it alone. With no rest the
+  sun is small.
 - **The next set:** `Lat pulldown`, and `Set 2 of 3` under it.
 - **One button,** `Log 120 × 10`, at the numbers on the card, the ones you had already
   changed and any drops included. It logs the set, moves on to the next lift and
   starts its rest, without opening the app. A set that went differently is fixed from
   the strip afterwards. With no weight to suggest yet there is no button, and the line
   reads `Set 1 of 3, find a weight`.
-- **The cat** sits on the button, asleep while you rest and awake once it's Go.
+- **The cat** sits on the button, asleep while you rest and awake once it says `Go`.
 - **Once nothing is left** it cheers beside `That was the last set` and `Tap to finish
   the workout`.
 - Tapping anywhere else opens the app on that set.
@@ -342,7 +345,8 @@ number taken and logs nothing.
 It keeps up with the session's screen: a new set, a rest skipped, a weight changed,
 once the numbers settle. A session left open stays, without its rest. One that is
 finished, dropped or settled from an earlier day goes. Swiped away, it comes back the
-next time the session is opened. On the always-on display the sky turns to night.
+next time the session is opened. Where iOS draws the Lock Screen dark, as on the
+always-on display, the sky is the night's.
 
 ## Motion
 
@@ -521,6 +525,10 @@ confuse. Counting in fives reads faster than a number alone.
 
 **No +15 s.** The timer never stops you logging late, so extra time needs no
 button.
+
+**`0:00` on the Lock Screen, not an alarm.** Only an iOS alarm changes the moment a rest
+is up while the app sleeps. It would sound through silent mode and need one more
+permission, and the rest's notification already makes the sound.
 
 **A sheet to finish, not a long hold.** A hold protects against a slip but says
 nothing. The sheet names what isn't done, which is when stopping by mistake matters.
