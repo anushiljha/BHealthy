@@ -53,7 +53,7 @@ struct HomeView: View {
             return HomeModel(today: store.today, name: store.snapshot?.settings.yourName)
         }
         return HomeModel(
-            program: program,
+            program: store.planAsDone(program),
             input: store.input(for: program),
             weighIns: store.snapshot?.weighIns ?? [],
             goal: store.snapshot?.settings.goalWeight,
@@ -139,7 +139,7 @@ struct HomeView: View {
     }
 
     private func start(_ model: HomeModel) {
-        guard let program = model.program, let card = model.card else { return }
+        guard let program = plans.program, let card = model.card else { return }
         Task {
             session = await store.openSession(for: card, program: program, planVersionID: plans.stored?.id)
         }

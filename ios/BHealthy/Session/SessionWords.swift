@@ -33,8 +33,11 @@ struct SessionWords {
 
     /// "185 × 8"; on a bodyweight exercise with nothing added, "12 reps".
     func numbers(weight: Double, count: Int, slot: SessionSlot) -> String {
-        let kind = slot.live.target.kind
-        if slot.exercise.load == .bodyweight && weight == 0 {
+        numbers(weight: weight, count: count, load: slot.exercise.load, kind: slot.live.target.kind)
+    }
+
+    private func numbers(weight: Double, count: Int, load: Exercise.Load, kind: TargetKind) -> String {
+        if load == .bodyweight && weight == 0 {
             return kind == .reps ? "\(count) reps" : self.count(count, kind)
         }
         return "\(pounds(weight)) × \(self.count(count, kind))"
@@ -187,6 +190,25 @@ struct SessionWords {
     /// What's left of a lift after its last set: "2 sets left".
     func progress(_ slot: SessionSlot) -> String {
         slot.live.lift.isFinished ? "all done" : setsLeft(slot.live.lift.setsLeft)
+    }
+
+    // MARK: Swapping
+
+    /// Under a lift you could swap to: "Last time 40 × 10", "First time", or for the
+    /// plan's own "From your plan, last time 90 × 8".
+    func swapLine(_ choice: SwapChoice) -> String {
+        let last = choice.lastTime.flatMap { last in
+            last.sets.first.map {
+                numbers(weight: $0.weight, count: $0.count, load: choice.exercise.load, kind: last.target.kind)
+            }
+        }
+        if choice.isPlansOwn { return "From your plan, \(last.map { "last time \($0)" } ?? "first time")" }
+        return last.map { "Last time \($0)" } ?? "First time"
+    }
+
+    /// Under Keep it from now on: where it holds, or that it doesn't.
+    func keepLine(_ session: LiveSession, isOn: Bool) -> String {
+        isOn ? "Every \(workoutName(session.workout)) at \(gymName(session.gym))" : "Off means just today"
     }
 
     // MARK: The scene

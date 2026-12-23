@@ -52,6 +52,7 @@ struct SessionExample: Identifiable {
         case typing = "Typing a weight"
         case changing = "Changing a set"
         case drop = "A drop"
+        case swapped = "A swapped lift"
         case pin = "A pin stack"
         case reps = "Only reps"
         case halfway = "Halfway through"
@@ -119,6 +120,12 @@ struct SessionExample: Identifiable {
             }
             if let lift { await flow.hop(to: lift) }
             if moment == .drop { store.addDrop() }
+        case .swapped:
+            await flow.carryOn()
+            await flow.skipWarmup()
+            if let lift = store.openSlot, let choice = store.swaps(for: lift).first {
+                await flow.swap(lift, for: choice, keeping: false)
+            }
         case .halfway:
             await flow.carryOn()
             await flow.skipWarmup()

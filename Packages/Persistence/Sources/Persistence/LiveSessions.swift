@@ -341,19 +341,30 @@ extension AppDatabase {
 
     /// Makes a slot wait until every other lift is over, or takes that back.
     public func setPutOff(_ isPutOff: Bool, inSlot slotID: Int64) async throws -> LiveSession {
+        try await setPutOff([slotID: isPutOff])
+    }
+
+    /// Changes which slots of a session wait, in one step: putting one off can end
+    /// the others' wait.
+    public func setPutOff(_ waits: [Int64: Bool]) async throws -> LiveSession {
         try await writer.write { db in
-            let sessionID = try Self.sessionID(db, ofSlot: slotID)
-            try db.execute(
-                sql: "UPDATE session_exercise SET put_off = ? WHERE id = ?", arguments: [isPutOff ? 1 : 0, slotID]
-            )
+            guard let first = waits.keys.first else { throw SessionError.notFound }
+            let sessionID = try Self.sessionID(db, ofSlot: first)
+            for (slotID, isPutOff) in waits {
+                try db.execute(
+                    sql: "UPDATE session_exercise SET put_off = ? WHERE id = ? AND session_id = ?",
+                    arguments: [isPutOff ? 1 : 0, slotID, sessionID]
+                )
+            }
             return try Self.liveSession(db, id: sessionID)
         }
     }
 
     /// Does `exercise` in a slot for today, at the slot's own sets and target.
-    /// Only before its first logged set.
+    /// Only before its first logged set. With `kept`, the swap is kept from now on
+    /// in the same step.
     public func swapExercise(
-        inSlot slotID: Int64, for exercise: String, loadedWith: Exercise.LoadedWith?
+        inSlot slotID: Int64, for exercise: String, loadedWith: Exercise.LoadedWith?, keeping kept: KeptSwap? = nil
     ) async throws -> LiveSession {
         try await writer.write { db in
             let sessionID = try Self.sessionID(db, ofSlot: slotID)
@@ -367,6 +378,7 @@ extension AppDatabase {
                 sql: "UPDATE session_exercise SET exercise_id = ?, loaded_with = ? WHERE id = ?",
                 arguments: [exercise, loadedWith?.rawValue, slotID]
             )
+            if let kept { try Self.keepSwap(db, kept) }
             return try Self.liveSession(db, id: sessionID)
         }
     }

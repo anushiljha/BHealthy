@@ -35,6 +35,16 @@ private struct Playthrough {
         if skip { lifts[index].skipped += 1 } else { lifts[index].logged += 1 }
     }
 
+    /// Puts `tag` off, as Do it later does.
+    mutating func putOff(_ tag: String) {
+        lifts = RulesEngine.puttingOff(lifts[index(of: tag)], in: lifts)
+    }
+
+    /// The lifts waiting, by tag.
+    var waiting: [String] {
+        lifts.filter(\.isPutOff).map { "\(Place.blockLetter($0.block))\($0.slot + 1)" }
+    }
+
     /// Logs in the order the engine gives until nothing is left.
     mutating func playOut() -> [String] {
         var order: [String] = []
@@ -89,6 +99,28 @@ struct NextSetTests {
         session.change("A2") { $0.isPutOff = true }
         session.change("B1") { $0.isPutOff = true }
         #expect(session.playOut() == ["A1 set 1", "B2 set 1", "A2 set 1", "A2 set 2", "B1 set 1"])
+    }
+
+    @Test func puttingOffLeavesTheOthersWaiting() {
+        var session = Playthrough([[1, 1], [1]])
+        session.putOff("A1")
+        session.putOff("A2")
+        #expect(session.waiting == ["A1", "A2"])
+        #expect(session.playOut() == ["B1 set 1", "A1 set 1", "A2 set 1"])
+    }
+
+    @Test func puttingOffTheLastReadyLiftGoesBackToTheOneWaiting() {
+        var session = Playthrough([[2], [2], [1]])
+        session.change("C1") { $0.logged = 1 }
+        session.putOff("A1")
+        #expect(session.next?.description == "B1 set 1")
+        // A1 is the only other one left, so its wait is over, and the other way round.
+        session.putOff("B1")
+        #expect(session.waiting == ["B1"])
+        #expect(session.next?.description == "A1 set 1")
+        session.putOff("A1")
+        #expect(session.waiting == ["A1"])
+        #expect(session.next?.description == "B1 set 1")
     }
 
     @Test func aPairStartedWithItsSecondLiftKeepsAlternating() {

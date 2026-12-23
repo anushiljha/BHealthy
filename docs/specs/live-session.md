@@ -2,8 +2,8 @@
 
 The screens you use at the gym. First the whole workout as a list, then one lift
 at a time: its island, the weight drawn as the thing you load, and one button
-that logs the set. The list, the warm-up, the lift's card and the rest are built.
-Swapping and putting off from the menu, and the Lock Screen, come next.
+that logs the set. All of it is built but two parts: which lift opens by itself when
+you mix pairs, and the Lock Screen.
 
 Three questions have to be answered at a glance, from a bench, out of breath:
 which lift am I on, what did I just do, and is this lift finished?
@@ -207,7 +207,12 @@ The lift's name with its cue and notes, then only the rows that apply:
 | Swap for another lift | The plan lists swaps and no set is logged yet | Below |
 | Do it later | Another lift is left | Puts it off; it comes back at the end |
 | Skip today, or Skip the rest | Always | Below |
+| History | Always | Opens the exercise's history |
 | Finish workout | A set is logged | Asks first when something is left |
+
+While a logged set is being changed, or a skipped one taken back, the lift can't make
+way for another: Swap, Do it later and Skip are left out. What you pick happens once
+the menu is out of the way, so the cat's leap to the next island can be seen.
 
 **A drop** opens on the same card, before you log: "Set 3, drop 1", at last time's
 same drop, else about 20% lighter with the set's count. The button reads `Log set 3
@@ -226,7 +231,8 @@ opens after logging and the Lock Screen all ask it.
 - A pair you start with its second lift keeps alternating from there.
 - When its partner is finished, skipped or put off, a lift runs as straight sets
   and rests like them.
-- A lift you put off comes back once everything else is over.
+- A lift you put off comes back once everything else is over. Put off another when
+  only waiting lifts are left, and their wait ends: there's always one to go on to.
 
 **Open: when you mix pairs.** If you open a lift from another pair, say because a
 machine is taken, two pairs can be half done at once. The order from there waits for
@@ -276,13 +282,15 @@ time if too few were.
 
 **A swap** takes over the lift's sets and target. The sheet shows the plan's own
 swaps, best first, each with the drawing of what you'd load and what you did last
-time: a dumbbell, `Goblet squat`, `40 × 10`. So the pick is about what's free and
-what you know, not a list of names. A swap keeps its own history and opens at its
-own last weight.
+time: a dumbbell, `Goblet squat`, `Last time 40 × 10`. One with no weight has a paw
+print. So the pick is about what's free and what you know, not a list of names.
+Tapping one swaps it in. A swap keeps its own history and opens at its own last
+weight.
 
-- It lasts for today. **Keep it from now on** makes it stick for this workout at
-  this gym. The plan's file never changes. Swapping back with the same switch on
-  ends it, and Today's preview and Home follow a kept swap.
+- It lasts for today. **Keep it from now on**, a switch under the lifts that starts
+  off, makes it stick for this workout at this gym. The plan's file never changes.
+  Swapping back with the same switch on ends it, and Today's preview and Home follow
+  a kept swap.
 - The plan's own lift heads the sheet after a swap, so you can swap back. Its cue is
   left out, since it's advice for the other lift.
 - Only a lift with no logged set can be swapped, so a set never ends up under the
@@ -421,6 +429,8 @@ hand.
 | Function | Gives |
 | --- | --- |
 | `nextSet(in:after:)` | The order above, over a session's slots with their logged, skipped and put-off sets |
+| `puttingOff(_:in:)` | The slots once one is put off, with the others' wait over if only waiting ones are left |
+| `Slot.choices(besides:)` | What can take the place of the lift in a slot: the plan's own first, then its swaps |
 | `rest(after:in:of:)` | The rest for a set, straight-set rest once a partner is out |
 | `Program.applying(keptSwaps:gym:)` | The plan with kept swaps in place, so Today, Home and the session agree |
 | `suggestion(…)` | As now, but it looks back only at sessions counted the same way: one side never follows a full number. Home's climbs and stalls do the same |
@@ -438,7 +448,7 @@ counted.
 
 - **Past sessions** open in the whole-workout list, finished: the same islands and
   rows, with **Change set** and, at the foot, **Delete session**.
-- **An exercise's history** opens from the lift's menu, once that screen exists.
+- **An exercise's history** opens from the lift's menu, too.
 - **Today** keeps its card and its preview braid until it gets a pass of its own.
 - **Plan updates** drop a kept swap that no longer fits, as
   [their spec](plan-updates.md) says.

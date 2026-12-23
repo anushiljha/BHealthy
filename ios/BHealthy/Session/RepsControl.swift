@@ -125,7 +125,7 @@ struct RepsControl: View {
 }
 
 /// The cat's paw, from the live session's drawings: a pad and four toes.
-private enum PawPrint {
+enum PawPrint {
     /// The drawing's own size.
     private static let canvas = 24.0
 

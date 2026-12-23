@@ -17,7 +17,7 @@ struct LiftDots: View {
             HStack(spacing: 0) {
                 ForEach(slots, id: \.number) { slot in
                     let isHere = slot.number == here
-                    LiftDot(state: slot.live.lift.state)
+                    LiftDot(state: slot.state(isHere: isHere))
                         .frame(width: isHere ? Self.current : Sizes.dot, height: isHere ? Self.current : Sizes.dot)
                         .padding(isHere ? (Sizes.dotRing - Self.current) / 2 : 0)
                         .overlay {

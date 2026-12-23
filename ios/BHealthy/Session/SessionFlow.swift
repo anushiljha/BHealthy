@@ -159,6 +159,39 @@ final class SessionFlow {
         listWhenOver()
     }
 
+    /// Passes over what's left of the lift on the card.
+    func skipLift() async {
+        cheeredLift = nil
+        await store.skipOpenLift()
+        keepWarmupOver()
+        listWhenOver()
+    }
+
+    /// Leaves the lift on the card for the end.
+    func putOffLift() async {
+        cheeredLift = nil
+        await store.putOffOpenLift()
+        keepWarmupOver()
+    }
+
+    /// Does another lift in this one's place. The lighter sets are a lift's own, so on
+    /// the list they start again for the one the warm-up now leads to.
+    func swap(_ slot: SessionSlot, for choice: SwapChoice, keeping: Bool) async {
+        let isLead = lead?.number == slot.number
+        guard await store.swap(slot, for: choice, keeping: keeping) else { return }
+        if screen == .lift {
+            keepWarmupOver()
+        } else if isLead {
+            run.restartLighterSets()
+        }
+    }
+
+    /// Once you're on a lift's card the warm-up is behind you, even if the lift that
+    /// takes its place has more lighter sets.
+    private func keepWarmupOver() {
+        if warmupStep != nil { run.skipRest() }
+    }
+
     /// With nothing left to do, the list has the button that finishes.
     private func listWhenOver() {
         if store.mode == .logging, store.here == nil { screen = .list }

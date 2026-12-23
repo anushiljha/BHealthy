@@ -88,6 +88,23 @@ extension RulesEngine {
         return nextSet(in: lifts, after: lift.nextSet)
     }
 
+    /// `lifts` with `lift` put off until every other one is over. Once the only
+    /// others left were waiting too, their wait ends, so putting one off always
+    /// leads to another.
+    public static func puttingOff(_ lift: SessionLift, in lifts: [SessionLift]) -> [SessionLift] {
+        func isIt(_ other: SessionLift) -> Bool { other.block == lift.block && other.slot == lift.slot }
+        let isAnyReady = lifts.contains { !isIt($0) && !$0.isFinished && !$0.isPutOff }
+        return lifts.map { other in
+            var other = other
+            if isIt(other) {
+                other.isPutOff = true
+            } else if !isAnyReady {
+                other.isPutOff = false
+            }
+            return other
+        }
+    }
+
     /// Rest in seconds after `last`, the set just logged, or nil when nothing is
     /// left. `lifts` are as they stand with it counted.
     ///

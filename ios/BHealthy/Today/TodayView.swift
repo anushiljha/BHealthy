@@ -58,8 +58,9 @@ struct TodayView: View {
 
     @ViewBuilder
     private func planned(_ program: Program) -> some View {
-        let words = TodayWords(program: program, today: store.today)
-        let card = store.card(for: program)
+        let plan = store.planAsDone(program)
+        let words = TodayWords(program: plan, today: store.today)
+        let card = store.card(for: plan)
         WorkoutCard(
             card: card,
             words: words,

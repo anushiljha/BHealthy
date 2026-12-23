@@ -49,6 +49,12 @@ final class TodayStore {
         snapshot?.settings.gym(on: today).flatMap { program.gym($0) } ?? program.defaultGym ?? program.gyms[0]
     }
 
+    /// The plan as you do it at today's gym, with your kept swaps in place. Home and
+    /// Today draw this one; a session starts from the plan as it's written.
+    func planAsDone(_ program: Program) -> Program {
+        program.applying(keptSwaps: snapshot?.keptSwaps ?? [], gym: gym(in: program).id)
+    }
+
     /// What the engine works Today's card and Home's moment out from.
     func input(for program: Program) -> TodayInput {
         let gym = self.gym(in: program)
@@ -141,7 +147,8 @@ final class TodayStore {
 
     /// Opens the session for `card`. Start lays out every slot of the workout,
     /// with your kept swaps in place, for the list to show; nothing is saved until
-    /// you start from there. Resume opens the one already going.
+    /// you start from there. Resume opens the one already going. `program` is the
+    /// plan as it's written.
     func openSession(for card: TodayCard, program: Program, planVersionID: Int64?) async -> SessionStore? {
         guard let database else { return nil }
         do {
@@ -167,10 +174,11 @@ final class TodayStore {
                     slots: Self.slots(of: workout, in: plan, week: next.week, loads: now.machineLoads[gym] ?? [:]),
                     startedAt: .now
                 ),
-                program: plan,
+                program: program,
                 database: database,
                 history: now.finished.map(\.logged),
-                steps: now.weightSteps[gym] ?? [:]
+                steps: now.weightSteps[gym] ?? [:],
+                loads: now.machineLoads[gym] ?? [:]
             )
         } catch {
             problem = "The session didn't open: \(error.localizedDescription)"

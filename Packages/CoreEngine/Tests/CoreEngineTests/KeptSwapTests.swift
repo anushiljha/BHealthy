@@ -32,6 +32,14 @@ struct KeptSwapTests {
         #expect(swapped.swaps == ["pulldown", "assisted-pull-up"])
     }
 
+    @Test func aSlotOffersItsSwapsAndTheWayBack() throws {
+        let slots = try #require(try program().workout("a")?.blocks[0].slots)
+        #expect(slots[1].choices(besides: "pulldown") == ["assisted-pull-up", "db-press"])
+        #expect(slots[1].choices(besides: "db-press") == ["pulldown", "assisted-pull-up"])
+        // The squat lists none.
+        #expect(slots[0].choices(besides: slots[0].exercise).isEmpty)
+    }
+
     @Test func aSwapLeavesTheOrderAndTheRestsAlone() throws {
         let program = try program()
         let swapped = program.applying(keptSwaps: [kept("db-press")], gym: "main")
