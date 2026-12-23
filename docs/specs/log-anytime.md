@@ -55,8 +55,9 @@ the rotation as it always was. Out of order, the one you jumped over comes back:
 
 It goes by the day a workout is for, not by when it was typed in: with A and C done today
 and B then added for yesterday, B is next again, since yesterday is the longest ago.
-Workouts never done in this phase come first, in the rotation's order. The full rules
-are in [the rules engine](rules-engine.md#the-next-workout).
+Workouts never done in this phase come first, starting after the last one done: with only
+B done, C is next, then A. The full rules are in
+[the rules engine](rules-engine.md#the-next-workout).
 
 ## Weigh-ins
 
