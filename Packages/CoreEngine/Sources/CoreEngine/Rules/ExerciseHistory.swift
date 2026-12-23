@@ -34,7 +34,11 @@ public struct ExerciseHistory: Sendable, Equatable {
     public let exercise: String
     public let load: Exercise.Load
     public let target: Target
-    /// Every session at this target with a logged set, oldest first.
+    /// What its weights count: what it loaded with in the latest ordinary session.
+    public let loadedWith: Exercise.LoadedWith
+    /// Every session at this target with a logged set, oldest first, but for the
+    /// ones that counted the weight another way: one side never joins a climb of
+    /// full numbers.
     public let entries: [Entry]
     /// What the next ordinary session starts from. Nil when no workout has the
     /// exercise any more, so there is no next time.
@@ -77,25 +81,30 @@ extension RulesEngine {
     public func exerciseHistory(
         for exercise: Exercise, target: Target, step: Double, history: [LoggedSession]
     ) -> ExerciseHistory {
+        let done = history.flatMap { session in
+            session.exercises
+                .filter { $0.exercise == exercise.id && $0.target == target && !$0.sets.isEmpty }
+                .map { (session: session, logged: $0) }
+        }
+        let latest = done.last { !$0.session.pickedWeek } ?? done.last
+        let loadedWith = latest?.logged.loadedWith ?? exercise.defaultLoadedWith
+
         var entries: [ExerciseHistory.Entry] = []
         var before: ExerciseHistory.Entry?
-        for session in history {
-            for logged in session.exercises
-            where logged.exercise == exercise.id && logged.target == target && !logged.sets.isEmpty {
-                let weight = Weights.working(logged.sets)
-                let compared = session.pickedWeek ? nil : before
-                let entry = ExerciseHistory.Entry(
-                    day: session.day,
-                    weekType: session.weekType,
-                    isPickedWeek: session.pickedWeek,
-                    logged: logged,
-                    weight: weight,
-                    weightChange: compared.map { weight - $0.weight },
-                    finalChange: compared.map { (logged.sets.last?.count ?? 0) - $0.finalCount }
-                )
-                entries.append(entry)
-                if !session.pickedWeek { before = entry }
-            }
+        for (session, logged) in done where exercise.counts(logged, as: loadedWith) {
+            let weight = Weights.working(logged.sets)
+            let compared = session.pickedWeek ? nil : before
+            let entry = ExerciseHistory.Entry(
+                day: session.day,
+                weekType: session.weekType,
+                isPickedWeek: session.pickedWeek,
+                logged: logged,
+                weight: weight,
+                weightChange: compared.map { weight - $0.weight },
+                finalChange: compared.map { (logged.sets.last?.count ?? 0) - $0.finalCount }
+            )
+            entries.append(entry)
+            if !session.pickedWeek { before = entry }
         }
 
         // Only whether a week was picked matters to a suggestion's weight.
@@ -104,9 +113,13 @@ extension RulesEngine {
             exercise: exercise.id,
             load: exercise.load,
             target: target,
+            loadedWith: loadedWith,
             entries: entries,
             next: program.uses(exercise.id)
-                ? suggestion(for: exercise, target: target, week: ordinaryWeek, step: step, history: history)
+                ? suggestion(
+                    for: exercise, target: target, week: ordinaryWeek, step: step, loadedWith: loadedWith,
+                    history: history
+                )
                 : nil
         )
     }

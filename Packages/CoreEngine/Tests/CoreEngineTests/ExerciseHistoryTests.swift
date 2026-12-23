@@ -116,6 +116,43 @@ struct ExerciseHistoryTests {
         #expect(history.next?.weight == 80)
     }
 
+    @Test func platesAndAPinNeverShareAClimb() throws {
+        func done(_ week: Int, _ loadedWith: Exercise.LoadedWith?, _ weight: Double) -> LoggedSession {
+            session(day(2026, 10, 5).adding(days: 7 * week), exercises: [logged(with: loadedWith, [(weight, 7)])])
+        }
+        let pin = [done(0, .pin, 180), done(1, .pin, 185)]
+        let plates = [done(2, .plates, 90), done(3, .plates, 95)]
+
+        let switched = try squats(pin + plates)
+        #expect(switched.loadedWith == .plates)
+        #expect(switched.entries.map(\.weight) == [90, 95])
+        #expect(switched.entries.map(\.weightChange) == [nil, 5])
+        #expect(switched.next?.weight == 95)
+
+        // Back on the pin, its own climb goes on.
+        let back = try squats(pin + plates + [done(4, .pin, 190)])
+        #expect(back.loadedWith == .pin)
+        #expect(back.entries.map(\.weight) == [180, 185, 190])
+        #expect(back.gain == 10)
+    }
+
+    @Test func aLighterWeekDoesntChangeHowTheClimbCounts() throws {
+        var sessions = weekly([[(100, 7)], [(45, 7)]])
+        sessions[0].exercises[0].loadedWith = .pin
+        sessions[1].exercises[0].loadedWith = .plates
+        sessions[1].pickedWeek = true
+        let history = try squats(sessions)
+        #expect(history.loadedWith == .pin)
+        #expect(history.entries.map(\.weight) == [100])
+    }
+
+    @Test func sessionsFromBeforeTheAppKeptItStayInTheClimb() throws {
+        var sessions = weekly([[(90, 7)], [(95, 7)]])
+        sessions[1].exercises[0].loadedWith = .plates
+        #expect(try squats(sessions).entries.map(\.weight) == [90, 95])
+        #expect(try squats([]).loadedWith == .pin)
+    }
+
     @Test func anExerciseThePlanDroppedHasNoNextTime() throws {
         // Workout A does planks where it did squats, and nothing offers squats.
         let engine = try TestPlan.engine {
