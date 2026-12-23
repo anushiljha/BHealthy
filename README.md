@@ -72,6 +72,15 @@ address, enter the address under Automatic updates on the You tab, and the app
 picks up each new plan when it opens. [The spec](docs/specs/plan-updates.md) has
 the details.
 
+## Backing up to a computer
+
+`python tools/receive_backups.py <folder> --login <you>` waits for copies of the
+log and keeps every one. It listens on the computer itself only;
+`tailscale serve --bg --set-path /backups http://127.0.0.1:8765` lets your own
+devices reach it, and it answers only your Tailscale login. Pick a private folder
+outside the repo that no cloud service syncs. The app doesn't send copies yet.
+[The spec](docs/specs/automatic-backups.md) has the details.
+
 ## Running the app on an iPhone
 
 1. Sign in to Xcode with your Apple account (Settings, then Accounts).
