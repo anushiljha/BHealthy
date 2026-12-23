@@ -249,7 +249,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.scene` | 440 | Home's scene at its shortest, under a sheet with a 32 pt corner |
 | `size.detailButton` | 64 | A main or secondary button with a second line |
 | `size.listIsle`, `size.listRow`, `size.listCat` | 112 wide, 104 high, 42 | The whole-workout list: an island, the least its row takes, and the cat on it |
-| `size.listChoice` | 100 | The least width of a choice under a lift |
+| `size.listChoice` | 100 | The least width of a choice under a lift, where they don't fit on one line |
 | `size.trailDot`, `size.trailGap` | 4, 9 | The trail's dots, and how far apart they are |
 | `size.stageIsle`, `size.stageCat` | 270, 92 | The one island over the card, and the cat on it |
 | `size.stage`, `size.stageShortest` | 250, 104 | The room above the card; under 250 the island shrinks with it |

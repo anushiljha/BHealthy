@@ -15,6 +15,9 @@ struct SwapPicker: View {
 
     @State private var keeps = false
 
+    /// Lines the toggle's words up with the lifts' names above it.
+    private static let toggleInset = Sizes.loadDrawing - (Sizes.detailButton + Sizes.buttonMedallion) / 2
+
     private var store: SessionStore { flow.store }
 
     var body: some View {
@@ -34,6 +37,7 @@ struct SwapPicker: View {
                         .toggle(isOn: keeps), .icon(.keepSwap), detail: words.keepLine(store.live, isOn: keeps)
                     )
                     .accessibilityAddTraits(keeps ? .isSelected : [])
+                    .padding(.leading, Self.toggleInset)
             }
             .foregroundStyle(.ink)
             .padding(Space.inset)

@@ -506,22 +506,31 @@ private struct LiftRow: View {
         }
     }
 
+    /// On one line where they fit, or else in columns.
     private var choiceButtons: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: Sizes.listChoice), alignment: .leading)], alignment: .leading, spacing: 0) {
-            ForEach(choices, id: \.self) { choice in
-                Button {
-                    act(choice)
-                } label: {
-                    Text(title(choice))
-                        .underline(choice == .go)
-                        .typeStyle(TypeScale.body)
-                        .foregroundStyle(choice == .go ? .ink : .skySoft)
-                        .frame(minHeight: Sizes.touch)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(title(choice)), \(slot.exercise.name)")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.l) { eachChoice }
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: Sizes.listChoice), alignment: .leading)],
+                alignment: .leading, spacing: 0
+            ) { eachChoice }
+        }
+    }
+
+    private var eachChoice: some View {
+        ForEach(choices, id: \.self) { choice in
+            Button {
+                act(choice)
+            } label: {
+                Text(title(choice))
+                    .underline(choice == .go)
+                    .typeStyle(TypeScale.body)
+                    .foregroundStyle(choice == .go ? .ink : .skySoft)
+                    .frame(minHeight: Sizes.touch)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(title(choice)), \(slot.exercise.name)")
         }
     }
 }
