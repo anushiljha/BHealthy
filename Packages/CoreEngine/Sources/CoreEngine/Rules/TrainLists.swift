@@ -1,4 +1,4 @@
-/// One card of the Train tab's Exercises (docs/specs/v0.1.md): a workout and
+/// One card of the Train tab's Exercises (docs/specs/train.md): a workout and
 /// the exercises listed under it.
 public struct ExerciseGroup: Sendable, Equatable {
     /// Nil for the last group, "No longer in the plan".
