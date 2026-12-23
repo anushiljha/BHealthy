@@ -1,0 +1,198 @@
+# What the matcher knows about words. The pantry items are in items.toml.
+#
+# Everything here is written the way a name looks after plain() in names.py:
+# lowercase, no accents or apostrophes, hyphens as spaces, singular.
+
+# Same word, one spelling. Plurals that the rules in names.py would get wrong are
+# here too.
+[spelling]
+leaves = "leaf"
+leave = "leaf"
+halves = "half"
+loaves = "loaf"
+cookies = "cookie"
+brownies = "brownie"
+pies = "pie"
+veggies = "veggie"
+smoothies = "smoothie"
+chilies = "chili"
+chillies = "chili"
+chilli = "chili"
+chiles = "chili"
+chile = "chili"
+chily = "chili"
+ajies = "aji"
+yoghurt = "yogurt"
+yoghurts = "yogurt"
+bulgar = "bulgur"
+dessicated = "desiccated"
+asafetida = "asafoetida"
+doughnuts = "donut"
+doughnut = "donut"
+barbeque = "barbecue"
+bbq = "barbecue"
+frankfurters = "frankfurter"
+savoury = "savory"
+flavour = "flavor"
+flavoured = "flavored"
+colouring = "coloring"
+colour = "color"
+molasses = "molasses"
+schnapps = "schnapps"
+swiss = "swiss"
+
+# Two spellings of a pair of words.
+[pairs]
+"bread crumb" = "breadcrumb"
+"chick pea" = "chickpea"
+"jell o" = "jello"
+"half n half" = "half and half"
+"half half" = "half and half"
+"hard boiled" = "hardboiled"
+"hard cooked" = "hardboiled"
+"semi sweet" = "semisweet"
+"non dairy" = "nondairy"
+"non fat" = "nonfat"
+"non stick" = "nonstick"
+"ginger root" = "gingerroot"
+"soy milk" = "soymilk"
+"corn flour" = "cornflour"
+"corn starch" = "cornstarch"
+"corn bread" = "cornbread"
+"flax seed" = "flaxseed"
+"crab meat" = "crabmeat"
+"hot dog" = "hotdog"
+"rib eye" = "ribeye"
+"ro tel" = "rotel"
+"black eye pea" = "black eyed pea"
+"pound cake" = "poundcake"
+"mung dal bean" = "mung bean"
+
+[ignore]
+# Words that never change what you'd buy: sizes, cuts, how it's kept or cooked, and
+# praise. When a name holds several, as few as possible are dropped, so "whole canned
+# tomatoes" is canned tomatoes and not tomatoes.
+words = """
+fresh freshly large medium small extra jumbo big giant thin thinly thick thickly
+chopped minced diced sliced shredded grated crushed crumbled cubed halved quartered
+julienne julienned torn half square chunk cube piece strip pod bite size sized cut style
+peeled seeded deseeded deveined pitted cored trimmed washed rinsed drained packed firmly
+lightly finely coarsely roughly loosely ripe raw uncooked cooked precooked prepared
+bought homemade home made organic natural pure real quality good best better premium
+fine finest fancy select choice plain unsalted salted unseasoned light lite skinless
+boneless bonein lean frozen thawed refrigerated chilled canned tinned bottled jarred
+jar can tin package packet dry instant quick cooking fast ready use unsweetened
+sweetened diet healthy request regular original classic traditional imported domestic
+melted softened soft cold cool warm hot room temperature baby mini miniature young
+tender day old stale optional assorted your favorite whole split toasted roasted
+flavored flavor seedless marinated chunky unpeeled skinned skim kosher crisp crispy
+crunchy brand concentrated condensed sifted unsifted tart firm percent of slab center
+"""
+
+# Things a label promises. They don't change the item, and each goes as a whole:
+# dropping the word "fat" alone would turn bacon fat into bacon.
+claims = [
+    "low fat", "lower fat", "reduced fat", "less fat", "fat free", "full fat", "nonfat", "lowfat", "fatfree",
+    "low sodium", "lower sodium", "reduced sodium", "less sodium", "sodium free",
+    "low salt", "reduced salt", "less salt", "salt free", "no salt added", "no added salt", "no salt",
+    "low sugar", "reduced sugar", "less sugar", "sugar free", "sugarfree", "no sugar added", "no added sugar",
+    "low calorie", "reduced calorie", "less calorie", "calorie free", "low cal",
+    "low carb", "low cholesterol", "cholesterol free", "caffeine free", "decaffeinated",
+    "part skim", "all natural", "free range", "store bought", "storebought", "ready to use", "ready made",
+    "water packed", "oil packed", "skin on", "bone in", "bite size", "day old", "all purpose",
+    "very fresh", "very ripe", "home style", "old fashioned",
+]
+
+# Brands, as whole names, so that Green Giant going doesn't take green beans with it.
+brands = [
+    "kraft", "campbell", "lipton", "hershey", "betty crocker", "pillsbury", "philadelphia", "hellmann",
+    "best food", "knorr", "swanson", "heinz", "del monte", "hunt", "progresso", "mccormick", "goya", "nestle",
+    "nestle toll house", "jif", "skippy", "smucker", "uncle ben", "success", "robin hood", "stella doro",
+    "vlasic", "lasueur", "johnsonville", "tanqueray", "kc masterpiece", "land o lake", "jimmy dean",
+    "duncan hine", "eagle brand", "trader joe", "emeril", "wish bone", "hormel", "oscar mayer", "barilla",
+    "prego", "ragu", "classico", "breyer", "dole", "green giant", "bird eye", "perdue", "tyson",
+    "butterball", "ocean spray", "quaker", "kellogg", "general mill", "carnation", "borden", "mazola",
+    "wesson", "lawry", "durkee", "gold medal", "king arthur", "pepperidge farm", "nabisco",
+    "keebler", "hidden valley", "stove top", "jiffy", "old el paso", "ortega", "tostito", "la choy",
+    "kikkoman", "good season", "simply potato", "bob red mill", "lea and perrin", "lea perrin", "mr dash",
+    "baker", "fleischmann", "red star", "bertolli",
+    "buitoni", "muir glen", "contadina", "bush", "van camp", "stokely", "libby", "thai kitchen",
+    "ken steak house", "newman own", "sargento", "atheno", "daisy", "dannon",
+    "yoplait", "silk", "blue diamond", "planter", "sun maid",
+]
+
+# Words that don't matter only on some shelves. Dried basil is still basil, but dried
+# blueberries aren't blueberries and dried beef isn't beef. Mint leaves are mint, but
+# grape leaves aren't grapes. Gluten-free soy sauce is soy sauce, but gluten-free
+# flour isn't flour.
+[ignore_on]
+dried = ["staple", "baking", "dairy", "legume", "grain", "nut", "herb", "spice", "sauce", "drink"]
+dehydrated = ["dairy", "herb", "spice"]
+ground = ["herb", "spice", "nut"]
+leaf = ["herb"]
+sprig = ["herb"]
+stem = ["herb"]
+stalk = ["herb", "vegetable"]
+floret = ["vegetable"]
+clove = ["vegetable"]
+sheet = ["baking", "grain"]
+puree = ["fruit"]
+fillet = ["protein"]
+meat = ["protein"]
+loin = ["protein"]
+nut = ["nut"]
+gluten = ["dairy", "protein", "legume", "vegetable", "fruit", "nut", "herb", "spice", "sauce", "drink"]
+free = ["dairy", "protein", "legume", "vegetable", "fruit", "nut", "herb", "spice", "sauce", "drink"]
+
+[front]
+# A color in front changes nothing: red onions are onions.
+colors = "white red green yellow black brown purple golden dark sweet blue pink"
+
+# ... except in front of these items, where it does.
+colors_matter = [
+    "salt", "vinegar", "vegetable oil", "butter", "cheese", "chili sauce", "black pepper", "lemon", "lime",
+    "chocolate", "semisweet chocolate", "dark chocolate", "chocolate chips", "tapioca starch",
+]
+
+# After these last words, a flavor or a variety in front is safe to ignore: a
+# blueberry bagel is a bagel. In front of milk, butter, flour or oil it isn't, so
+# hazelnut butter stays an item of its own.
+flavors_ok = [
+    "bagel", "english muffin", "spaghetti", "linguine", "fettuccine", "penne", "pasta", "rigatoni",
+    "lasagna noodle", "egg noodle", "ramen noodle", "rice noodle", "sherbet", "sorbet", "salsa", "vinaigrette",
+    "gin", "vodka", "rum", "tequila", "whiskey", "beer", "sausage", "crouton", "cookie", "cracker",
+    "graham cracker", "tortilla", "bun", "jam", "preserve", "marmalade", "jelly", "coffee", "tea", "apple",
+    "tomato", "onion", "potato", "mushroom", "shrimp", "salmon", "tuna", "ham", "bacon", "lentil",
+    "pudding mix", "cake mix", "pie filling", "coffee creamer", "bread mix", "frosting", "frosting mix",
+    "pancake mix", "baking mix", "gelatin dessert mix", "jello", "chili pepper", "bell pepper",
+    "sour cream", "cream cheese", "cottage cheese", "cheddar cheese", "swiss cheese", "mozzarella cheese",
+    "ice cream", "ranch dressing", "curry paste", "breakfast cereal", "cereal", "soda",
+    "vinaigrette dressing", "italian dressing", "cooking spray", "red wine", "white wine", "sandwich roll", "dinner roll",
+    "pork chop", "lamb chop", "deli turkey", "bratwurst", "udon noodle", "cake layer", "baked bean", "refried bean", "pinto bean", "frozen yogurt",
+]
+
+# These make it another food, whatever the last words are.
+never = [
+    "pickled", "candied", "imitation", "mock", "vegetarian", "vegan", "veggie", "meatless", "soy", "tofu", "oyster",
+    "refried", "fermented", "fried", "gluten", "free", "dried", "dehydrated", "ground", "powdered", "deviled", "sour",
+    "blood", "substitute", "stuffed", "breaded", "au", "gratin", "scalloped", "custard", "rose",
+]
+
+# A name that mentions one of these must land on an item that goes by it too, so
+# lamb steaks don't become beef, and turkey ham doesn't become ham.
+animals = """
+beef veal pork ham bacon lamb goat mutton chicken turkey duck goose quail rabbit venison elk
+bison buffalo ostrich kangaroo fish cod halibut haddock tilapia catfish trout bass snapper
+swordfish shark salmon tuna mackerel sardine anchovy mahi marlin monkfish perch pike grouper
+sole flounder shrimp prawn crab lobster clam mussel oyster scallop squid calamari octopus egg
+"""
+
+# A flavor in front of these last words makes it the flavored item instead.
+[flavored]
+yogurt = "flavored yogurt"
+gelatin = "gelatin dessert mix"
+
+# "Tuna in olive oil" is tuna, but "chicken with rice soup" isn't chicken. When one
+# of these comes after the "in" or "with", the first words don't stand alone.
+[whole]
+dishes = "soup stew dinner pizza casserole salad"
