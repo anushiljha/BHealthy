@@ -2,8 +2,8 @@
 
 The screens you use at the gym. First the whole workout as a list, then one lift
 at a time: its island, the weight drawn as the thing you load, and one button
-that logs the set. All of it is built but two parts: which lift opens by itself when
-you mix pairs, and the Lock Screen.
+that logs the set. All of it is built but one part: which lift opens by itself when
+you mix pairs.
 
 Three questions have to be answered at a glance, from a bench, out of breath:
 which lift am I on, what did I just do, and is this lift finished?
@@ -312,15 +312,21 @@ weight.
 A Live Activity shows the session on the Lock Screen and in the Dynamic Island,
 from the first lift's card until Finish.
 
-- **The rest** as a countdown the system runs by itself, then "Go".
-- **The next set:** `Lat pulldown, set 2 of 3`.
-- **One button,** `Log 120 × 10`, at the numbers the card would open with. It logs
-  the set, moves on to the next lift and starts its rest, without opening the app.
-  A set that went differently is fixed from the strip afterwards. With no weight to
-  suggest yet, there is no button.
+- **The sun is the rest** here too, on the live session's sky: a countdown the system
+  runs by itself inside a ring that drains, then "Go". With no rest it's small.
+- **The next set:** `Lat pulldown`, and `Set 2 of 3` under it.
+- **One button,** `Log 120 × 10`, at the numbers on the card, the ones you had already
+  changed and any drops included. It logs the set, moves on to the next lift and
+  starts its rest, without opening the app. A set that went differently is fixed from
+  the strip afterwards. With no weight to suggest yet there is no button, and the line
+  reads `Set 1 of 3, find a weight`.
+- **The cat** sits on the button, asleep while you rest and awake once it's Go.
+- **Once nothing is left** it cheers beside `That was the last set` and `Tap to finish
+  the workout`.
 - Tapping anywhere else opens the app on that set.
-- In the Dynamic Island: the lift and the countdown, and the same button when it's
-  held open.
+- **In the Dynamic Island:** the next set's numbers and the countdown. A lift's name
+  doesn't fit beside the camera, so it shows when the island is held open, with the sun,
+  the cat and the same button.
 
 iOS sets some limits. A button works only once Face ID has unlocked the phone. An
 activity lasts at most 8 hours, and may be cut off above 160 pt high. A closed app
@@ -329,7 +335,14 @@ end of the rest. The notification stays, since it makes the sound.
 
 The button runs in the app's process, through the same code as Log on the card,
 which reads the open session from the database. So it works after iOS has closed
-the app, and needs no shared folder between the app and the extension.
+the app, and needs no shared folder between the app and the extension. The button
+carries its set: the lift, the set's number, and what it says. A second tap finds that
+number taken and logs nothing.
+
+It keeps up with the session's screen: a new set, a rest skipped, a weight changed,
+once the numbers settle. A session left open stays, without its rest. One that is
+finished, dropped or settled from an earlier day goes. Swiped away, it comes back the
+next time the session is opened. On the always-on display the sky turns to night.
 
 ## Motion
 
@@ -459,8 +472,8 @@ counted.
 1. **The screen,** with skip, swap and putting off: the plan field, the migration
    and the engine first, then the list, the lift and the rest. The mixed-pair order
    goes in last, once it's settled.
-2. **The Lock Screen.** Tried first: a bare widget extension signed with a free
-   account.
+2. **The Lock Screen,** drawn by a widget extension. That one can be signed with a free
+   account is checked on the iPhone before it's merged.
 3. **Pounds or kilograms** for body weight.
 
 ## Not in this slice

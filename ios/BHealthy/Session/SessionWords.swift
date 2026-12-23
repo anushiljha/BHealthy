@@ -61,9 +61,18 @@ struct SessionWords {
 
     /// "120 × 10, then 95 × 8": a set with its drops.
     func set(_ set: LiveSet, slot: SessionSlot) -> String {
-        let numbers = [numbers(weight: set.weight, count: set.count, slot: slot)]
-            + set.drops.map { self.numbers(weight: $0.weight, count: $0.count, slot: slot) }
-        return numbers.joined(separator: ", then ")
+        numbers(weight: set.weight, count: set.count, drops: set.drops, slot: slot)
+    }
+
+    /// The same, for the numbers of a set still to log.
+    func numbers(_ draft: SessionStore.Draft, slot: SessionSlot) -> String {
+        numbers(weight: draft.weight, count: draft.count, drops: draft.drops, slot: slot)
+    }
+
+    private func numbers(weight: Double, count: Int, drops: [Drop], slot: SessionSlot) -> String {
+        ([Drop(weight: weight, count: count)] + drops)
+            .map { numbers(weight: $0.weight, count: $0.count, slot: slot) }
+            .joined(separator: ", then ")
     }
 
     /// "3+" for the most reps left.
@@ -120,6 +129,11 @@ struct SessionWords {
 
     // MARK: The lift's card
 
+    /// "Set 2 of 3": the lift's next set.
+    func setLine(_ slot: SessionSlot) -> String {
+        "Set \(slot.nextNumber) of \(slot.live.plannedSets.high)"
+    }
+
     /// The line over the lift's name: "Set 2 of 3, last set 90 × 8".
     func cardLine(_ store: SessionStore, slot: SessionSlot) -> String {
         let number = store.openNumber
@@ -130,7 +144,7 @@ struct SessionWords {
             return "Set \(number) was skipped"
         case .logging:
             if let drop = store.openDrop { return "Set \(number), drop \(drop + 1)" }
-            let set = "Set \(number) of \(slot.live.plannedSets.high)"
+            let set = setLine(slot)
             if let last = slot.live.sets.last {
                 return "\(set), last set \(numbers(weight: last.weight, count: last.count, slot: slot))"
             }

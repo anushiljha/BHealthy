@@ -13,6 +13,7 @@ struct RootView: View {
     @Environment(BackupStore.self) private var backup
     @Environment(AutomaticBackupStore.self) private var copies
     @Environment(TodayStore.self) private var today
+    @Environment(LockScreen.self) private var lockScreen
     @Environment(LaunchState.self) private var launch
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = TabName.home
@@ -29,6 +30,14 @@ struct RootView: View {
                     LaunchView()
                         .transition(.opacity)
                 }
+            }
+            .onOpenURL { url in
+                guard url == SessionActivity.url else { return }
+                // Straight to the set, so nothing plays first.
+                launch.finish()
+                guard !lockScreen.showNextSet() else { return }
+                tab = .today
+                lockScreen.isOpeningSession = true
             }
     }
 
@@ -77,6 +86,8 @@ struct RootView: View {
             // The log was read, for the first time or after something was saved.
             .onChange(of: today.snapshot) {
                 Task { await copies.sendIfDue() }
+                // A session settled or replaced since it was last shown.
+                Task { await lockScreen.end(besides: today.snapshot?.open?.id) }
             }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }

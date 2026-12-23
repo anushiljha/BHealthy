@@ -186,6 +186,19 @@ final class TodayStore {
         }
     }
 
+    /// Opens the session already going, for a tap on the Lock Screen. One from an
+    /// earlier day is settled first, and then there's none.
+    func resumeSession(program: Program) async -> SessionStore? {
+        await refresh()
+        guard let database, snapshot?.open != nil else { return nil }
+        do {
+            return try await SessionStore.load(database: database, program: program)
+        } catch {
+            problem = "The session didn't open: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
     /// Every slot of `workout` as this week sets it. `loads` is your plates or pin
     /// per exercise at the gym.
     static func slots(

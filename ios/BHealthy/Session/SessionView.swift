@@ -14,6 +14,7 @@ struct SessionView: View {
     @Environment(PlanStore.self) private var plans
     @Environment(TodayStore.self) private var today
     @Environment(AutomaticBackupStore.self) private var copies
+    @Environment(LockScreen.self) private var lockScreen
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -46,7 +47,9 @@ struct SessionView: View {
             }
         }
         .animation(Motion.crossfade, value: flow.screen)
+        .background { LockScreenFollower(flow: flow) }
         .onAppear {
+            lockScreen.follow(flow)
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear {
@@ -54,6 +57,8 @@ struct SessionView: View {
             RestAlert.cancel()
         }
         .onChange(of: scenePhase) { _, phase in
+            // Now, since the app may be asleep before the follower's wait is over.
+            if phase != .active { Task { await lockScreen.show(flow) } }
             switch phase {
             case .background: flow.store.scheduleRestAlert(words: words)
             case .active: RestAlert.cancel()
@@ -63,6 +68,7 @@ struct SessionView: View {
         .onChange(of: flow.store.isClosed) { _, closed in
             guard closed else { return }
             dismiss()
+            Task { await lockScreen.leave(flow) }
             // Now rather than back on Today, in case the phone is locked at once.
             Task { await copies.sendIfDue() }
         }
@@ -106,5 +112,29 @@ struct SessionView: View {
             return
         }
         flow.replace(with: store)
+    }
+}
+
+/// Keeps the Lock Screen in step with the session on the screen. It's a view of its
+/// own so that turning the weight, which passes many numbers a second, redraws nothing
+/// but this.
+private struct LockScreenFollower: View {
+    let flow: SessionFlow
+
+    @Environment(LockScreen.self) private var lockScreen
+
+    /// What the Lock Screen shows, and whether there's a card for it to start with.
+    private struct Cue: Equatable {
+        let state: SessionActivity.ContentState
+        let isOnLift: Bool
+    }
+
+    var body: some View {
+        Color.clear
+            .task(id: Cue(state: .init(flow.store), isOnLift: flow.screen == .lift)) {
+                // Until the numbers have settled.
+                guard (try? await Task.sleep(for: .seconds(0.5))) != nil else { return }
+                await lockScreen.show(flow)
+            }
     }
 }
