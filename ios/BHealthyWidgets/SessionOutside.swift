@@ -154,7 +154,7 @@ private struct LogButton: View {
 
 extension SessionActivity.NextSet {
     /// "Lat pulldown, set 2 of 3, 120 by 10".
-    var spoken: String {
+    nonisolated var spoken: String {
         [lift, line.lowercased(), numbers?.replacingOccurrences(of: "×", with: "by")]
             .compactMap { $0 }
             .joined(separator: ", ")

@@ -254,6 +254,8 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | `size.stageIsle`, `size.stageCat` | 270, 92 | The one island over the card, and the cat on it |
 | `size.stage`, `size.stageShortest` | 250, 104 | The room above the card; under 250 the island shrinks with it |
 | `size.sun`, `size.sunSmall`, `size.sunResting` | 84, 72, 42 | The sun as the rest timer, where a short scene leaves it less room, and while no rest runs |
+| `size.lockSun`, `size.lockCat` | 64, 58 | The Lock Screen's card: the sun, and the cat on its button |
+| `size.islandSun`, `size.islandCat`, `size.islandTimer` | 52, 44, 42 | The Dynamic Island held open, and the countdown's room while it's closed |
 | `size.skyIsle`, `size.skyButton` | 104, 124 wide | A small island in the sky, and its button with the name under it, `space.s` clear of the edge. `LiftStage` works out where everything in the scene goes |
 | `size.dot`, `size.dotRing` | 9, 23 | A lift's dot in the top row, and the ring around the one you're on |
 | `size.loadDrawing` | 48 | The plate, dumbbell, pin stack or paw print beside a lift you could swap to |

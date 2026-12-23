@@ -23,6 +23,7 @@ debug builds. Each piece gets a spec before it gets built.
   shown as the target to beat
 - Handles supersets and drop sets
 - Starts a rest timer when a set is logged, with a notification when rest ends
+- Shows the rest and the next set on the Lock Screen, where one button logs it
 - Shows each exercise's climb at a glance
 - Works offline: no account, no ads, no analytics, plus a backup file you keep
 
@@ -97,8 +98,9 @@ outside the repo that no cloud service syncs. The app doesn't send copies yet.
    and tap **Import your plan** on Today. **Try the sample plan** loads the one
    in `samples/`.
 
-The project's source folder is synchronized: a Swift file added under
-`ios/BHealthy/` is part of the app without editing the project.
+The project's source folders are synchronized, so a new Swift file needs no change to
+the project: `ios/BHealthy/` is the app, `ios/BHealthyWidgets/` the extension that
+draws the Lock Screen, and `ios/Common/` belongs to both.
 
 ## Fonts, icons and the database library
 

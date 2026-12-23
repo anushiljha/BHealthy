@@ -3,7 +3,7 @@ import Foundation
 
 /// The button on the Lock Screen and in the Dynamic Island. iOS runs it in the app's
 /// own process without opening it, starting the app first if it was closed.
-nonisolated struct LogSetIntent: LiveActivityIntent {
+struct LogSetIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log a set"
     static let isDiscoverable = false
 
