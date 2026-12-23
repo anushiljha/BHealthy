@@ -1,0 +1,48 @@
+# A made-up kitchen of 40 things, to try the ideas with. One food a line.
+# Salt, pepper, oils, sugar, flour, herbs, spices, butter and cornstarch are assumed.
+
+# proteins
+chicken breast
+chicken thighs
+shrimp
+eggs
+white fish
+canned tuna
+tofu
+
+# vegetables
+tomatoes
+broccoli
+bell pepper
+spinach
+carrots
+peas
+cabbage
+mushrooms
+corn
+cucumber
+
+# basics
+rice
+pasta
+egg noodles
+tortillas
+bread
+potatoes
+onions
+garlic
+ginger
+canned tomatoes
+lemons
+limes
+soy sauce
+coconut milk
+plain yogurt
+hot sauce
+vinegar
+honey
+mustard
+peanut butter
+salsa
+mayonnaise
+barbecue sauce

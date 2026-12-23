@@ -9,7 +9,7 @@ app is in daily use.
 Every number below was measured on the real datasets in December 2026, with trial
 code that isn't in the repo. The pipeline in [`ml/`](../../ml/README.md) is built
 from this spec, and replaces the numbers here as each part of it is done. So far
-that's the matcher and the pairings.
+that's the matcher, the pairings and the ideas.
 
 ## What has to hold
 
@@ -26,9 +26,10 @@ that's the matcher and the pairings.
 
 > **Soy-garlic tofu with broccoli, over rice**
 > or with cabbage, or bell pepper
-> 250 g tofu, 75 g dry rice · about 30 g protein · usually 35 min
-> Press and crisp the tofu first, then set it aside. Vegetables next, then
-> everything back in with soy, garlic and ginger.
+> 250 g extra-firm tofu, 75 g dry rice · about 30 g protein · usually 35 min
+> Press the tofu for ten minutes and cube it, so it crisps. Cook the tofu in a hot
+> pan, then set aside. Vegetables next, then everything back in with the soy sauce,
+> garlic and ginger.
 
 An idea is a protein, a **style**, a base and a vegetable or two. There are no
 measured spoons and no numbered steps.
@@ -36,9 +37,11 @@ measured spoons and no numbered steps.
 - **Styles** are written by hand: 18 of them, such as masala, coconut curry,
   soy-garlic stir-fry, taco, lemon-garlic and fried rice. Each names what it needs
   (with swaps, such as lemon or lime), what's nice to have, the bases it goes with
-  and how to cook it in one or two sentences.
+  and how to cook it in one or two sentences. Those sentences name what you have: if
+  it's lime, they say lime.
 - **Proteins** carry a serving in grams and one line of their own: tofu gets
   pressed, shrimp takes 2 to 3 minutes, chicken is done at 165 °F (74 °C) inside.
+  There are 11.
 - **Vegetables** are picked from what you have. The best three are shown, and any of
   them will do.
 - **Minutes** are the middle of what similar recipes state, up to 90. They run
@@ -48,7 +51,8 @@ measured spoons and no numbered steps.
 
 This is the part learned from data. Across 122,580 real meals, count how often two
 ingredients turn up together, and compare that with how often they would by chance.
-An idea's score is the average over all its pairs.
+An idea's score is the average over all its pairs, with its first vegetable: the others
+are offered in its place, not with it.
 
 Tested once on 12,177 meals kept aside, with no ingredient list shared with the rest.
 Take a real ingredient out, offer it next to another one drawn by how common it is,
@@ -73,15 +77,22 @@ do no worse.
 
 A protein and a style are paired only when at least 10 real meals do it, with that
 food as the only main protein. Without that condition, eggs went with barbecue
-sauce, because they hold meatloaf together. A food with too few meals of its own
-borrows from its family: ground chicken from chicken, salmon from other fish. Of
-198 combinations of 11 proteins and 18 styles, 148 pass. An idea that scores below
-zero, so less often together than by chance, is dropped.
+sauce, because they hold meatloaf together. They do the same without meat: 63% of the
+egg meals with tomato and basil had breadcrumbs, ricotta, flour or the like, so they
+were lasagna and fritters. Next to one of those, an egg doesn't count.
+
+A food with too few meals of its own borrows from its family: ground chicken from
+chicken, salmon from other fish. Of 198 combinations of 11 proteins and 18 styles, 143
+pass, backed by 15,509 meals. An idea that scores below zero, so less often together
+than by chance, is dropped.
 
 ### Foods you never eat
 
 The list is kept on the phone and starts empty. Ideas are built only from the item
-table, so a food on the list can't get in. Recipes are harder: with three foods
+table, so a food on the list can't get in, not even as the one thing to buy. A swap
+steps in where there is one, and the idea goes where there isn't. "Beef" has to cover
+every beef item in the table, since the matcher alone reads it as one cut. Recipes are
+harder: with three foods
 avoided, 1.6% of the recipes that passed the item check still named one of them, or
 something as vague as "meat", in an ingredient the table didn't know. A second
 check, on the words of the line and the title, is needed before any recipe is shown.
@@ -92,19 +103,21 @@ refried beans. This is a list of preferences, **not protection from an allergy**
 ## The pantry
 
 You mark about 40 things as in or out. Staples (salt, pepper, water, oil, sugar,
-flour), herbs, spices, butter, cornstarch and sesame oil are assumed. With one such list of 40, against the 6,898
-different Food.com meals that suit a weeknight and leave out the avoided foods:
+flour), herbs, spices, butter, cornstarch and sesame oil are assumed. With
+[one such list of 40](../../ml/sample/pantry.txt):
 
 | At home | Ideas | Recipes you could follow exactly |
 | --- | --- | --- |
-| All 40 | 89 | 281 |
-| A normal week: 23 basics, 2 proteins, 3 vegetables | 18 (12 to 23) | 42 (12 to 103) |
-| Any 20 of the 40 | 7 | 25 |
+| All 40 | 81 | 281 |
+| A normal week: 23 basics, 2 proteins, 3 vegetables | 21 (16 to 26) | 42 (12 to 103) |
+| Any 20 of the 40 | 6 (1 to 15) | 25 |
 
-The second and third rows are the middle of 60 and 40 random draws; the brackets
-hold 8 in 10 of them. There are fewer ideas than recipes, but they're steadier: 7%
-of those weeks had fewer than 5 recipes, and none had fewer than 5 ideas. The basics
-matter most: with no garlic at home, most styles are gone.
+The second and third rows are the middle of 200 random draws; the brackets hold 8 in
+10 of them. The recipes were counted in the trial, on 60 and 40 draws, among the 6,898
+different Food.com meals that suit a weeknight and leave out the avoided foods. There
+are fewer ideas than recipes, but they're steadier: 7% of those weeks had fewer than 5
+recipes, and no week had fewer than 13 ideas. The basics matter most: without garlic,
+the 81 ideas fall to 27. Half a kitchen can give none.
 
 ## Which ideas come first
 
@@ -112,6 +125,13 @@ A plain score, worked out on the phone from numbers you can see: how well it goe
 together, what's missing, protein, time, and what you've cooked or turned down. The
 list mixes proteins and styles, so it never opens with five stir-fries. An idea can
 always say why it's there.
+
+The weights are set by hand, in the units of the score above, where most ideas fall
+between 0 and 0.8. An idea loses 0.45 for each one before it with the same protein, and
+0.6 for each with the same style. Ten grams of protein past 25 add 0.05, and ten
+minutes past 30 take off 0.03, so both only break near ties. Ideas with something
+missing come after the rest. Cooked and turned-down meals come in on the phone, and
+only they could tell whether these weights suit you.
 
 **No trained ranker.** The plan was to learn one from the 1.13 million ratings. It
 was tried on 1,306 people it had never seen, tuned on 650 others:
@@ -137,7 +157,8 @@ model would add weight to the app for a gain nobody would notice.
 ## Protein
 
 **Ideas** use USDA values for a stated weight of the protein and the base, and leave
-the vegetables out. The 89 ideas above run from 29 to 45 g a serving.
+the vegetables out. The 81 ideas above run from 29 to 45 g a serving. Chickpeas are the
+one protein that can fall short of 25 g: a can with rice comes to 23.
 
 The pack's label wins when you type it in, because the same name can hide very
 different foods. USDA's tofu runs from 7 to 17 g of protein per 100 g, and its raw

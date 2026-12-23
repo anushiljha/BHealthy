@@ -1,0 +1,130 @@
+# The ways to cook something, written by hand. Each one is a flavor, not a recipe.
+#
+# needs   what it can't do without. In a list of swaps the first is the usual one, and any
+#         of them will do.
+# nice    good with it, never asked for.
+# bases   what it goes over or into.
+# how     a sentence or two. {protein} is the protein, and {lemon} is whatever fills the
+#         need that starts with lemon. What the protein itself needs is in foods.toml.
+# title   only when "Masala tofu with peas, over rice" isn't the way to say it.
+# adds    grams of a protein that's part of the style, such as the egg in fried rice.
+#         `alone` is for when that's the only protein.
+
+[masala]
+needs = [
+    ["onion"], ["tomato", "canned tomatoes", "tomato paste"], ["ginger", "ginger garlic paste"],
+    ["garlic", "ginger garlic paste"], ["garam masala"], ["turmeric"]
+]
+nice = ["cumin", "chili powder", "ground coriander", "cilantro", "green onion"]
+bases = ["rice", "tortillas", "pita bread", "bread"]
+how = "Brown the onion, add the ginger, garlic, garam masala and turmeric, then the tomato until it thickens. Simmer the vegetables and {protein} in it."
+
+[tandoori]
+needs = [["plain yogurt", "greek yogurt"], ["garam masala"], ["chili powder", "paprika"], ["lemon", "lime"]]
+nice = ["garlic", "ginger", "cumin", "turmeric", "cilantro"]
+bases = ["rice", "pita bread", "tortillas", "potato"]
+how = "Coat the {protein} and vegetables in yogurt, {lemon}, garam masala and {chili powder}. Air-fry or roast hot until the edges char."
+
+["coconut curry"]
+needs = [["coconut milk"], ["curry powder", "curry paste"], ["garlic"], ["onion"]]
+nice = ["ginger", "lime", "cilantro", "fish sauce", "basil"]
+bases = ["rice", "rice noodles"]
+how = "Soften the onion, then fry the garlic and {curry powder} for a minute. Pour in the coconut milk and simmer the vegetables and {protein} in it."
+
+[soy-garlic]
+needs = [["soy sauce"], ["garlic"], ["ginger"]]
+nice = ["sesame oil", "green onion", "cornstarch", "honey", "red pepper flakes"]
+bases = ["rice", "egg noodles", "ramen noodles", "udon noodles", "rice noodles"]
+how = "Cook the {protein} in a hot pan, then set aside. Vegetables next, then everything back in with the soy sauce, garlic and ginger."
+
+["fried rice"]
+title = "Fried rice with {protein} and {vegetable}"
+needs = [["soy sauce"], ["egg"], ["garlic", "green onion"]]
+nice = ["sesame oil", "green onion", "onion", "ginger"]
+bases = ["rice"]
+how = "Scramble the egg and set it aside. Fry the vegetables and cooked {protein}, add cold rice, {garlic} and soy sauce on high heat, then stir the egg back in."
+adds = { egg = 50 }
+alone.how = "Scramble the eggs and set them aside. Fry the vegetables, add cold rice, {garlic} and soy sauce on high heat, then stir the eggs back in."
+
+[chili-garlic]
+needs = [["soy sauce"], ["garlic"], ["chili sauce", "chili paste", "hot sauce"], ["vinegar", "rice vinegar"]]
+nice = ["ginger", "onion", "cornstarch", "green onion", "ketchup"]
+bases = ["rice", "egg noodles", "ramen noodles"]
+how = "Cook the {protein} and vegetables, then toss them with the garlic, soy sauce, {chili sauce} and a little vinegar."
+
+[peanut]
+needs = [["peanut butter", "peanut sauce"], ["soy sauce"], ["lime", "rice vinegar"]]
+nice = ["garlic", "ginger", "chili paste", "honey", "cilantro", "peanuts"]
+bases = ["rice noodles", "egg noodles", "pasta", "rice"]
+how = "Whisk the {peanut butter}, soy sauce, {lime} and a little hot water. Toss it with the vegetables and cooked {protein}."
+
+[taco-spiced]
+needs = [["cumin", "taco seasoning"], ["chili powder", "taco seasoning"], ["lime", "salsa"]]
+nice = ["garlic", "onion", "cilantro", "sour cream", "salsa", "mexican cheese blend"]
+bases = ["tortillas", "corn tortillas", "rice"]
+how = "Cook the {protein} and vegetables with {cumin} and {chili powder}, and finish with {lime}."
+
+[lemon-garlic]
+needs = [["lemon"], ["garlic"], ["butter", "olive oil"]]
+nice = ["parsley", "parmesan", "red pepper flakes", "oregano", "thyme"]
+bases = ["pasta", "rice", "potato", "couscous"]
+how = "Cook the {protein} and vegetables. Soften the garlic with {butter} in the same pan, add lemon and a splash of water, and toss everything together."
+
+[tomato-basil]
+needs = [["canned tomatoes", "tomato sauce", "tomato"], ["garlic"], ["basil", "italian seasoning"]]
+nice = ["onion", "oregano", "parmesan", "red pepper flakes", "mozzarella"]
+bases = ["pasta", "rice", "bread"]
+how = "Simmer the garlic, tomato and vegetables for ten minutes, then add the {protein} and {basil}."
+
+[cajun]
+needs = [["cajun seasoning"], ["garlic"]]
+nice = ["onion", "celery", "paprika", "lemon", "green onion", "butter"]
+bases = ["rice", "pasta", "potato"]
+how = "Cook the {protein} with most of the seasoning, then the vegetables and garlic in the same pan with the rest."
+
+[mediterranean]
+needs = [["lemon"], ["olive oil"], ["oregano"]]
+nice = ["garlic", "feta", "parsley", "onion", "olives", "plain yogurt"]
+bases = ["rice", "couscous", "quinoa", "pita bread"]
+how = "Cook the {protein} with the oregano. Chop the vegetables, and dress it all with lemon and olive oil."
+
+[honey-mustard]
+needs = [["honey"], ["mustard"]]
+nice = ["garlic", "lemon", "soy sauce", "thyme"]
+bases = ["potato", "rice", "quinoa"]
+how = "Whisk the honey and mustard, brush it on the {protein}, and roast it with the vegetables on one tray."
+
+[teriyaki]
+needs = [["teriyaki sauce", "soy sauce"], ["garlic"], ["honey", "brown sugar"]]
+nice = ["ginger", "sesame seeds", "green onion", "cornstarch"]
+bases = ["rice", "udon noodles"]
+how = "Cook the {protein} and vegetables, then let the {teriyaki sauce}, {honey} and garlic bubble around them until sticky."
+
+[barbecue]
+needs = [["barbecue sauce"]]
+nice = ["garlic powder", "paprika", "onion"]
+bases = ["potato", "buns", "sweet potato"]
+how = "Air-fry or roast the {protein} and vegetables, and brush on the barbecue sauce for the last few minutes."
+
+[pesto]
+needs = [["pesto"]]
+nice = ["garlic", "parmesan", "lemon"]
+bases = ["pasta", "potato", "bread"]
+how = "Cook the {protein} and vegetables, then toss them with the pesto and a splash of hot water off the heat."
+
+[scramble]
+title = "Scrambled eggs with {protein} and {vegetable}, {base}"
+needs = [["egg"], ["onion", "green onion"]]
+nice = ["tomato", "cilantro", "turmeric", "cheddar", "garlic"]
+bases = ["bread", "tortillas", "pita bread"]
+how = "Soften the onion and vegetables, stir in the cooked {protein}, then pour in beaten eggs and stir until just set."
+adds = { egg = 100 }
+alone.title = "Scrambled eggs with {vegetable}, {base}"
+alone.how = "Soften the onion and vegetables, then pour in the beaten eggs and stir until just set."
+
+["creamy sandwich"]
+title = "Creamy {protein} and {vegetable}, {base}"
+needs = [["mayonnaise", "greek yogurt"], ["mustard", "lemon"]]
+nice = ["celery", "onion", "dill", "pickles"]
+bases = ["bread", "tortillas", "pita bread", "buns"]
+how = "Mix the cooked {protein} with {mayonnaise}, {mustard} and the chopped vegetables."

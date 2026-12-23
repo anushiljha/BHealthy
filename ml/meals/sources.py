@@ -1,7 +1,7 @@
-"""The meals that pairings are counted from, read straight from the downloads.
+"""The meals that pairings are counted from and the protein in foods, straight from the downloads.
 
-All that's kept of a recipe is which pantry items it uses. Its title, amounts and steps
-are never stored.
+All that's kept of a recipe is which pantry items it uses and how long it says it takes.
+Its title, amounts and steps are never stored.
 """
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ class DownloadError(Exception):
 class Meal:
     source: str
     items: frozenset[str]
+    minutes: int = 0  # as the recipe states them, or 0 when it doesn't
 
 
 def _food_com(row: Row, rules: dict) -> list[str]:
@@ -48,6 +49,7 @@ def _indian(row: Row, rules: dict) -> list[str]:
     return row["Cleaned-Ingredients"].split(",") if is_meal else []
 
 
+# The sources that hold recipes. The USDA tables are in sources.toml too.
 NAMES_IN: dict[str, Callable[[Row, dict], list[str]]] = {"food_com": _food_com, "indian": _indian}
 
 
@@ -73,13 +75,31 @@ def read_rows(folder: Path, source: dict) -> Iterator[Row]:
 def read_meals(folder: Path, sources: dict[str, dict] | None = None, matcher: Matcher | None = None) -> list[Meal]:
     """Every meal with at least two pantry items, since one alone goes with nothing."""
     matcher = matcher or default_matcher()
+    sources = sources or load_sources()
     meals = []
-    for name, source in (sources or load_sources()).items():
+    for name, names_in in NAMES_IN.items():
+        source = sources[name]
         for row in read_rows(folder, source):
-            items = items_of(NAMES_IN[name](row, source), matcher)
+            items = items_of(names_in(row, source), matcher)
             if len(items) > 1:
-                meals.append(Meal(name, items))
+                meals.append(Meal(name, items, int(row[source["minutes"]] or 0)))
     return meals
+
+
+def read_protein(folder: Path, foods: Iterable[str], sources: dict[str, dict] | None = None) -> dict[str, float]:
+    """Grams of protein in 100 g of each of these USDA foods, by their exact names."""
+    sources = sources or load_sources()
+    wanted = set(foods)
+    names = {row["fdc_id"]: row["description"] for row in read_rows(folder, sources["usda_foods"]) if row["description"] in wanted}
+    amounts = sources["usda_amounts"]
+    protein = {
+        names[row["fdc_id"]]: float(row["amount"])
+        for row in read_rows(folder, amounts)
+        if row["fdc_id"] in names and row["nutrient_id"] == amounts["protein"]
+    }
+    if missing := sorted(wanted - set(protein)):
+        raise DownloadError(f"USDA has no protein for: {'; '.join(missing)}")
+    return protein
 
 
 def items_of(names: Iterable[str], matcher: Matcher) -> frozenset[str]:

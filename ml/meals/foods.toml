@@ -1,0 +1,183 @@
+# One serving of each protein and base, and the USDA food its protein is read from.
+#
+# amount   how to say the serving; {grams} is filled in, so the two can't disagree
+# usda     the name in USDA's SR Legacy. The same name on two packs can hide different
+#          foods, so this is the lower and more common kind: extra-firm tofu, and shrimp
+#          with added water.
+# name     what the title calls it, when that isn't the item's own name
+# each     grams of one, for food that's counted instead of weighed
+# before   what to do with it ahead of the style's own steps
+# after    how to tell that it's done
+
+# With fewer than ten meals of its own, a food borrows the evidence of its family.
+[families]
+chicken = ["chicken", "chicken breast", "chicken thigh", "ground chicken"]
+fish = ["white fish", "salmon", "red snapper"]
+
+# Next to one of these an egg only holds things together, as in lasagna or fritters, so
+# the meal isn't about the egg.
+[binds]
+egg = [
+    "breadcrumbs", "ricotta", "flour", "whole wheat flour", "semolina", "cornmeal", "oats", "baking powder", "baking mix",
+    "stuffing mix", "crackers", "pie crust"
+]
+
+[proteins."chicken breast"]
+grams = 150
+amount = "{grams} g chicken breast"
+usda = "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw"
+after = "Chicken is done at 165 °F (74 °C) inside."
+
+[proteins."chicken thigh"]
+name = "chicken thighs"
+grams = 170
+amount = "{grams} g boneless chicken thighs"
+usda = "Chicken, broilers or fryers, dark meat, thigh, meat only, raw"
+after = "Chicken is done at 165 °F (74 °C) inside."
+
+[proteins."ground chicken"]
+grams = 170
+amount = "{grams} g ground chicken"
+usda = "Chicken, ground, raw"
+after = "Break the chicken up as it browns. It's done at 165 °F (74 °C)."
+
+[proteins.shrimp]
+grams = 200
+amount = "{grams} g shrimp"
+usda = "Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture)"
+after = "Shrimp takes 2 to 3 minutes, until it's pink and curled."
+
+[proteins.egg]
+name = "eggs"
+grams = 200
+each = 50
+usda = "Egg, whole, raw, fresh"
+before = "Boil or fry the eggs first, and add them at the end."
+
+[proteins."white fish"]
+grams = 150
+amount = "{grams} g white fish"
+usda = "Fish, cod, Atlantic, raw"
+after = "Fish is done when it flakes, at 145 °F (63 °C) inside."
+
+[proteins.salmon]
+grams = 150
+amount = "{grams} g salmon"
+usda = "Fish, salmon, Atlantic, farmed, raw"
+after = "Fish is done when it flakes, at 145 °F (63 °C) inside."
+
+[proteins.tuna]
+grams = 120
+amount = "1 can of tuna ({grams} g drained)"
+usda = "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)"
+before = "Canned tuna is already cooked, so warming it through is enough."
+
+[proteins.tofu]
+grams = 250
+amount = "{grams} g extra-firm tofu"
+usda = "Tofu, extra firm, prepared with nigari"
+before = "Press the tofu for ten minutes and cube it, so it crisps."
+
+[proteins.lentils]
+grams = 100
+amount = "{grams} g dry lentils"
+usda = "Lentils, raw"
+before = "Boil the lentils first until they're soft: 20 to 25 minutes, or about 15 for red ones."
+
+# A can is what gets opened, so this is one can, though with rice it stops at 23 g.
+[proteins.chickpeas]
+grams = 250
+amount = "1 can of chickpeas ({grams} g drained)"
+usda = "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids"
+before = "Canned chickpeas are already cooked, so warming them through is enough."
+
+[bases.rice]
+grams = 75
+amount = "{grams} g dry rice"
+phrase = "over rice"
+usda = "Rice, white, long-grain, regular, raw, enriched"
+
+[bases.pasta]
+grams = 75
+amount = "{grams} g dry pasta"
+phrase = "over pasta"
+usda = "Pasta, dry, enriched"
+
+[bases."egg noodles"]
+grams = 75
+amount = "{grams} g dry egg noodles"
+phrase = "over egg noodles"
+usda = "Noodles, egg, dry, enriched"
+
+[bases."ramen noodles"]
+grams = 75
+amount = "{grams} g dry ramen noodles"
+phrase = "over ramen noodles"
+usda = "Soup, ramen noodle, any flavor, dry"
+
+# SR Legacy has no udon. Somen is made of the same wheat dough, cut thinner.
+[bases."udon noodles"]
+grams = 75
+amount = "{grams} g dry udon noodles"
+phrase = "over udon noodles"
+usda = "Noodles, japanese, somen, dry"
+
+[bases."rice noodles"]
+grams = 75
+amount = "{grams} g dry rice noodles"
+phrase = "over rice noodles"
+usda = "Rice noodles, dry"
+
+[bases.couscous]
+grams = 75
+amount = "{grams} g dry couscous"
+phrase = "over couscous"
+usda = "Couscous, dry"
+
+[bases.quinoa]
+grams = 75
+amount = "{grams} g dry quinoa"
+phrase = "over quinoa"
+usda = "Quinoa, uncooked"
+
+[bases.potato]
+grams = 250
+amount = "{grams} g potatoes"
+phrase = "plus potatoes"
+usda = "Potatoes, flesh and skin, raw"
+
+[bases."sweet potato"]
+grams = 250
+amount = "{grams} g sweet potatoes"
+phrase = "plus sweet potatoes"
+usda = "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)"
+
+[bases.bread]
+grams = 60
+amount = "2 slices of bread ({grams} g)"
+phrase = "on bread"
+usda = "Bread, white, commercially prepared (includes soft bread crumbs)"
+
+[bases."pita bread"]
+grams = 60
+amount = "1 pita ({grams} g)"
+phrase = "in pita bread"
+usda = "Bread, pita, white, enriched"
+
+[bases.buns]
+grams = 50
+amount = "1 bun ({grams} g)"
+phrase = "in a bun"
+usda = "Rolls, hamburger or hotdog, plain"
+
+[bases.tortillas]
+grams = 100
+amount = "2 tortillas ({grams} g)"
+phrase = "in tortillas"
+usda = "Tortillas, ready-to-bake or -fry, flour, shelf stable"
+
+[bases."corn tortillas"]
+grams = 75
+amount = "3 corn tortillas ({grams} g)"
+phrase = "in corn tortillas"
+usda = "Tortillas, ready-to-bake or -fry, corn"
