@@ -91,7 +91,9 @@ struct TrainExample: Identifiable {
         train = TrainStore(database: database, today: today)
         await plans.load()
         await today.refresh()
-        guard let program = plans.program, let version = plans.stored?.id else { throw CocoaError(.fileReadCorruptFile) }
+        guard let program = plans.program, let version = plans.stored?.id else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
         let phase = today.phase(in: program)
         for index in 0..<moment.sessions {
             // The last one was yesterday, and they come 2 or 3 days apart.
@@ -149,8 +151,9 @@ struct TrainExample: Identifiable {
             let range = slot.target.range
             for number in 0..<slot.plannedSets.high {
                 let falls = (index + place) % 13 == 3 && number == slot.plannedSets.high - 1
+                let count = falls ? max(1, range.low - 2) : min(range.high, range.low + index / 30)
                 _ = try await database.logSet(
-                    inSlot: slot.id, weight: weight, count: max(1, falls ? range.low - 2 : min(range.high, range.low + index / 30)),
+                    inSlot: slot.id, weight: weight, count: count,
                     drops: [], at: started.addingTimeInterval(120 * Double(number + 3 * place))
                 )
             }

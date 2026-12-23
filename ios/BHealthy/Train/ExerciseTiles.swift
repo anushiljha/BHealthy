@@ -173,7 +173,8 @@ struct LiftTile: View {
             .frame(maxWidth: .infinity, minHeight: Sizes.liftTile * scale, maxHeight: .infinity, alignment: .top)
             .background {
                 GeometryReader { proxy in
-                    ground(ClimbTile(steps: row.steps, width: proxy.size.width, height: proxy.size.height, scale: scale))
+                    let size = proxy.size
+                    ground(ClimbTile(steps: row.steps, width: size.width, height: size.height, scale: scale))
                 }
             }
             .background { if isDone { Color.climbTile } }

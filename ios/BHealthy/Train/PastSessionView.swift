@@ -18,6 +18,9 @@ struct PastSessionView: View {
     @Environment(TrainStore.self) private var train
     @Environment(\.dismiss) private var dismiss
     @State private var flow: SessionFlow?
+    /// The lift whose sets show, by its number in the workout. Kept here, so it's
+    /// still open when you're back from fixing one of them.
+    @State private var opened: Int?
 
     init(_ link: PastSessionLink) {
         self.link = link
@@ -33,7 +36,7 @@ struct PastSessionView: View {
                     LiftView(flow: flow, words: words)
                         .transition(.opacity)
                 } else {
-                    PastSessionList(flow: flow, words: words, back: { dismiss() }, delete: delete)
+                    PastSessionList(flow: flow, words: words, opened: $opened, back: { dismiss() }, delete: delete)
                         .transition(.opacity)
                 }
             } else if let problem = train.problem {
@@ -74,13 +77,12 @@ struct PastSessionView: View {
 private struct PastSessionList: View {
     let flow: SessionFlow
     let words: SessionWords
+    @Binding var opened: Int?
     let back: () -> Void
     let delete: () -> Void
 
     @Environment(TrainStore.self) private var train
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The lift whose sets show, by its number in the workout.
-    @State private var opened: Int?
 
     private var store: SessionStore { flow.store }
 
