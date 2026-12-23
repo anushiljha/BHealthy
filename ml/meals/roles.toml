@@ -1,0 +1,25 @@
+# The part a food plays in a meal: whole shelves of items.toml, plus or minus a few. No
+# food has two, so potatoes are a base and not a vegetable.
+
+[protein]
+shelves = ["protein", "legume"]
+also = ["egg", "paneer", "halloumi"]
+not = ["anchovies", "bacon bits", "salt pork", "protein powder"]
+
+[vegetable]
+shelves = ["vegetable"]
+# Seasonings first, then the potatoes.
+not = [
+    "onion", "shallots", "green onion", "garlic", "ginger", "tomato paste", "tomato sauce", "canned tomatoes",
+    "jalapeno", "hot chilies", "chipotle in adobo", "pepperoncini", "capers", "pickles", "relish", "fried onions",
+    "potato", "sweet potato", "mashed potatoes", "frozen potatoes"
+]
+
+[base]
+also = [
+    "rice", "brown rice", "pasta", "egg noodles", "ramen noodles", "rice noodles", "udon noodles", "couscous", "quinoa",
+    "bread", "pita bread", "tortillas", "corn tortillas", "buns", "potato", "sweet potato", "mashed potatoes", "frozen potatoes"
+]
+
+[flavor]
+shelves = ["herb", "spice", "sauce"]

@@ -1,0 +1,37 @@
+# The recipe downloads, and which of their recipes count as a meal.
+#
+# Save each one under its `file` name in one folder; the zip stays closed. `sha256` is
+# of the table inside, so the counts always come from the same recipes.
+
+[food_com]
+page = "https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions"
+file = "food-com-2019.zip"
+table = "RAW_recipes.csv"
+sha256 = "6a8136d1da9e03396a9f52d72200b3fddb8fe103f11e1496effca30ac4e0539f"
+# A recipe is a meal with at least one of the first tags and none of the second.
+meal = [
+    "main-dish", "lunch", "breakfast", "one-dish-meal", "brunch", "salads", "soups-stews", "sandwiches", "pasta",
+    "curries", "stir-fry"
+]
+not_meal = ["desserts", "beverages", "condiments-etc", "cookies-and-brownies", "cakes", "candy", "frostings"]
+
+[indian]
+page = "https://www.kaggle.com/datasets/sooryaprakash12/cleaned-indian-recipes-dataset"
+file = "indian-recipes.zip"
+table = "Cleaned_Indian_Food_Dataset.csv"
+sha256 = "2c188cdcbf7b8c3b5d2aee9a8ce70c49c690943cab8c045336691449e019028c"
+# A third of this set is pasta, tacos and the like, which Food.com has plenty of.
+meal = [
+    "Indian", "North Indian Recipes", "South Indian Recipes", "Andhra", "Assamese", "Awadhi", "Bengali Recipes",
+    "Bihari", "Chettinad", "Coastal Karnataka", "Coorg", "Goan Recipes", "Gujarati Recipes", "Haryana", "Himachal",
+    "Hyderabadi", "Jharkhand", "Karnataka", "Kashmiri", "Kerala Recipes", "Kongunadu", "Konkan", "Lucknowi",
+    "Maharashtrian Recipes", "Malabar", "Malvani", "Mangalorean", "Mughlai", "Nagaland", "North East India Recipes",
+    "North Karnataka", "Oriya Recipes", "Parsi Recipes", "Punjabi", "Rajasthani", "Sindhi", "South Karnataka",
+    "Tamil Nadu", "Udupi", "Uttar Pradesh", "Uttarakhand-North Kumaon"
+]
+# Words in a title that make it a side, a sweet or a drink.
+not_meal = [
+    "chutney", "pickle", "achar", "thokku", "raita", "papad", "podi", "masala powder", "spice mix", "dip", "jam",
+    "murabba", "juice", "lassi", "sharbat", "tea", "chai", "smoothie", "milkshake", "kheer", "payasam", "halwa",
+    "ladoo", "laddu", "barfi", "burfi", "kulfi", "ice cream", "cake", "cookie"
+]
