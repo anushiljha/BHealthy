@@ -49,7 +49,8 @@ final class LockScreen {
     }
 
     /// Ends every activity but `session`'s, once the log says which session is open.
-    func end(besides session: Int64? = nil) async {
+    /// `Activity` can't cross actors, so this and `update` find theirs off the main one.
+    nonisolated func end(besides session: Int64? = nil) async {
         for activity in Activity<SessionActivity>.activities where activity.attributes.session != session {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
@@ -60,12 +61,8 @@ final class LockScreen {
         // Going stale is what turns the countdown to Go: a closed app can't.
         let content = ActivityContent(state: state, staleDate: state.rest?.upperBound)
         let session = store.live.id
-        let running = Activity<SessionActivity>.activities.first {
-            $0.attributes.session == session && ($0.activityState == .active || $0.activityState == .stale)
-        }
-        if let running {
+        if await update(session, to: content) {
             hasStarted = true
-            if running.content.state != state { await running.update(content) }
         } else if starts, !hasStarted {
             hasStarted = true
             await end()
@@ -73,6 +70,19 @@ final class LockScreen {
             // on without one.
             _ = try? Activity.request(attributes: SessionActivity(session: session), content: content)
         }
+    }
+
+    /// Returns false when `session` has no activity on show.
+    private nonisolated func update(
+        _ session: Int64, to content: ActivityContent<SessionActivity.ContentState>
+    ) async -> Bool {
+        for activity in Activity<SessionActivity>.activities
+        where activity.attributes.session == session
+            && (activity.activityState == .active || activity.activityState == .stale) {
+            if activity.content.state != content.state { await activity.update(content) }
+            return true
+        }
+        return false
     }
 
     // MARK: From the Lock Screen
