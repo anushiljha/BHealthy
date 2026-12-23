@@ -6,8 +6,10 @@ ingredient line becomes a pantry item, how much protein a meal has, and which id
 come first. The screens get their own spec, and nothing here ships before the gym
 app is in daily use.
 
-Every number below was measured on the real datasets in December 2026. The trial
-code isn't in the repo; the pipeline in `ml/` is built from this spec.
+Every number below was measured on the real datasets in December 2026, with trial
+code that isn't in the repo. The pipeline in [`ml/`](../../ml/README.md) is built
+from this spec, and replaces the numbers here as each part of it is done. So far
+that's the matcher.
 
 ## What has to hold
 
@@ -169,40 +171,53 @@ and never a number of grams.
 
 A **pantry item** is something you'd put on a shopping list. Two names are the same
 item when either would do without changing the list: yellow and red onions are
-*onion*, and lemon zest is *lemon*, but almond milk isn't *milk*. The table has
-about 480 items, each on a shelf, with about 3,000 other names for them.
+*onion*, and lemon zest is *lemon*, but almond milk isn't *milk*. The same thing
+made from another animal is another item, so turkey bacon isn't *bacon*. The table
+has 588 items, each on a shelf, with about 2,400 other names for them.
 
 A line is matched in this order, and stops at the first that works:
 
 1. The name as written, made singular.
 2. The name without words that don't change what you'd buy: sizes, cuts, brands,
-   "fresh", "low-fat". "Lemon, juice of" is *lemon*.
+   "fresh", "low-fat". "Lemon, juice of" is *lemon*. As few words go as possible,
+   so "whole canned tomatoes" is *canned tomatoes* and not *tomato*. Some words go
+   on some shelves only: dried basil is *basil*, but dried blueberries aren't
+   *blueberries*.
 3. The last words of the name, if the words before them are safe to ignore. A
    flavor in front of "bagel" or "pudding mix" is. In front of "milk", "butter",
-   "flour" or "oil" it isn't, so "hazelnut butter" stays its own item.
+   "flour" or "oil" it isn't, so "hazelnut butter" stays its own item. An animal
+   never is, so "lamb steaks" aren't *beef steak*.
 
 Anything else stays an item of its own that no pantry holds. That is the safe side.
 
 ### How well it works
 
-Checked once on 300 names drawn after the matcher was frozen, and labeled before
-it ran on them:
+Checked once on 400 names drawn at random after the matcher was frozen, and labeled
+before it ran on them:
 
 | Names | Right | Missed | Wrong item |
 | --- | --- | --- | --- |
-| Drawn by how often recipes use them | 96.0% | 3.3% | 0.7% |
-| Drawn evenly from the long tail | 75.3% | 20.7% | 4.0% |
-| Long tail, without the third step's guard | 82.0% | 7.3% | 10.7% |
+| 150 drawn by how often recipes use them | 95.3% | 4.0% | 0.7% |
+| 150 drawn evenly from the rest | 79.3% | 20.0% | 0.7% |
+| 100 from the Indian set, by use | 89.0% | 10.0% | 1.0% |
 
-The guard gives up some right answers to cut wrong items from 10.7% to 4.0%. A
-missed name only hides something; a wrong one is worse. The labels are a single judgment that nobody
-has double-checked. The table has grown since the test: the same names now give 97%
-and 76% right, with 0.7% and 4.7% wrong.
+With this few names, the first row is good to about 3 points and the others to
+about 6.
 
-Matching by similarity instead, with letters or with a small language model's
-embeddings, was right on 87% and 89% of the common names. Run only on the names
-the rules miss, the embeddings add 0.6 points on common names and 3.4 on the tail.
-That's a later improvement, not a requirement.
+A missed name only hides something; a wrong one is worse. The trial's matcher put
+4.0% of the long tail on a wrong item, on its own test of 150 names. It read
+halibut steaks as beef and water-packed artichokes as water; the rules about
+animals, dried food and dropping few words came from going through its mistakes. The
+three wrong ones left are almond flour (as almonds), green coriander (as the spice)
+and wheat flour, which in Indian recipes means whole wheat.
+
+Counted over every line, 97% of Food.com's ingredients and 93% of the Indian set's
+land on an item. The labels are a single judgment that nobody has double-checked.
+
+In the trial, matching by similarity instead, with letters or with a small language
+model's embeddings, was right on 87% and 89% of the common names, where the rules got
+96%. Run only on the names the rules missed, the embeddings added 0.6 points on common
+names and 3.4 on the tail. That's a later improvement, not a requirement.
 
 The table also finds the items in 123,380 meals to learn pairings from, and turns
 what you type into the pantry into an item.

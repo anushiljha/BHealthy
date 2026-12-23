@@ -56,6 +56,8 @@ pip install -r tools/requirements.txt
 python -m pytest tools
 ```
 
+The meal data has its own setup, in [`ml/`](ml/README.md).
+
 On a Mac:
 
 ```

@@ -21,6 +21,20 @@ jobs:
       - run: python tools/validate_plan.py samples/sample-plan.json
       - run: python -m pytest tools
 
+  meal-data:
+    name: Meal data
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]"
+      - run: python -m pytest
+
   core-engine:
     name: Rules engine
     runs-on: ubuntu-latest

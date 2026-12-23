@@ -1,0 +1,1101 @@
+# The pantry items: one section per shelf, each item with the other names it goes by.
+#
+# Two names are the same item when either would do without changing the shopping
+# list. Red and yellow onions are onion, but almond milk isn't milk. An item and the
+# same thing made from another animal stay apart, so turkey bacon isn't bacon.
+#
+# Names are compared after the changes in names.py, so capitals, plurals, accents and
+# hyphens don't need their own entries. A name listed under two items is an error.
+
+[staple]
+salt = [
+    "table salt", "sea salt", "coarse salt", "iodized salt", "rock salt", "himalayan salt", "coarse sea salt",
+    "celtic sea salt", "pickling salt", "canning salt"
+]
+"black pepper" = [
+    "pepper", "peppercorn", "black peppercorn", "cracked pepper", "cracked black pepper",
+    "coarse black pepper", "coarse pepper", "white pepper", "white peppercorn", "mixed peppercorn",
+    "pepper black", "ground black pepper", "ground pepper", "ground white pepper",
+    "coarse ground black pepper", "coarse ground pepper", "pepper corn", "seasoned pepper",
+    "black pepper powder", "pepper powder", "white pepper powder"
+]
+water = ["ice", "ice water", "boiling water", "lukewarm water", "tap water", "water ice"]
+"vegetable oil" = [
+    "oil", "canola oil", "corn oil", "sunflower oil", "peanut oil", "groundnut oil", "salad oil",
+    "safflower oil", "grapeseed oil", "soybean oil", "crisco oil", "rapeseed oil", "frying oil", "neutral oil"
+]
+"cooking spray" = [
+    "pam cooking spray", "nonstick spray", "butter flavored cooking spray", "pam", "vegetable cooking spray",
+    "oil spray", "olive oil spray", "vegetable oil spray", "nonstick spray coating"
+]
+"olive oil" = ["virgin olive oil", "evoo"]
+sugar = [
+    "white sugar", "granulated sugar", "caster sugar", "castor sugar", "superfine sugar", "cane sugar",
+    "turbinado sugar", "demerara sugar", "vanilla sugar", "berry sugar", "coarse sugar",
+    "unbleached cane sugar"
+]
+"brown sugar" = ["dark brown sugar", "golden brown sugar", "muscovado sugar", "palm sugar", "jaggery"]
+"powdered sugar" = ["confectioners sugar", "icing sugar", "10x sugar"]
+flour = [
+    "white flour", "wheat flour", "unbleached flour", "wondra flour", "pastry flour",
+    "unbleached white flour", "maida flour", "self rising flour", "self raising flour", "bread flour",
+    "cake flour", "strong white bread flour", "vivatta maida", "maida", "cake and pastry flour"
+]
+
+[baking]
+"baking powder" = ["double acting baking powder", "gluten free baking powder"]
+"baking soda" = ["bicarbonate soda", "bicarb"]
+yeast = [
+    "active dry yeast", "rapid rise yeast", "fast rising yeast", "bread machine yeast", "cake yeast",
+    "yeast cake", "compressed yeast", "fast rise yeast", "dry active yeast"
+]
+cornstarch = ["cornflour"]
+"vanilla extract" = [
+    "vanilla", "vanilla essence", "vanilla bean", "vanilla paste", "vanilla powder", "vanilla flavoring",
+    "vanilla bean paste"
+]
+"almond extract" = ["almond essence"]
+"cocoa powder" = ["cocoa", "baking cocoa", "dutch process cocoa", "cacao powder", "dutch cocoa"]
+"chocolate chips" = [
+    "semisweet chocolate chip", "milk chocolate chip", "chocolate morsel", "dark chocolate chip",
+    "bittersweet chocolate chip", "semi sweet chocolate morsel", "chocolate chunk", "chocolate piece"
+]
+"white chocolate chips" = ["vanilla chip"]
+"semisweet chocolate" = [
+    "semisweet baking chocolate", "semi sweet chocolate baking square", "baking chocolate"
+]
+"dark chocolate" = ["bittersweet chocolate", "bitter chocolate"]
+"unsweetened chocolate" = ["unsweetened baking chocolate"]
+"shredded coconut" = ["coconut", "flaked coconut", "desiccated coconut", "coconut flake", "copra"]
+"whole wheat flour" = [
+    "whole wheat pastry flour", "wholemeal flour", "atta", "whole meal flour", "whole grain flour"
+]
+"rice flour" = []
+cornmeal = ["yellow cornmeal", "polenta", "white cornmeal", "stone ground cornmeal"]
+"corn syrup" = ["dark corn syrup", "karo syrup", "white corn syrup"]
+"maple syrup" = ["pancake syrup"]
+honey = ["clover honey", "liquid honey", "clear honey", "runny honey"]
+molasses = ["treacle", "black treacle", "blackstrap molasses"]
+shortening = [
+    "vegetable shortening", "crisco", "crisco shortening", "butter flavored shortening",
+    "butter flavor shortening", "butter flavor crisco", "butter flavored crisco", "palm shortening",
+    "palm oil shortening", "vegetable fat"
+]
+gelatin = ["unflavored gelatin", "knox unflavored gelatin", "unflavored gelatin powder"]
+"gelatin dessert mix" = [
+    "jello", "jell o gelatin", "strawberry gelatin", "lemon gelatin", "lemon jell o gelatin", "lime gelatin",
+    "orange gelatin", "raspberry gelatin", "lime jell o gelatin", "orange jell o gelatin",
+    "raspberry jell o gelatin", "cherry gelatin"
+]
+"pudding mix" = [
+    "instant pudding", "vanilla pudding", "chocolate pudding", "vanilla pudding mix", "chocolate pudding mix",
+    "instant pudding and pie mix"
+]
+"cake mix" = ["yellow cake mix", "white cake mix", "devil's food cake mix", "chocolate cake mix"]
+"brownie mix" = ["fudge brownie mix"]
+"baking mix" = [
+    "bisquick", "bisquick baking mix", "biscuit mix", "bisquick mix", "biscuit baking mix", "pancake mix"
+]
+"frosting mix" = ["frosting", "vanilla frosting", "chocolate frosting", "icing"]
+"sweetened condensed milk" = ["condensed milk"]
+"evaporated milk" = []
+sprinkles = ["candy sprinkle", "nonpareil"]
+marshmallows = []
+"marshmallow creme" = ["marshmallow fluff", "marshmallow cream"]
+sweetener = [
+    "splenda", "splenda sugar substitute", "splenda granular", "artificial sweetener", "sugar substitute",
+    "stevia", "erythritol", "equal sugar substitute", "sugar twin", "splenda sugar blend", "xylitol",
+    "liquid stevia", "stevia powder", "splenda brown sugar blend", "brown sugar substitute",
+    "brown sugar twin"
+]
+"cream of tartar" = []
+"food coloring" = [
+    "red food coloring", "green food coloring", "yellow food coloring", "blue food coloring",
+    "orange food coloring"
+]
+"pie filling" = ["cherry pie filling", "apple pie filling", "blueberry pie filling", "lemon pie filling"]
+"graham cracker crumbs" = [
+    "graham cracker", "graham cracker crust", "graham cracker pie crust", "graham wafer crumb"
+]
+"pie crust" = [
+    "pie shell", "pastry shell", "pie pastry", "pastry dough", "shortcrust pastry", "deep dish pie shell",
+    "unbaked pastry shell", "pie dough", "unbaked pie shell", "baked pie shell", "unbaked pie crust",
+    "baked pie crust", "pastry for double crust pie", "pastry for single crust pie", "double crust pie pastry"
+]
+"puff pastry" = ["pre rolled puff pastry sheet", "puff pastry shell"]
+"phyllo dough" = ["phyllo", "filo pastry", "phyllo pastry", "filo dough"]
+"essential oil" = []
+"cake layers" = ["angel food cake", "pound cake", "sponge cake"]
+"fruit salt" = ["eno fruit salt", "eno"]
+"tapioca starch" = [
+    "tapioca flour", "arrowroot", "arrowroot powder", "potato starch", "arrowroot flour", "potato flour"
+]
+"xanthan gum" = ["guar gum"]
+lard = ["pork lard"]
+"lemon extract" = []
+"peppermint extract" = ["mint extract"]
+"coconut extract" = []
+"orange extract" = []
+"custard powder" = ["custard mix"]
+"masa harina" = ["masa", "corn masa flour"]
+"coconut flour" = []
+"cinnamon sugar" = []
+pectin = ["liquid pectin", "fruit pectin"]
+"vital wheat gluten" = ["gluten", "wheat gluten", "gluten flour"]
+"nutritional yeast" = ["nutritional yeast flake"]
+
+[dairy]
+egg = [
+    "egg yolk", "egg white", "hard boiled egg", "boiled egg", "coddled egg", "poached egg", "fried egg",
+    "egg wash"
+]
+"egg substitute" = ["egg beater", "egg beaters egg substitute", "liquid egg substitute", "egg replacer"]
+butter = [
+    "sweet butter", "margarine", "stick butter", "butter stick", "stick margarine", "butter substitute",
+    "spreadable butter", "oleo", "tub margarine"
+]
+ghee = ["clarified butter"]
+milk = ["semi skimmed milk", "fat milk", "full cream milk", "homogenized milk"]
+"milk powder" = ["powdered milk", "dry milk"]
+buttermilk = ["buttermilk powder"]
+"heavy cream" = [
+    "whipping cream", "heavy whipping cream", "double cream", "cream", "thickened cream", "single cream",
+    "table cream", "pouring cream", "malai"
+]
+half-and-half = ["half and half cream"]
+"sour cream" = ["creme fraiche"]
+"plain yogurt" = [
+    "yogurt", "curd", "hung curd", "dahi", "milk yogurt", "sour curd", "bulgarian yogurt", "balkan yogurt"
+]
+"greek yogurt" = ["strained yogurt"]
+"flavored yogurt" = [
+    "vanilla yogurt", "strawberry yogurt", "fruit yogurt", "lemon yogurt", "raspberry yogurt",
+    "orange flavored yogurt", "peach yogurt", "blueberry yogurt"
+]
+"cream cheese" = ["neufchatel cheese", "cream cheese spread"]
+cheddar = [
+    "cheddar cheese", "sharp cheddar cheese", "mild cheddar cheese", "white cheddar cheese", "tasty cheese",
+    "sharp cheddar", "sharp white cheddar cheese", "longhorn cheese"
+]
+mozzarella = ["mozzarella cheese", "bocconcini", "buffalo mozzarella", "mozzarella string cheese"]
+parmesan = [
+    "parmesan cheese", "parmigiano reggiano cheese", "romano cheese", "pecorino romano cheese",
+    "pecorino cheese", "asiago cheese", "parmigiano reggiano", "parmesan romano cheese", "grana padano"
+]
+"monterey jack" = [
+    "monterey jack cheese", "pepper jack cheese", "monterey jack pepper cheese", "colby monterey jack cheese",
+    "colby jack cheese", "colby cheese", "jack cheese"
+]
+"mexican cheese blend" = [
+    "mexican blend cheese", "taco cheese", "mexican cheese", "four cheese mexican blend cheese",
+    "cheddar monterey jack cheese"
+]
+"swiss cheese" = ["gruyere cheese", "gruyere", "emmenthaler cheese", "emmental cheese", "jarlsberg cheese"]
+feta = ["feta cheese"]
+"goat cheese" = ["chevre cheese", "chevre"]
+"blue cheese" = [
+    "gorgonzola", "gorgonzola cheese", "stilton cheese", "roquefort cheese", "blue cheese crumble",
+    "bleu cheese", "bleu cheese crumble"
+]
+ricotta = ["ricotta cheese"]
+"cottage cheese" = ["small curd cottage cheese", "large curd cottage cheese"]
+"american cheese" = [
+    "velveeta cheese", "processed cheese", "velveeta", "american cheese slice", "processed cheese slice",
+    "process american cheese", "velveeta processed cheese", "cheez whiz"
+]
+provolone = ["provolone cheese"]
+mascarpone = ["mascarpone cheese"]
+brie = ["brie cheese", "camembert cheese"]
+paneer = ["panir", "paneer cheese", "indian cheese"]
+cheese = ["cheese slice", "hard cheese", "white cheese"]
+"whipped topping" = [
+    "nondairy topping", "cool whip", "whipped cream", "nondairy whipped topping", "topping", "dream whip",
+    "dessert topping", "cool whip topping", "cool whip whipped topping"
+]
+"coffee creamer" = ["nondairy coffee creamer", "nondairy creamer"]
+"ice cream" = ["vanilla ice cream", "chocolate ice cream"]
+sherbet = ["sorbet", "orange sherbet"]
+"soy milk" = ["vanilla soymilk"]
+"almond milk" = []
+gouda = ["gouda cheese", "smoked gouda cheese", "smoked gouda", "edam cheese"]
+fontina = ["fontina cheese", "havarti cheese", "muenster cheese"]
+khoya = ["mawa", "milk solid"]
+"queso fresco" = ["queso blanco", "cotija cheese", "cotija", "fresh mexican cheese"]
+halloumi = ["halloumi cheese"]
+manchego = ["manchego cheese"]
+"frozen yogurt" = ["vanilla frozen yogurt"]
+"rice milk" = []
+"oat milk" = []
+"vegan butter" = ["vegan margarine", "dairy free butter", "earth balance"]
+eggnog = []
+
+[protein]
+"chicken breast" = [
+    "chicken cutlet", "chicken tender", "chicken tenderloin", "chicken fillet", "boneless chicken"
+]
+"chicken thigh" = ["chicken leg", "chicken drumstick", "chicken leg quarter", "chicken quarter"]
+chicken = [
+    "roasting chicken", "fryer chicken", "rotisserie chicken", "chicken part", "broiler fryer chicken",
+    "broiler chicken", "chicken carcass", "stewing chicken", "frying chicken", "stewed chicken", "fryer",
+    "boneless skinless chicken", "chicken curry cut"
+]
+"chicken wings" = ["chicken wingette", "chicken drummette"]
+"ground chicken" = ["chicken mince"]
+"ground turkey" = ["ground turkey breast", "turkey mince"]
+turkey = ["turkey breast", "deli turkey", "smoked turkey", "deli turkey breast"]
+"ground beef" = [
+    "hamburger", "beef mince", "ground chuck", "ground sirloin", "minced beef", "ground round", "mince",
+    "ground meat", "minced meat", "hamburger patty", "burger patty", "ground beef patty"
+]
+"beef steak" = [
+    "sirloin steak", "flank steak", "round steak", "beef flank steak", "beef sirloin steak",
+    "top round steak", "top sirloin steak", "skirt steak", "ribeye steak", "rump steak",
+    "new york strip steak", "round tip steak", "t bone steak", "flat iron steak", "beef sirloin", "sirloin",
+    "top sirloin", "beef round steak", "steak", "t bone", "porterhouse steak", "tri tip steak",
+    "minute steak", "bottom round steak", "blade steak", "top loin steak", "beef tenderloin steak",
+    "sirloin tip steak", "chuck eye steak", "sandwich steak", "shell steak", "grilled steak"
+]
+"beef chuck" = [
+    "chuck roast", "beef chuck roast", "stewing beef", "beef stew meat", "beef stew cube", "stew meat",
+    "stewing meat", "chuck steak", "beef roast", "beef", "roast beef", "rump roast", "stew beef", "pot roast",
+    "chuck", "deli roast beef", "bottom round roast", "bottom round beef roast", "eye of round roast"
+]
+"beef brisket" = ["brisket"]
+"beef tenderloin" = ["filet mignon", "beef fillet", "beef filet", "filet of beef", "filet mignon steak"]
+"ground pork" = ["pork mince", "minced pork"]
+"pork chops" = ["pork steak", "pork blade steak", "pork shoulder steak", "pork butt steak"]
+"pork tenderloin" = ["pork fillet"]
+"pork loin" = ["pork roast", "pork", "pork shoulder", "pork butt", "pork shoulder roast"]
+"pork ribs" = ["pork sparerib", "baby back rib", "pork baby back rib", "country style pork rib", "sparerib"]
+bacon = [
+    "streaky bacon", "pancetta", "bacon rasher", "bacon slice", "bacon crumble", "back bacon",
+    "applewood smoked bacon", "canadian bacon"
+]
+ham = [
+    "deli ham", "ham slice", "smoked ham", "prosciutto", "ham steak", "black forest ham", "ham hock",
+    "ham bone", "ham shank", "ham roast", "spiral cut ham", "virginia ham", "serrano ham", "parma ham",
+    "country ham", "prosciutto ham", "honey ham"
+]
+"italian sausage" = ["sweet italian sausage", "mild italian sausage", "italian sausage link"]
+sausage = [
+    "pork sausage", "bulk pork sausage", "breakfast sausage", "sausage link", "breakfast sausage link",
+    "bulk sausage", "ground sausage", "ground pork sausage"
+]
+"smoked sausage" = ["kielbasa", "polish sausage", "andouille sausage", "kielbasa sausage"]
+chorizo = ["chorizo sausage"]
+pepperoni = ["pepperoni slice"]
+salami = ["genoa salami", "hard salami"]
+"hot dogs" = ["beef hotdog", "frankfurter", "wiener", "all beef hot dog", "frank"]
+lamb = [
+    "lamb shoulder", "leg of lamb", "lamb chop", "stewing lamb", "lamb stew meat", "lamb shank", "mutton",
+    "goat meat", "mutton kheema"
+]
+"ground lamb" = ["lamb mince", "minced lamb"]
+shrimp = ["prawn", "tiger shrimp", "salad shrimp", "bay shrimp", "king prawn", "tiger prawn"]
+salmon = [
+    "salmon steak", "king salmon", "red salmon", "pink salmon", "atlantic salmon fillet", "sockeye salmon"
+]
+"smoked salmon" = ["lox"]
+tuna = [
+    "tuna in water", "albacore tuna", "white tuna in water", "tuna in olive oil", "tuna in oil",
+    "solid white tuna", "solid white tuna packed in water", "tuna fish", "tuna steak", "ahi tuna"
+]
+"white fish" = [
+    "tilapia", "cod", "halibut", "fish", "haddock", "flounder", "halibut steak", "cod steak", "fish steak",
+    "bass fillet", "sea bass", "sole", "catfish", "orange roughy", "trout", "mahi mahi", "grouper",
+    "cod fish", "rainbow trout", "monkfish", "whiting", "whiting fish fillet", "pomfret", "pomfret fish",
+    "rohu", "hilsa fish", "seer fish", "basa"
+]
+"red snapper" = ["snapper fillet"]
+crab = ["crabmeat", "lump crabmeat", "king crab meat", "backfin crab meat"]
+scallops = ["sea scallop", "bay scallop"]
+clams = ["littleneck clam"]
+mussels = []
+anchovies = ["anchovy paste"]
+tofu = ["silken tofu", "bean curd"]
+"soya chunks" = [
+    "textured vegetable protein", "tvp", "soy chunk", "soya mince", "soy nugget", "soy granule", "soya nugget"
+]
+tempeh = []
+seitan = []
+"protein powder" = [
+    "whey protein powder", "vanilla protein powder", "whey protein", "vanilla whey protein powder",
+    "soy protein powder"
+]
+veal = ["veal steak", "veal cutlet", "veal scallopini", "ground veal", "veal shank", "veal chop"]
+duck = ["duck breast"]
+venison = ["ground venison", "venison steak"]
+liver = ["chicken liver", "beef liver", "calf liver"]
+lobster = ["lobster tail"]
+"beef ribs" = [
+    "beef short rib", "short rib", "prime rib", "prime rib roast", "standing rib roast", "rib roast",
+    "beef back rib", "short rib of beef"
+]
+oxtail = ["beef oxtail"]
+"breaded chicken" = ["chicken nugget", "breaded chicken breast", "breaded chicken patty", "popcorn chicken"]
+"imitation crab" = ["imitation crab meat", "imitation crab stick", "crab stick", "surimi"]
+meatballs = ["italian meatball"]
+"plant-based meat" = [
+    "burger crumble", "vegetarian burger crumble", "veggie crumble", "meatless crumble",
+    "vegetarian ground beef"
+]
+quorn = []
+"corned beef" = ["corned beef brisket", "deli corned beef", "pastrami"]
+"turkey bacon" = ["chicken bacon"]
+"chicken sausage" = [
+    "turkey sausage", "italian turkey sausage", "sweet italian turkey sausage", "smoked turkey sausage",
+    "turkey kielbasa", "chicken apple sausage", "turkey breakfast sausage", "italian chicken sausage"
+]
+"bacon bits" = ["imitation bacon bit"]
+"turkey ham" = []
+squid = ["calamari", "calamari ring", "squid ring", "squid tube"]
+oysters = ["shucked oyster"]
+"canned sardines" = ["sardine", "sardine in oil"]
+"cornish hens" = ["rock cornish game hen", "cornish game hen"]
+mackerel = ["king mackerel", "kingfish"]
+swordfish = ["swordfish steak"]
+bratwurst = ["bratwurst sausage"]
+spam = ["luncheon meat", "spam luncheon meat"]
+"salt pork" = []
+
+[legume]
+chickpeas = ["garbanzo bean", "garbanzo", "chana", "kabuli chana"]
+"black beans" = []
+"kidney beans" = ["red kidney bean", "red bean", "dark red kidney bean", "rajma", "chili bean", "rajma bean"]
+"white beans" = [
+    "cannellini bean", "great northern bean", "navy bean", "cannellini", "butter bean", "white kidney bean"
+]
+"pinto beans" = []
+"black-eyed peas" = ["black eyed bean"]
+"lima beans" = []
+"refried beans" = ["refried black bean", "vegetarian refried bean"]
+"baked beans" = ["pork and bean", "vegetarian baked bean"]
+lentils = ["brown lentil", "green lentil", "red lentil", "puy lentil", "french lentil", "masoor dal"]
+"moong dal" = ["mung bean", "mung dal", "moong bean", "yellow moong dal", "green gram"]
+"toor dal" = ["pigeon pea", "toovar dal", "arhar dal"]
+"chana dal" = ["split chickpea", "bengal gram", "channa dal", "gram dal"]
+"urad dal" = ["black gram", "white gram", "urad dhal", "black lentil", "urad lentil"]
+"split peas" = ["green split pea", "yellow split pea", "split green pea", "split yellow pea", "dried pea"]
+edamame = ["shelled edamame", "soybean", "soy bean"]
+"moth beans" = ["matki"]
+"horse gram" = ["horse gram dal", "kulthi"]
+
+[grain]
+rice = [
+    "white rice", "long grain rice", "basmati rice", "jasmine rice", "long grain white rice", "minute rice",
+    "converted rice", "short grain rice", "rice grain", "sushi rice", "steamed rice", "medium grain rice",
+    "converted white rice", "sticky rice", "glutinous rice", "white basmati rice", "idli rice", "boiled rice"
+]
+"brown rice" = ["long grain brown rice", "brown basmati rice", "short grain brown rice"]
+"wild rice" = []
+"arborio rice" = ["risotto rice", "carnaroli rice"]
+"rice mix" = [
+    "rice pilaf mix", "rice a roni", "long grain and wild rice blend", "long grain and wild rice mix"
+]
+pasta = [
+    "spaghetti", "macaroni", "penne", "penne pasta", "linguine", "elbow macaroni", "fettuccine",
+    "angel hair pasta", "rotini pasta", "bow tie pasta", "rigatoni pasta", "orzo pasta", "orzo",
+    "fettuccine pasta", "ziti pasta", "pasta shell", "fusilli", "linguine pasta", "lasagna noodle",
+    "lasagna sheet", "tagliatelle", "vermicelli", "tagliatelle pasta noodle", "fusilli pasta", "rigatoni",
+    "farfalle pasta", "spaghettini", "elbow pasta", "rotini noodle", "capellini", "rotini", "ziti",
+    "manicotti", "cavatappi pasta", "ditalini", "rotelle pasta", "rotelle", "mostaccioli pasta",
+    "whole wheat spaghetti", "whole wheat pasta", "pasta noodle", "campanelle pasta", "shell pasta",
+    "macaroni noodle", "spaghetti noodle", "farfalle", "orecchiette", "gemelli pasta", "shell macaroni",
+    "bucatini pasta", "pappardelle pasta", "shell noodle", "mostaccioli noodle"
+]
+"egg noodles" = [
+    "wide egg noodle", "chinese egg noodle", "noodle", "chinese noodle", "lo mein noodle", "hokkien noodle",
+    "spaetzle noodle", "broad egg noodle", "spinach noodle", "kluski noodle", "asian noodle",
+    "chinese wheat noodle", "wheat noodle", "wide noodle", "no yolk noodle", "shanghai noodle",
+    "yakisoba noodle", "hakka noodle"
+]
+"ramen noodles" = [
+    "instant noodle", "ramen", "chicken flavored ramen noodle", "ramen noodle soup", "chow mein noodle",
+    "oriental flavor ramen noodle", "beef flavored ramen noodle", "beef flavor ramen noodle",
+    "pork flavored ramen noodle"
+]
+"rice noodles" = ["rice vermicelli", "rice stick", "rice stick noodle"]
+"udon noodles" = ["soba noodle", "udon", "soba", "buckwheat noodle"]
+couscous = ["whole wheat couscous", "israeli couscous"]
+quinoa = ["red quinoa"]
+bulgur = ["bulgur wheat", "cracked wheat", "bulghur wheat", "broken wheat", "dalia"]
+barley = ["pearl barley", "pearled barley"]
+oats = ["oatmeal", "rolled oat", "steel cut oat", "porridge oat"]
+bran = ["oat bran", "wheat bran"]
+"wheat germ" = []
+semolina = ["semolina flour", "sooji", "cream of wheat", "rava"]
+"gram flour" = ["chickpea flour", "besan", "garbanzo flour", "garbanzo bean flour", "besan flour"]
+"breakfast cereal" = [
+    "corn flake", "rice krispy", "cereal", "corn flake cereal", "chex cereal", "rice chex", "granola",
+    "bran flake", "all bran cereal", "corn chex", "wheat chex", "bran cereal", "cheerios toasted oat cereal",
+    "cornflake", "wheat cereal", "muesli", "rice cereal", "shreddies cereal", "grain cereal",
+    "seven grain cereal", "corn flake crumb", "granola cereal", "puffed rice cereal", "fiber one cereal",
+    "puffed rice"
+]
+breadcrumbs = [
+    "panko bread crumb", "italian seasoned bread crumb", "seasoned bread crumb", "panko",
+    "italian breadcrumb", "white breadcrumb", "matzo meal", "wheat bread crumb", "brown bread crumb"
+]
+bread = [
+    "white bread", "bread slice", "italian bread", "sourdough bread", "whole grain bread", "wheat bread",
+    "crusty bread", "white bread slice", "toast", "sandwich bread", "wholemeal bread", "country bread",
+    "multigrain bread", "wheat toast", "rustic bread", "texas toast bread", "challah", "brioche bread",
+    "raisin bread", "focaccia bread", "ciabatta", "bread stick", "breadstick", "panini bread", "brown bread",
+    "wheat brown bread"
+]
+"french bread" = ["baguette", "french baguette", "french bread slice", "crusty french bread", "french loaf"]
+"rye bread" = [
+    "pumpernickel bread", "rye", "party rye round", "party rye", "pumpernickel round", "dark rye bread",
+    "marble rye bread", "cocktail rye bread"
+]
+tortillas = [
+    "flour tortilla", "whole wheat tortilla", "burrito size flour tortilla", "tortilla wrap", "wrap",
+    "sandwich wrap"
+]
+"corn tortillas" = ["taco shell", "tostada shell", "yellow corn tortilla", "white corn tortilla"]
+"pita bread" = [
+    "pita", "whole wheat pita bread", "naan bread", "naan", "pita bread round", "flat bread",
+    "whole wheat pita", "lavash bread", "flatbread", "pita pocket", "pita pocket bread"
+]
+buns = [
+    "hamburger bun", "hot dog bun", "hoagie roll", "roll", "kaiser roll", "sandwich bun", "crusty roll",
+    "sandwich roll", "bread roll", "submarine roll", "whole wheat hamburger bun", "whole wheat bun",
+    "hard roll", "french roll", "ciabatta roll", "italian roll", "onion roll", "sourdough roll",
+    "whole grain roll", "brioche roll", "portuguese roll", "pav", "burger bun"
+]
+"dinner rolls" = [
+    "hawaiian roll", "crescent dinner roll", "crescent roll", "biscuit", "buttermilk biscuit",
+    "crescent roll dough", "biscuit dough", "flaky biscuit"
+]
+"english muffins" = ["whole wheat english muffin"]
+bagels = ["blueberry bagel"]
+croutons = ["seasoned crouton", "garlic crouton"]
+"stuffing mix" = [
+    "stuffing", "herb stuffing mix", "seasoned stuffing mix", "bread stuffing mix", "cornbread stuffing mix",
+    "chicken flavor stuffing mix", "herb seasoned stuffing mix", "bread stuffing"
+]
+"cornbread mix" = ["corn muffin mix", "cornbread"]
+"pizza dough" = ["pizza crust", "prebaked pizza crust", "bread dough", "boboli pizza crust"]
+crackers = [
+    "saltine cracker", "ritz cracker", "saltine", "soda cracker", "club cracker", "butter flavored cracker",
+    "cracker crumb", "ritz cracker crumb", "saltine cracker crumb", "matzo", "matzoh"
+]
+"tortilla chips" = ["corn chip", "frito", "doritos", "fritos corn chip", "nacho chip", "corn tortilla chip"]
+"potato chips" = []
+"wonton wrappers" = [
+    "egg roll wrap", "wonton skin", "spring roll wrapper", "egg roll wrapper", "gyoza wrapper"
+]
+"rice paper" = ["rice paper wrapper", "rice wrapper"]
+popcorn = ["popped popcorn", "popping corn"]
+cookies = [
+    "oreo cookie", "gingersnap cookie", "vanilla wafer", "chocolate wafer", "shortbread cookie", "oreo",
+    "nilla wafer", "chocolate cookie", "gingersnap", "chocolate sandwich style cookie", "digestive biscuit",
+    "chocolate chip cookie", "mint oreo cookie", "biscotti", "cookie crumb", "vanilla wafer crumb",
+    "chocolate wafer crumb", "oreo cookie crumb"
+]
+tortellini = ["cheese tortellini", "ravioli", "cheese ravioli"]
+grits = ["hominy grit"]
+hominy = []
+poha = ["flattened rice", "beaten rice", "aval"]
+"millet flour" = ["ragi flour", "jowar flour", "bajra flour", "sorghum flour"]
+millet = [
+    "foxtail millet", "barnyard millet", "pearl millet", "ragi", "jowar", "bajra", "jowar seed", "ragi seed"
+]
+"glass noodles" = [
+    "cellophane noodle", "bean thread noodle", "bean thread", "mung bean noodle", "sweet potato noodle",
+    "bean vermicelli", "glass vermicelli", "japchae noodle"
+]
+"shirataki noodles" = ["tofu shirataki noodle", "konjac noodle", "tofu shirataki"]
+gnocchi = ["potato gnocchi"]
+pretzels = ["pretzel stick"]
+tapioca = ["minute tapioca", "sago", "sabudana", "tapioca pearl", "sago pearl"]
+"rye flour" = ["dark rye flour"]
+"macaroni and cheese mix" = ["macaroni and cheese dinner", "macaroni and cheese"]
+"idli batter" = ["idli dosa batter", "dosa batter"]
+sev = ["boondi"]
+"rice rava" = ["idli rava"]
+
+[vegetable]
+onion = [
+    "yellow onion", "white onion", "red onion", "sweet onion", "vidalia onion", "spanish onion",
+    "pearl onion", "brown onion", "onion slice", "maui onion", "bermuda onion", "boiling onion",
+    "purple onion", "onion paste"
+]
+shallots = []
+"green onion" = ["scallion", "spring onion", "green onion top", "scallion top", "spring onion green"]
+leeks = []
+garlic = ["garlic paste", "garlic bulb", "garlic puree", "garlic head", "elephant garlic", "bulb of garlic"]
+ginger = ["gingerroot", "ginger paste", "gingerroot paste", "root ginger"]
+tomato = [
+    "plum tomato", "roma tomato", "cherry tomato", "grape tomato", "vine ripe tomato", "beefsteak tomato",
+    "italian plum tomato", "green tomato", "tomato slice", "mexican tomato", "on the vine tomato",
+    "cocktail tomato"
+]
+"canned tomatoes" = [
+    "diced tomato", "crushed tomato", "stewed tomato", "chopped tomato", "whole tomato", "tomato with juice",
+    "italian style stewed tomato", "fire roasted tomato", "italian tomato", "peeled tomato",
+    "crushed tomato in puree", "rotel tomato", "tomato and green chily", "tomato with green chily", "rotel",
+    "tomato and chili", "tomato with chili", "rotel tomato and chili"
+]
+"tomato paste" = ["tomato paste with garlic"]
+"tomato sauce" = ["tomato puree", "passata", "tomato passata", "pureed tomato"]
+"sun-dried tomatoes" = ["sun dried tomato in oil", "dried tomato"]
+"bell pepper" = [
+    "red bell pepper", "green bell pepper", "green pepper", "red pepper", "yellow bell pepper",
+    "sweet red pepper", "yellow pepper", "red capsicum", "green capsicum", "capsicum", "orange bell pepper",
+    "sweet pepper", "sweet green pepper", "red sweet pepper", "mixed pepper", "bell pepper ring",
+    "orange pepper"
+]
+"roasted red peppers" = [
+    "roasted red bell pepper", "roasted sweet red pepper", "pimiento", "pimento", "roasted pepper",
+    "piquillo pepper"
+]
+jalapeno = [
+    "jalapeno pepper", "jalapeno chily", "pickled jalapeno pepper", "pickled jalapeno", "jalapeno slice",
+    "jalapeno chili pepper"
+]
+"hot chilies" = [
+    "green chily", "red chily", "chili", "serrano pepper", "chili pepper", "red chili pepper",
+    "serrano chily", "green chili pepper", "thai chile", "habanero pepper", "hot pepper",
+    "scotch bonnet pepper", "dried red chily", "bird chile", "hot red pepper", "dried chily", "byadagi chily",
+    "mild green chili", "new mexico chili", "dried new mexico chili", "red thai chili",
+    "thai red chili pepper", "thai red chili", "dried red chili pepper", "dried hot chili pepper",
+    "dried thai chili", "hot green pepper", "kashmiri red chili", "guntur chili"
+]
+"poblano peppers" = [
+    "poblano chily", "anaheim chily", "anaheim pepper", "ancho chile", "dried ancho chili",
+    "dried ancho chili pepper"
+]
+"chipotle in adobo" = [
+    "chipotle chile in adobo", "chipotle pepper in adobo", "chipotle chily", "chipotle pepper",
+    "chipotle chile in adobo sauce", "adobo sauce", "dried chipotle chili", "dried chipotle pepper"
+]
+carrot = ["carrot stick"]
+celery = ["celery rib", "celery stick", "celery heart", "celery leaf", "celery top"]
+potato = [
+    "red potato", "russet potato", "baking potato", "new potato", "yukon gold potato", "boiled potato",
+    "white potato", "idaho potato", "baked potato", "waxy potato", "fingerling potato", "boiling potato",
+    "idaho russet potato"
+]
+"frozen potatoes" = [
+    "hash brown", "hash brown potato", "tater tot", "french fry", "o'brien frozen potato",
+    "frozen o'brien potato", "southern style hash brown"
+]
+"mashed potatoes" = ["potato flake", "instant mashed potato flake", "instant potato"]
+"sweet potato" = ["yam", "orange sweet potato", "kumara", "mashed sweet potato"]
+broccoli = ["broccoli spear", "broccoli crown", "broccoli stem"]
+cauliflower = ["cauliflower head"]
+cabbage = [
+    "green cabbage", "red cabbage", "savoy cabbage", "napa cabbage", "chinese cabbage", "coleslaw mix",
+    "white cabbage", "cabbage leaf"
+]
+"brussels sprouts" = []
+"bok choy" = ["pak choi"]
+spinach = ["spinach leaf", "frozen leaf spinach"]
+kale = ["curly kale"]
+"swiss chard" = ["chard", "red swiss chard", "swiss chard leaf"]
+"collard greens" = ["collard", "mustard green", "turnip green"]
+lettuce = [
+    "romaine lettuce", "iceberg lettuce", "lettuce leaf", "romaine lettuce leaf", "butter lettuce", "romaine",
+    "boston lettuce", "red leaf lettuce", "green leaf lettuce", "bibb lettuce", "butter lettuce leaf",
+    "leaf lettuce", "iceberg lettuce leaf", "romaine lettuce heart"
+]
+"salad greens" = [
+    "mixed salad green", "mixed green", "arugula", "mesclun", "spring mix", "baby green", "rocket",
+    "watercress", "arugula leaf", "mixed baby lettuce and spring green", "mixed lettuce leaf",
+    "baby salad leaf", "rocket leaf", "field green", "radicchio", "endive", "escarole", "frisee",
+    "spring green", "belgian endive", "baby lettuce", "curly endive", "frisee lettuce", "lettuce green"
+]
+cucumber = [
+    "english cucumber", "hothouse cucumber", "lebanese cucumber", "persian cucumber", "cucumber slice"
+]
+zucchini = [
+    "courgette", "summer squash", "yellow squash", "zucchini squash", "yellow zucchini", "crookneck squash",
+    "pattypan squash"
+]
+"winter squash" = [
+    "butternut squash", "acorn squash", "spaghetti squash", "kabocha squash", "delicata squash",
+    "hubbard squash", "butternut pumpkin"
+]
+pumpkin = ["pumpkin puree", "pumpkin flesh", "solid pack pumpkin", "kaddu", "yellow pumpkin"]
+eggplant = ["aubergine", "japanese eggplant", "brinjal", "baingan"]
+mushrooms = [
+    "button mushroom", "shiitake mushroom", "white mushroom", "portabella mushroom", "cremini mushroom",
+    "portabella mushroom cap", "mushroom cap", "dried shiitake mushroom", "mushroom stem and piece",
+    "porcini mushroom", "dried porcini mushroom", "dried mushroom", "chestnut mushroom", "oyster mushroom",
+    "wild mushroom", "baby bella mushroom", "field mushroom", "enoki mushroom", "chanterelle mushroom",
+    "morel mushroom", "straw mushroom", "portobello mushroom", "portobello mushroom cap", "crimini mushroom",
+    "portobello", "shiitake", "dried chinese mushroom", "dried wild mushroom", "dried black mushroom",
+    "wood ear mushroom", "dried wood ear mushroom", "dried shiitake"
+]
+corn = [
+    "whole kernel corn", "corn kernel", "sweet corn", "sweetcorn", "corn on the cob", "ear of corn",
+    "corn cob", "shoepeg corn", "white corn", "yellow corn", "mexicorn"
+]
+"creamed corn" = ["cream style corn"]
+peas = [
+    "green pea", "petite pea", "sweet pea", "early pea", "english pea", "tiny pea", "petit pois",
+    "dried green pea"
+]
+"snow peas" = ["sugar snap pea", "snap pea"]
+"green beans" = [
+    "french style green bean", "french cut green bean", "french bean", "string bean", "wax bean",
+    "haricot vert", "yellow wax bean"
+]
+asparagus = ["asparagus spear", "asparagus tip"]
+"artichoke hearts" = ["artichoke"]
+avocado = ["hass avocado", "haas avocado", "avocado slice"]
+okra = ["bhindi", "ladies finger", "lady finger okra"]
+beets = ["beetroot", "red beet"]
+"pickled beets" = []
+radishes = ["red radish", "daikon radish", "daikon"]
+turnips = ["swede", "rutabaga"]
+parsnips = []
+fennel = ["fennel bulb"]
+"mixed vegetables" = ["vegetable", "stir fry vegetable", "pea and carrot"]
+"bean sprouts" = ["alfalfa sprout", "mung bean sprout", "sprout", "moong sprout", "mixed sprout"]
+"water chestnuts" = []
+"bamboo shoots" = []
+olives = [
+    "black olive", "green olive", "kalamata olive", "pimento stuffed green olive", "pimento stuffed olive",
+    "stuffed green olive", "stuffed olive"
+]
+capers = ["nonpareil caper"]
+pickles = [
+    "dill pickle", "dill pickle slice", "gherkin", "sweet pickle", "dill pickle spear",
+    "bread and butter pickle", "pickle spear", "cornichon"
+]
+relish = ["pickle relish", "sweet pickle relish", "dill pickle relish", "sweet relish"]
+sauerkraut = []
+gourd = [
+    "bottle gourd", "ridge gourd", "bitter gourd", "karela", "lauki", "snake gourd", "ash gourd", "ivy gourd",
+    "tindora", "pointed gourd", "apple gourd", "tinda", "parval"
+]
+tomatillos = []
+jicama = []
+pepperoncini = [
+    "pepperoncini pepper", "pepperoncino", "banana pepper", "mild banana pepper", "pickled banana pepper"
+]
+"fried onions" = ["french fried onion", "french's french fried onion", "durkee onion", "fried onion ring"]
+nori = ["nori sheet", "seaweed", "seaweed sheet"]
+drumstick = ["moringa pod"]
+"amaranth leaves" = ["red amaranth", "green amaranth"]
+"taro root" = ["taro", "colocasia root", "arbi"]
+"cluster beans" = ["gawar phali", "gwar pod", "gawar"]
+"broad beans" = ["avarekai", "fava bean", "white broad bean"]
+"lotus root" = ["lotus stem", "kamal kakdi"]
+chayote = ["chayote squash", "chow chow"]
+
+[fruit]
+lemon = [
+    "lemon juice", "lemon zest", "lemon rind", "lemon peel", "lemon wedge", "lemon slice", "meyer lemon zest",
+    "meyer lemon", "meyer lemon juice", "preserved lemon", "dried lemon peel"
+]
+lime = [
+    "lime juice", "lime zest", "lime wedge", "lime rind", "lime peel", "key lime juice", "lime slice",
+    "key lime"
+]
+orange = [
+    "orange zest", "orange rind", "orange peel", "navel orange", "orange slice", "orange segment",
+    "blood orange", "dried orange peel", "tangerine", "clementine", "seville orange"
+]
+"orange juice" = ["orange juice concentrate", "fresh squeezed orange juice", "tangerine juice"]
+"mandarin oranges" = ["mandarin orange segment", "mandarin"]
+grapefruit = ["pink grapefruit"]
+apple = [
+    "granny smith apple", "golden delicious apple", "red apple", "green apple", "gala apple",
+    "red delicious apple", "mcintosh apple", "baking apple", "apple slice", "fuji apple", "sweet apple",
+    "sour apple", "macintosh apple"
+]
+applesauce = ["apple sauce"]
+"apple juice" = ["apple cider", "apple juice concentrate"]
+banana = ["mashed banana", "overripe banana", "banana slice"]
+strawberries = ["frozen strawberry in syrup"]
+blueberries = ["wild blueberry"]
+raspberries = []
+blackberries = []
+"mixed berries" = ["berry"]
+cranberries = []
+"cranberry juice" = ["cranberry juice cocktail", "cranberry juice concentrate"]
+"cranberry sauce" = ["whole berry cranberry sauce", "jellied cranberry sauce"]
+cherries = ["sweet cherry", "sour cherry", "dark sweet cherry"]
+"maraschino cherries" = ["candied cherry", "glace cherry", "green maraschino cherry"]
+grapes = ["red grape", "green grape"]
+peach = ["peach slice", "nectarine"]
+pear = ["bosc pear", "anjou pear"]
+apricot = []
+plum = ["red plum"]
+mango = ["mango pulp"]
+pineapple = [
+    "pineapple tidbit", "pineapple ring", "pineapple slice", "crushed pineapple in juice",
+    "pineapple chunk in juice", "pine apple"
+]
+"pineapple juice" = []
+watermelon = []
+cantaloupe = ["rockmelon"]
+kiwi = ["kiwi fruit", "kiwifruit"]
+raisins = ["golden raisin", "sultana"]
+"dried cranberries" = ["craisin"]
+"dried apricots" = []
+dates = ["medjool date", "dried date"]
+"dried fruit" = [
+    "mixed dried fruit", "currant", "dried cherry", "dried currant", "prune", "dried fig",
+    "dried mixed fruit", "dried blueberry", "dried apple", "dried plum", "dried prune", "dried pineapple",
+    "dried mango", "dried peach", "dried pear", "dried banana", "dried strawberry", "dried sour cherry"
+]
+pomegranate = ["pomegranate seed", "pomegranate aril", "pomegranate fruit kernel"]
+"fruit cocktail" = ["tropical fruit salad"]
+honeydew = ["honeydew melon"]
+rhubarb = ["rhubarb stalk"]
+papaya = ["green papaya", "pawpaw"]
+figs = []
+"pomegranate juice" = []
+"grapefruit juice" = ["pink grapefruit juice", "ruby red grapefruit juice"]
+"grape juice" = ["white grape juice", "red grape juice"]
+plantains = ["raw banana", "green plantain"]
+jackfruit = ["green jackfruit", "kathal"]
+"apricot nectar" = []
+guava = []
+
+[nut]
+almonds = [
+    "slivered almond", "blanched almond", "flaked almond", "almond meal", "almond flour",
+    "blanched slivered almond", "badam"
+]
+walnuts = ["english walnut"]
+pecans = []
+cashews = ["kaju"]
+peanuts = ["moongphali", "groundnut", "peanut powder", "groundnut powder"]
+pistachios = ["shelled pistachio"]
+hazelnuts = ["filbert"]
+"macadamia nuts" = ["macadamia"]
+"pine nuts" = []
+nuts = ["mixed nut", "mixed dry fruit", "dry fruit"]
+"peanut butter" = ["creamy peanut butter", "smooth peanut butter"]
+tahini = ["tahini paste", "sesame paste"]
+nutella = ["chocolate hazelnut spread"]
+"sesame seeds" = ["white sesame seed", "black sesame seed"]
+"sunflower seeds" = []
+"pumpkin seeds" = ["pepita"]
+"poppy seeds" = []
+"flax seeds" = ["flax seed meal", "flax seed powder"]
+"chia seeds" = []
+"almond butter" = []
+"lotus seeds" = ["makhana", "phool makhana", "foxnut"]
+
+[herb]
+parsley = ["flat leaf parsley", "parsley flake", "italian parsley", "curly parsley"]
+cilantro = ["coriander leaf", "fresh coriander", "coriander stem"]
+basil = ["sweet basil", "thai basil"]
+oregano = ["mexican oregano", "greek oregano"]
+thyme = ["lemon thyme"]
+rosemary = []
+mint = ["spearmint", "pudina"]
+dill = ["dill weed"]
+sage = ["rubbed sage"]
+chives = []
+tarragon = []
+marjoram = []
+"bay leaf" = ["turkish bay leaf"]
+lemongrass = ["lemon grass"]
+"curry leaves" = []
+"italian seasoning" = [
+    "herbes de provence", "italian herb seasoning", "mixed herb", "italian herb", "italian spice"
+]
+savory = ["summer savory", "winter savory"]
+"kaffir lime leaves" = ["lime leaf", "makrut lime leaf"]
+
+[spice]
+cinnamon = ["cinnamon stick", "cinnamon powder", "cinnamon bark", "dalchini"]
+cumin = ["cumin seed", "cumin powder", "jeera"]
+"ground coriander" = ["coriander powder", "coriander seed", "coriander"]
+turmeric = ["turmeric powder"]
+"chili powder" = [
+    "red chili powder", "mild chili powder", "ground red chili pepper", "ancho chili powder", "ancho powder",
+    "chipotle chile powder", "chipotle powder", "ground pasilla chile powder", "kashmiri red chili powder",
+    "kashmiri chili powder", "ground chipotle chili pepper", "ground chipotle pepper", "ground chipotle",
+    "ground ancho chili pepper", "ground ancho chili"
+]
+cayenne = ["cayenne pepper", "ground red pepper", "red pepper powder", "cayenne powder", "red cayenne pepper"]
+paprika = [
+    "sweet paprika", "smoked paprika", "hungarian paprika", "smoked sweet paprika", "sweet hungarian paprika",
+    "paprika powder", "sweet smoked paprika"
+]
+"red pepper flakes" = [
+    "crushed red pepper", "chili flake", "red chili pepper flake", "red chili flake", "hot pepper flake",
+    "crushed chily", "chili pepper flake"
+]
+"garlic powder" = [
+    "garlic granule", "granulated garlic", "garlic salt", "garlic flake", "dried garlic", "powdered garlic"
+]
+"onion powder" = ["onion salt", "onion granule", "granulated onion", "powdered onion"]
+"dried onion" = ["onion flake", "dehydrated onion", "instant onion"]
+"ground ginger" = ["ginger powder", "dried ginger", "powdered ginger"]
+nutmeg = ["mace", "nutmeg powder"]
+cloves = []
+allspice = ["allspice berry"]
+cardamom = ["green cardamom", "cardamom powder", "cardamom seed", "black cardamom pod", "elaichi"]
+"curry powder" = ["mild curry powder", "madras curry powder"]
+"garam masala" = ["garam masala powder"]
+"curry paste" = ["red curry paste", "green curry paste", "thai red curry paste", "thai green curry paste"]
+"mustard seeds" = ["black mustard seed", "yellow mustard seed", "brown mustard seed"]
+"dry mustard" = ["mustard powder", "ground mustard", "dried mustard"]
+"fennel seeds" = ["ground fennel", "fennel powder", "saunf"]
+"celery seed" = ["celery salt"]
+"caraway seeds" = []
+fenugreek = ["fenugreek seed", "fenugreek leaf", "kasuri methi", "methi seed", "methi leaf", "methi"]
+"asafoetida powder" = ["hing", "asafoetida", "ssp asafoetida"]
+saffron = ["saffron thread", "saffron strand", "kesar"]
+"star anise" = ["anise seed", "aniseed"]
+"five-spice powder" = ["chinese five spice powder", "chinese five spice"]
+"pumpkin pie spice" = ["apple pie spice", "mixed spice", "pumpkin spice"]
+"taco seasoning" = [
+    "taco seasoning mix", "fajita seasoning mix", "fajita seasoning", "mexican seasoning", "taco mix",
+    "chili seasoning mix", "chili seasoning"
+]
+"cajun seasoning" = [
+    "creole seasoning", "old bay seasoning", "cajun spice", "blackening seasoning", "essence", "old bay"
+]
+"seasoned salt" = ["seasoning salt", "season salt", "seasoned sea salt"]
+"lemon pepper" = ["lemon pepper seasoning"]
+"poultry seasoning" = []
+"seasoning blend" = [
+    "seasoning", "spice", "steak seasoning", "montreal steak seasoning", "mrs. dash seasoning",
+    "mrs. dash seasoning mix", "seasoning mix", "blt seasoning", "greek seasoning", "adobo seasoning",
+    "garlic pepper seasoning", "ras el hanout"
+]
+msg = ["monosodium glutamate", "accent seasoning"]
+"sichuan peppercorns" = ["szechuan peppercorn", "szechwan pepper"]
+ajwain = ["carom seed", "ajwain seed"]
+"chaat masala" = ["chaat masala powder", "chat masala", "chat masala powder"]
+amchur = ["amchur powder", "mango powder"]
+"sambar powder" = ["sambar masala", "rasam powder"]
+kalonji = ["nigella seed", "onion seed"]
+"panch phoron" = ["panch phoran masala", "panch phoran"]
+kokum = []
+"dill seed" = []
+"juniper berries" = []
+"crystallized ginger" = ["candied ginger"]
+"pickled ginger" = ["gari"]
+"pickling spices" = []
+gochugaru = ["korean chili flake", "korean red pepper flake", "korean chili powder"]
+zaatar = ["zahtar"]
+sumac = []
+"black salt" = ["kala namak"]
+"biryani masala" = [
+    "biryani masala powder", "chana masala powder", "chole masala", "pav bhaji masala", "meat masala",
+    "chicken masala", "kitchen king masala"
+]
+"tandoori masala" = ["tandoori masala powder"]
+
+[sauce]
+"chicken broth" = [
+    "chicken stock", "chicken bouillon", "chicken bouillon granule", "chicken bouillon powder",
+    "chicken stock powder", "turkey broth", "chicken base", "chicken soup base", "turkey stock"
+]
+"beef broth" = [
+    "beef stock", "beef bouillon", "beef consomme", "beef bouillon granule", "beef bouillon powder",
+    "beef base"
+]
+"vegetable broth" = [
+    "vegetable stock", "vegetable bouillon", "stock", "broth", "vegetable stock powder",
+    "vegetarian chicken stock", "bouillon", "vegetable bouillon granule"
+]
+"soy sauce" = [
+    "soya sauce", "tamari", "dark soy sauce", "shoyu", "tamari soy sauce", "japanese soy sauce",
+    "braggs liquid aminos", "liquid aminos"
+]
+"worcestershire sauce" = ["worcestershire"]
+ketchup = ["catsup", "tomato ketchup"]
+mustard = [
+    "dijon mustard", "yellow mustard", "spicy brown mustard", "brown mustard", "wholegrain mustard",
+    "grainy mustard", "honey mustard", "stone ground mustard", "english mustard", "creole mustard",
+    "grain mustard", "coarse grain mustard", "coarse grain dijon mustard", "german mustard",
+    "grey poupon dijon mustard"
+]
+mayonnaise = ["miracle whip", "mayo", "salad cream"]
+"hot sauce" = [
+    "tabasco sauce", "hot pepper sauce", "tabasco", "sriracha sauce", "louisiana hot sauce", "sriracha",
+    "frank's hot sauce", "red hot sauce", "sriracha chili sauce", "frank's red hot sauce",
+    "green tabasco sauce", "red pepper sauce", "chipotle sauce"
+]
+"chili sauce" = ["sweet chili sauce", "thai sweet chili sauce", "sweet red chili sauce"]
+"chili paste" = [
+    "chili garlic sauce", "sambal oelek", "chili garlic paste", "chili paste with garlic", "red chili paste",
+    "harissa", "chili bean paste", "harissa paste"
+]
+"barbecue sauce" = ["hickory barbecue sauce"]
+"teriyaki sauce" = ["teriyaki marinade"]
+"hoisin sauce" = []
+"oyster sauce" = []
+"fish sauce" = ["thai fish sauce", "nam pla"]
+"peanut sauce" = ["satay sauce"]
+pesto = ["pesto sauce", "basil pesto"]
+"pasta sauce" = [
+    "spaghetti sauce", "marinara sauce", "tomato pasta sauce", "tomato and basil pasta sauce",
+    "meatless spaghetti sauce", "pizza pasta sauce"
+]
+"pizza sauce" = []
+"alfredo sauce" = []
+"enchilada sauce" = ["red enchilada sauce", "green enchilada sauce"]
+salsa = [
+    "picante sauce", "salsa verde", "mild salsa", "tomato salsa", "thick and chunky salsa", "taco sauce",
+    "pico de gallo", "tomatillo salsa", "green salsa"
+]
+guacamole = ["avocado dip"]
+hummus = []
+miso = ["white miso", "miso paste", "red miso", "yellow miso"]
+vinegar = [
+    "white vinegar", "distilled white vinegar", "white distilled vinegar", "malt vinegar", "distilled vinegar"
+]
+"apple cider vinegar" = ["cider vinegar"]
+"red wine vinegar" = ["wine vinegar", "sherry wine vinegar", "sherry vinegar"]
+"white wine vinegar" = ["champagne vinegar", "tarragon vinegar", "tarragon wine vinegar"]
+"rice vinegar" = [
+    "rice wine vinegar", "seasoned rice vinegar", "japanese rice vinegar", "seasoned rice wine vinegar"
+]
+"balsamic vinegar" = ["white balsamic vinegar"]
+"sesame oil" = [
+    "dark sesame oil", "asian sesame oil", "oriental sesame oil", "sesame seed oil", "gingelly oil",
+    "til oil", "sesame gingelly oil"
+]
+"coconut oil" = ["virgin coconut oil"]
+"coconut milk" = ["coconut cream"]
+"cream of coconut" = ["coco lopez"]
+"cream of mushroom soup" = [
+    "golden mushroom soup", "cream of celery soup", "cream of potato soup", "cream of broccoli soup",
+    "mushroom soup"
+]
+"cream of chicken soup" = ["cream of roasted chicken with herb soup"]
+"canned cheese soup" = ["cheddar cheese soup", "cheese soup", "nacho cheese soup"]
+"tomato soup" = []
+"onion soup mix" = [
+    "onion soup", "french onion soup", "lipton recipe secrets onion soup mix", "french onion dip"
+]
+"canned chili" = ["chili without bean", "chili with bean"]
+"gravy mix" = [
+    "gravy", "brown gravy mix", "brown gravy", "beef gravy", "chicken gravy", "au jus mix", "turkey gravy",
+    "mushroom gravy"
+]
+"tomato juice" = ["v8 vegetable juice", "vegetable juice", "clamato juice"]
+"ranch dressing" = ["ranch dressing mix", "ranch salad dressing", "ranch dip mix"]
+vinaigrette = [
+    "italian dressing", "italian salad dressing", "italian salad dressing mix", "zesty italian dressing",
+    "balsamic vinaigrette", "french dressing", "catalina dressing", "vinaigrette dressing", "salad dressing",
+    "dry italian dressing mix", "french salad dressing", "balsamic vinaigrette dressing",
+    "olive oil and vinegar dressing"
+]
+"caesar dressing" = ["caesar salad dressing"]
+"thousand island dressing" = ["russian dressing", "thousand island salad dressing"]
+horseradish = [
+    "horseradish sauce", "wasabi", "wasabi paste", "wasabi powder", "creamed horseradish",
+    "cream style horseradish"
+]
+"liquid smoke" = ["hickory liquid smoke"]
+jam = [
+    "apricot preserve", "raspberry jam", "orange marmalade", "apricot jam", "strawberry jam",
+    "raspberry preserve", "strawberry preserve", "marmalade", "grape jelly", "red currant jelly",
+    "apple jelly", "jelly", "preserve", "blackberry jam", "peach preserve", "cherry preserve",
+    "blueberry jam", "currant jelly", "triple berry preserve", "peach jam", "cherry jam",
+    "blackberry preserve", "fig jam"
+]
+chutney = ["mango chutney", "chutney sauce"]
+agave = ["agave nectar", "agave syrup", "golden syrup"]
+"chocolate syrup" = ["hot fudge", "fudge sauce"]
+caramel = [
+    "caramel ice cream topping", "caramel sauce", "caramel candy", "caramel topping", "caramel syrup",
+    "dulce de leche", "butterscotch topping", "butterscotch sauce"
+]
+"candy bar" = [
+    "butterscotch chip", "toffee bit", "heath candy bar", "snickers candy bar", "peanut butter chip",
+    "toffee piece", "m m", "m m plain chocolate candy", "snickers bar", "heath bar", "english toffee bit",
+    "plain chocolate candy", "milky way candy bar", "m and m", "m and m plain chocolate candy"
+]
+chocolate = [
+    "milk chocolate", "sweet chocolate", "chocolate candy bar", "milk chocolate candy bar",
+    "chocolate shaving", "chocolate bar", "chocolate kiss", "german chocolate", "chocolate curl"
+]
+"white chocolate" = [
+    "vanilla candy coating", "white almond bark", "white chocolate baking square", "white baking chocolate",
+    "white chocolate curl", "white chocolate shaving"
+]
+tamarind = [
+    "tamarind paste", "tamarind pulp", "tamarind juice", "tamarind concentrate", "tamarind water", "imli"
+]
+"shrimp paste" = ["blachan", "belacan"]
+"truffle oil" = []
+"pickled onions" = ["pickled red onion"]
+"ginger garlic paste" = ["garlic and ginger paste"]
+"mustard oil" = []
+"rose water" = []
+"steak sauce" = ["a 1 sauce", "a 1 steak sauce"]
+"plum sauce" = []
+"sweet and sour sauce" = []
+"cocktail sauce" = ["seafood cocktail sauce", "seafood sauce"]
+"tartar sauce" = ["tartare sauce"]
+"clam juice" = []
+"fish stock" = ["fish broth", "seafood stock", "seafood broth"]
+"chili oil" = []
+"walnut oil" = []
+"blue cheese dressing" = ["bleu cheese salad dressing", "blue cheese salad dressing", "bleu cheese dressing"]
+"raspberry vinegar" = []
+"apple butter" = []
+"lemon curd" = []
+"fermented black beans" = [
+    "chinese black bean", "black bean sauce", "black bean garlic sauce", "salted black bean"
+]
+kimchi = ["kimchee", "napa kimchi"]
+gochujang = ["korean chili paste", "korean hot pepper paste", "gochujang paste"]
+"pickle juice" = ["dill pickle juice"]
+"sweet soy sauce" = ["ketjap manis", "kecap manis"]
+"pomegranate molasses" = ["pomegranate syrup"]
+
+[drink]
+"white wine" = [
+    "vermouth", "sauvignon blanc wine", "chardonnay wine", "dry white vermouth", "wine", "riesling wine",
+    "pinot grigio wine", "white table wine", "riesling", "pinot grigio", "sauvignon blanc", "chardonnay"
+]
+"red wine" = [
+    "burgundy wine", "port wine", "port", "marsala", "marsala wine", "merlot", "cabernet sauvignon wine",
+    "red table wine", "pinot noir wine", "chianti wine", "pinot noir", "chianti", "zinfandel wine",
+    "shiraz wine", "madeira wine", "madeira"
+]
+sherry = [
+    "sherry wine", "rice wine", "mirin", "sake", "chinese rice wine", "shaoxing wine", "chinese wine",
+    "sweet sherry"
+]
+beer = ["dark beer", "flat beer", "guinness stout", "stout beer", "lager beer", "ale"]
+rum = ["dark rum", "white rum", "spiced rum", "coconut rum", "gold rum", "malibu rum", "bacardi light rum"]
+brandy = ["cognac", "apricot brandy", "cherry brandy", "peach brandy"]
+whiskey = [
+    "bourbon", "bourbon whiskey", "scotch whisky", "irish whiskey", "scotch", "whisky",
+    "jack daniels whiskey", "jack daniel", "rye whiskey"
+]
+vodka = ["vanilla vodka", "lemon vodka", "citron vodka", "absolut vodka"]
+tequila = ["gold tequila", "white tequila", "silver tequila", "tequila liqueur"]
+gin = ["london dry gin"]
+"orange liqueur" = [
+    "triple sec", "grand marnier", "cointreau liqueur", "cointreau", "blue curacao", "curacao",
+    "orange curacao"
+]
+"coffee liqueur" = ["kahlua", "irish cream", "bailey's irish cream", "irish cream liqueur"]
+coffee = [
+    "brewed coffee", "strong coffee", "espresso", "espresso powder", "black coffee", "strong black coffee",
+    "instant coffee powder", "coffee granule", "brewed espresso"
+]
+tea = [
+    "tea bag", "black tea", "brewed tea", "green tea", "black tea bag", "green tea bag", "strong tea",
+    "tea leaf", "thai tea", "thai tea powder", "earl grey tea", "brewed black tea", "iced tea"
+]
+"lemonade concentrate" = ["lemonade", "limeade concentrate", "frozen pink lemonade concentrate"]
+soda = [
+    "ginger ale", "club soda", "coca cola", "lemon lime soda", "sprite", "7 up", "soda water", "cola",
+    "sparkling water", "root beer", "coke", "tonic water", "carbonated lemon lime beverage",
+    "sparkling mineral water", "seltzer water", "carbonated water", "ginger beer", "cola drink", "7 up soda",
+    "soda pop"
+]
+champagne = ["sparkling wine", "prosecco", "sparkling white wine", "asti spumante"]
+grenadine = ["grenadine syrup"]
+"hot cocoa" = ["hot chocolate", "hot chocolate mix", "cocoa mix"]
+amaretto = ["amaretto liqueur"]
+"rose wine" = ["blush wine", "white zinfandel", "white zinfandel wine"]

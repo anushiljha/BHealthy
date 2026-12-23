@@ -1,0 +1,751 @@
+drawn,name,answer
+common,carrot,carrot
+common,thyme,thyme
+common,yellow cornmeal,cornmeal
+common,boneless chicken breasts,chicken breast
+common,cheddar cheese,cheddar
+common,red bell pepper,bell pepper
+common,coconut flour,coconut flour
+common,candy sprinkles,sprinkles
+common,frozen green pea,peas
+common,tomato paste,tomato paste
+common,oregano,oregano
+common,cumin,cumin
+common,red wine vinegar,red wine vinegar
+common,vinegar,vinegar
+common,peanut oil,vegetable oil
+common,cold water,water
+common,focaccia bread,focaccia/bread
+common,seasoning salt,seasoned salt
+common,food coloring,food coloring
+common,day-old french bread,french bread/bread
+common,capers,capers
+common,instant minced onion,dried onion
+common,warm water,water
+common,fresh lime juice,lime
+common,seedless grapes,grapes
+common,unsalted butter,butter
+common,oil,vegetable oil
+common,pear,pear
+common,seven-grain cereal,breakfast cereal
+common,vanilla,vanilla extract
+common,monterey jack cheese,monterey jack
+common,unsweetened coconut,shredded coconut
+common,onion,onion
+common,cinnamon,cinnamon
+common,red potatoes,potato
+common,baking powder,baking powder
+common,flour,flour
+common,bean sprouts,bean sprouts
+common,water,water
+common,fresh ginger,ginger
+common,oreo cookies,cookies
+common,salt & fresh ground pepper,salt+black pepper
+common,lemonade concentrate,lemonade concentrate
+common,savoy cabbage,cabbage
+common,grenadine,grenadine
+common,penne pasta,pasta
+common,corn tortillas,corn tortillas
+common,frozen mixed vegetables,mixed vegetables
+common,eggs,egg
+common,coriander,ground coriander/cilantro
+common,quick-cooking oatmeal,oats
+common,oranges,orange
+common,fresh zucchini,zucchini
+common,green bell pepper,bell pepper
+common,ground cloves,cloves
+common,olive oil,olive oil
+common,sirloin steaks,beef steak
+common,egg yolks,egg
+common,chicken cutlets,chicken breast
+common,mayonnaise,mayonnaise
+common,white flour,flour
+common,garbanzo beans,chickpeas
+common,ground coriander,ground coriander
+common,red cabbage,cabbage
+common,white beans,white beans
+common,half-and-half,half-and-half
+common,butter lettuce leaves,lettuce
+common,peach,peach
+common,worcestershire sauce,worcestershire sauce
+common,chicken thighs,chicken thigh
+common,fresh cilantro,cilantro
+common,all-purpose flour,flour
+common,baby spinach leaves,spinach
+common,garlic,garlic
+common,cheese,cheese
+common,pepper,black pepper
+common,zucchini,zucchini
+common,vegetable oil,vegetable oil
+common,sliced mushrooms,mushrooms
+common,dried basil,basil
+tail,fat free reduced-sugar raspberry yogurt,flavored yogurt
+tail,lasueur early peas,peas
+tail,reduced-calorie chili sauce,chili sauce
+tail,10-minute success rice,rice
+tail,unsalted matzos,crackers
+tail,cheese soup,canned cheese soup
+tail,cream of roasted chicken with herbs soup,cream of chicken soup
+tail,top sirloin steaks,beef steak
+tail,mixed red and green sweet pepper,bell pepper
+tail,vlasic dill pickle relish,relish
+tail,risotto rice,arborio rice
+tail,salmon steak,salmon
+tail,vegetarian chicken stock,vegetable broth/chicken broth
+tail,pickled red onions,pickled onions
+tail,rambutans,rambutan
+tail,pasta sauce,pasta sauce
+tail,oyster stew,oyster stew
+tail,aubergine,eggplant
+tail,durian,durian
+tail,table salt,salt
+tail,dirty rice mix,rice mix
+tail,feta cheese with herbs,feta
+tail,ground pasilla chile powder,chili powder
+tail,beef hot dogs,hot dogs
+tail,reduced-fat mexican cheese blend,mexican cheese blend
+tail,turkey heart,turkey heart
+tail,essential oil,essential oil
+tail,olive oil and vinegar dressing,vinaigrette
+tail,thai tea,tea
+tail,french style green bean,green beans
+tail,ladyfinger,ladyfingers
+tail,diced tomatoes with lime and cilantro,diced tomatoes with chilies/canned tomatoes
+tail,mexican rice,mexican rice/rice mix
+tail,jars,
+tail,pickled onions,pickled onions
+tail,praline paste,praline paste
+tail,apple pie filling,pie filling
+tail,cilantro leaf,cilantro
+tail,light pasta sauce,pasta sauce
+tail,wine vinegar,red wine vinegar/white wine vinegar
+tail,gluten-free chocolate cake mix,cake mix
+tail,green maraschino cherry,maraschino cherries
+tail,gravy mix,gravy mix
+tail,unbaked 8-inch pie shells,pie crust
+tail,baby bella mushrooms,mushrooms
+tail,arborio rice,arborio rice
+tail,stella doro anginetti cookies,cookies
+tail,rotelle pasta,pasta
+tail,mint oreo cookies,cookies
+tail,ham slices,ham
+tail,mixed salad green,salad greens
+tail,tomato paste with garlic,tomato paste
+tail,cholesterol-free oil,vegetable oil
+tail,sweet potato flour,sweet potato flour
+tail,cauliflower heads,cauliflower
+tail,canned chili,canned chili
+tail,chickpea rice miso,miso
+tail,escarole,salad greens
+tail,"key limes, juice of",lime
+tail,blueberry bagels,bagels
+tail,erythritol,sweetener
+tail,jackfruit,jackfruit
+tail,split white gram,urad dal
+tail,kadaifi,kataifi
+tail,yellow apple,apple
+tail,ghee,ghee
+tail,pork spareribs,pork ribs
+tail,apricot juice,apricot juice
+tail,oyster crackers,oyster crackers
+tail,non-dairy whipped topping,whipped topping
+common,kosher salt & freshly ground black pepper,salt+black pepper
+common,ground cumin,cumin
+common,spinach,spinach
+common,boneless skinless chicken breast,chicken breast
+common,cauliflower florets,cauliflower
+common,rosemary,rosemary
+common,fresh corn kernels,corn
+common,white chocolate chips,white chocolate chips
+common,orange,orange
+common,salt and pepper,salt+black pepper
+common,green capsicum,bell pepper
+common,maraschino cherries,maraschino cherries
+common,orange juice concentrate,orange juice
+common,pita breads,pita bread
+common,lemon zest,lemon
+common,heavy cream,heavy cream
+common,sunflower oil,vegetable oil
+common,dried thyme leaves,thyme
+common,lean ground chicken,ground chicken
+common,sun-dried tomatoes,sun-dried tomatoes
+common,extra virgin olive oil,olive oil
+common,baby spinach,spinach
+common,crushed red pepper flakes,red pepper flakes
+common,black mustard seeds,mustard seeds
+common,romaine lettuce,lettuce
+common,black pepper,black pepper
+common,low-fat cheddar cheese,cheddar
+common,caramel,caramel
+common,fresh thyme sprigs,thyme
+common,brownie mix,brownie mix
+common,sugar,sugar
+common,ground cinnamon,cinnamon
+common,mushrooms,mushrooms
+common,cranberries,cranberries
+common,lettuce leaves,lettuce
+common,old fashioned oats,oats
+common,ham,ham
+common,fresh spinach,spinach
+common,fresh ground black pepper,black pepper
+common,oats,oats
+common,garlic powder,garlic powder
+common,hot water,water
+common,minced garlic cloves,garlic
+common,salami,salami
+common,plum tomatoes,tomato
+common,fresh lump crabmeat,crab
+common,mashed banana,banana
+common,seasoned pepper,black pepper
+common,bok choy,bok choy
+common,egg,egg
+common,sour cream,sour cream
+common,cooking oil,vegetable oil
+common,pineapple juice,pineapple juice
+common,skinless chicken thighs,chicken thigh
+common,sesame oil,sesame oil
+common,fresh lemon juice,lemon
+common,dried thyme,thyme
+common,white rice,rice
+common,slivered almonds,almonds
+common,couscous,couscous
+common,parmesan cheese,parmesan
+common,red onion,onion
+common,fresh basil,basil
+common,prepared mustard,mustard
+common,salt,salt
+common,butter,butter
+common,confectioners' sugar,powdered sugar
+common,chili paste,chili paste
+common,celery,celery
+common,garlic clove,garlic
+common,light soy sauce,soy sauce
+common,carrots,carrot
+common,sharp cheddar cheese,cheddar
+common,cinnamon sugar,cinnamon sugar/cinnamon+sugar
+common,cream cheese,cream cheese
+common,paprika,paprika
+common,plain flour,flour
+common,cayenne pepper,cayenne
+common,fresh chives,chives
+common,honey,honey
+common,dry breadcrumbs,breadcrumbs
+common,thousand island dressing,thousand island dressing
+common,brown sugar,brown sugar
+common,fresh coriander,cilantro
+common,onion powder,onion powder
+common,lemon juice,lemon
+common,reduced-sodium chicken broth,chicken broth
+common,ground black pepper,black pepper
+common,whipping cream,heavy cream
+common,dry yeast,yeast
+common,chicken breasts,chicken breast
+common,golden raisins,raisins
+common,red swiss chard,swiss chard
+common,vanilla vodka,vodka
+common,milk,milk
+common,vanilla extract,vanilla extract
+common,canola oil,vegetable oil
+common,bread flour,flour
+common,icing sugar,powdered sugar
+common,fresh parsley,parsley
+common,sea salt,salt
+common,sherry wine,sherry
+common,balsamic vinegar,balsamic vinegar
+common,fresh parsley leaves,parsley
+common,onions,onion
+common,whipped cream,whipped topping
+common,granulated sugar,sugar
+common,miniature chocolate chips,chocolate chips
+common,yukon gold potatoes,potato
+common,cocoa,cocoa powder
+common,vanilla yogurt,flavored yogurt
+common,bay leaf,bay leaf
+common,ground beef,ground beef
+common,diced tomatoes,canned tomatoes
+common,cornstarch,cornstarch
+common,honeydew melon,honeydew
+common,applesauce,applesauce
+common,egg beaters egg substitute,egg substitute
+common,chicken broth,chicken broth
+common,white onions,onion
+common,frozen corn,corn
+common,red chili powder,chili powder
+common,mustard,mustard
+common,powdered milk,milk powder
+common,oatmeal,oats
+common,green onion,green onion
+common,gingerroot,ginger
+common,white vinegar,vinegar
+common,udon noodles,udon noodles
+common,marinated artichoke hearts,artichoke hearts
+common,angel food cake,cake layers
+common,black olives,olives
+common,nuts,nuts
+common,green pepper,bell pepper
+common,turmeric,turmeric
+common,lime juice,lime
+common,tart apples,apple
+common,barbecue sauce,barbecue sauce
+common,fresh oregano,oregano
+common,rice vermicelli,rice noodles
+common,french vanilla non-dairy coffee creamer,coffee creamer
+common,corn oil,vegetable oil
+common,mini chocolate chips,chocolate chips
+common,vegetable stock,vegetable broth
+common,sesame seeds,sesame seeds
+common,mostaccioli pasta,pasta
+common,frozen peas and carrot,peas+carrot/mixed vegetables
+common,bay leaves,bay leaf
+common,garlic cloves,garlic
+common,lemon jell-o gelatin,gelatin dessert mix
+tail,coffee syrup,coffee syrup
+tail,"orange, juice of",orange
+tail,pickled sweet red peppers,pickled peppers/roasted red peppers
+tail,splenda brown sugar blend,brown sugar/sweetener
+tail,cinnamon raisin english muffin,english muffins
+tail,brewed black tea,tea
+tail,frozen fat free non-dairy topping,whipped topping
+tail,ajvar,ajvar
+tail,birds eye chiles,hot chilies
+tail,cooked penne,pasta
+tail,macadamias,macadamia nuts
+tail,farfel,farfel
+tail,taro root leaves,taro leaves
+tail,raspberry preserves,jam
+tail,chunky applesauce,applesauce
+tail,nonfat cottage cheese,cottage cheese
+tail,ajwain,ajwain
+tail,pork baby back ribs,pork ribs
+tail,lime curd,lime curd
+tail,pumpkin quick bread mix,quick bread mix
+tail,puree sauce,tomato sauce
+tail,perch fillet,perch
+tail,fresh shrimp,shrimp
+tail,orange flavored yogurt,flavored yogurt
+tail,beef chuck,beef chuck
+tail,creamy onion dressing,onion dressing
+tail,mexican tomatoes,tomato
+tail,mushroom gravy,gravy mix
+tail,raspberry yogurt,flavored yogurt
+tail,lean salt pork,salt pork
+tail,low-fat small-curd cottage cheese,cottage cheese
+tail,farmer cheese,farmer cheese
+tail,tanqueray london dry gin,gin
+tail,fruit yogurt,flavored yogurt
+tail,kraft processed cheese slices,american cheese
+tail,lemongrass and chili spice mix,spice mix
+tail,red delicious apples,apple
+tail,shreddies cereal,breakfast cereal
+tail,roasted sichuan peppercorn,sichuan peppercorns
+tail,seedless blackberry spread,jam
+tail,fudge cake mix,cake mix
+tail,liquid iced tea concentrate,iced tea concentrate
+tail,lipton onion soup mix,onion soup mix
+tail,meyer lemon zest,lemon
+tail,chutney sauce,chutney
+tail,red leicester cheese,red leicester
+tail,sugar-free jam,jam
+tail,hot cocoa,hot cocoa
+tail,tender quick,curing salt
+tail,2% mexican cheese blend,mexican cheese blend
+tail,frozen sliced strawberries in syrup,strawberries
+tail,chili paste with soybean,chili paste
+tail,plaice,plaice
+tail,hawaiian rolls,dinner rolls
+tail,fat-free chocolate flavor instant pudding and pie mix,pudding mix
+tail,corn and black bean salsa,salsa
+tail,chinese mustard,mustard/chinese mustard
+tail,blachan,shrimp paste
+tail,liquid stevia,sweetener
+tail,kangaroo fillets,kangaroo
+tail,lean pork loin,pork loin
+tail,panini bread,bread
+tail,beef burgers,beef burgers/ground beef
+tail,satay sauce,peanut sauce
+tail,fresh red currant,dried fruit
+tail,brown rice udon noodles,udon noodles
+tail,instant butter pecan pudding mix,pudding mix
+tail,frozen strawberries,strawberries
+tail,chocolate cake layers,cake layers
+tail,simply potatoes mashed sweet potatoes,sweet potato
+tail,pork fillet,pork tenderloin
+tail,king salmon,salmon
+tail,seasoned sea salt,seasoned salt
+tail,baker's semi-sweet chocolate,semisweet chocolate
+tail,mrs. dash tomato basil garlic seasoning,seasoning blend
+tail,beaufort cheese,beaufort
+tail,quick-cooking wild rice,wild rice
+tail,healthy request cream of chicken soup,cream of chicken soup
+tail,red onion strip,onion
+tail,blackberry sherbet,sherbet
+tail,frozen whole okra,okra
+tail,pumpkin mush,cooked pumpkin mush
+tail,masterpiece original barbecue sauce,barbecue sauce
+tail,light ranch salad dressing,ranch dressing
+tail,grapefruit juice,grapefruit juice
+tail,spinach linguine,pasta
+tail,thai tea powder,tea
+tail,96% lean ground beef,ground beef
+tail,uncle ben's ready rice,rice
+tail,raw red cabbage,cabbage
+tail,peach coffee syrup,coffee syrup
+tail,asiago 3-cheese blend,asiago/cheese blend
+tail,coco lopez,cream of coconut
+tail,pike,pike
+tail,green lentil,lentils
+tail,veal steak,veal
+tail,milky way miniature candy bar,candy bar
+tail,round steak,beef steak
+tail,crushed pineapple,pineapple
+tail,blt seasoning,seasoning blend
+tail,pluots,pluots
+tail,bite-size cheddar cheese crackers,cheese crackers/crackers
+tail,unsweetened orange drink mix,orange drink mix
+tail,robin hood nutri flour blend,flour
+tail,breaded chicken patties,breaded chicken
+tail,low-fat butter,butter
+tail,miniature party rye rounds,rye bread
+tail,bittersweet chocolate square,dark chocolate
+tail,sun-dried tomato,sun-dried tomatoes
+tail,apricot jam,jam
+tail,marshmallow cream,marshmallow creme
+tail,honey-wheat bagel,bagels
+tail,betty crocker fluffy white frosting mix,frosting mix
+tail,carob chocolate bar,carob bar
+tail,tequila liqueur,tequila
+tail,round tip steak,beef steak
+tail,jif extra crunchy peanut butter,peanut butter
+tail,shiitake mushrooms,mushrooms
+tail,small red potatoes,potato
+tail,smucker's orchard's finest northwest triple berry preserves,jam
+tail,strawberry juice,strawberry juice
+tail,pilchards in tomato sauce,canned sardines/pilchards
+tail,mushroom caps,mushrooms
+tail,wheat toast,bread
+tail,garlic-flavored croutons,croutons
+tail,fresh herbs,fresh herbs
+tail,new kitty litter box,
+tail,coddled egg,egg
+tail,gravenstein apples,apple
+tail,sweet bread,sweet bread/bread
+tail,red bird's eye chilies,hot chilies
+tail,avocado dip,guacamole
+tail,cooked sticky rice,rice
+tail,ground roasted soybeans,roasted soybean powder
+tail,gluten-free corn flakes,breakfast cereal
+tail,baby salad leaves,salad greens
+tail,butter-flavored cracker crumbs,crackers
+tail,toasted wheat cereal,breakfast cereal
+tail,pillsbury cornbread twists,cornbread twists
+tail,cooked brown rice,brown rice
+tail,original bisquick mix,baking mix
+tail,pumpernickel rounds,rye bread
+tail,johnsonville hot italian sausage links,italian sausage
+tail,mint chocolate square,mint chocolate
+tail,pickled beet,pickled beets
+tail,beetroot,beets
+tail,cranberry juice concentrate,cranberry juice
+tail,chicken-spinach sausages,chicken sausage
+tail,poblano peppers,poblano peppers
+tail,red snapper,red snapper
+common,orange peel,orange
+common,sweet onion,onion
+common,coffee,coffee
+common,low fat  sweetened condensed milk,sweetened condensed milk
+common,breadcrumbs,breadcrumbs
+common,frozen peas,peas
+common,light sour cream,sour cream
+common,pumpkin puree,pumpkin
+common,cracker,crackers
+common,salmon fillets,salmon
+common,potatoes,potato
+common,dry white wine,white wine
+common,yoghurt,plain yogurt
+common,beef stew meat,beef chuck
+common,bicarbonate of soda,baking soda
+common,margarine,butter
+common,chili powder,chili powder
+common,malted milk balls,malted milk balls
+common,heavy whipping cream,heavy cream
+common,soy sauce,soy sauce
+common,lean ground beef,ground beef
+common,pineapple,pineapple
+common,egg white,egg
+common,bratwursts,bratwurst
+common,tomato sauce,tomato sauce
+common,bananas,banana
+common,salt & freshly ground black pepper,salt+black pepper
+common,chocolate pudding mix,pudding mix
+common,unsweetened chocolate squares,unsweetened chocolate
+common,lime slice,lime
+common,walnuts,walnuts
+common,chicken stock,chicken broth
+common,fresh ground pepper,black pepper
+common,chives,chives
+common,boneless skinless chicken breasts,chicken breast
+common,egg whites,egg
+common,scallion,green onion
+common,dried oregano,oregano
+common,ginger,ginger
+common,virgin olive oil,olive oil
+common,black beans,black beans
+common,eggplant,eggplant
+common,black-eyed peas,black-eyed peas
+common,xanthan gum,xanthan gum
+common,bulk sausage,sausage
+common,sweet relish,relish
+common,unsweetened cocoa powder,cocoa powder
+common,almonds,almonds
+common,frozen french fries,frozen potatoes
+common,green onions,green onion
+common,sriracha sauce,hot sauce
+common,gruyere,swiss cheese
+common,za'atar spice mix,zaatar
+common,liquid honey,honey
+common,okra,okra
+common,semisweet chocolate morsels,chocolate chips
+common,diced tomato,canned tomatoes
+common,peanuts,peanuts
+common,italian spices,italian seasoning
+common,rice vinegar,rice vinegar
+common,sliced almonds,almonds
+common,peas,peas
+common,sardines in tomato sauce,canned sardines
+common,nutmeg,nutmeg
+common,semi-sweet chocolate chips,chocolate chips
+common,light cream,heavy cream
+common,scallions,green onion
+common,chicken liver,liver
+common,cooked chicken,chicken
+common,walnut pieces,walnuts
+common,ground mace,nutmeg
+common,pork tenderloin,pork tenderloin
+common,tomatoes,tomato
+common,orange zest,orange
+common,bacon bits,bacon/bacon bits
+common,ground cardamom,cardamom
+common,raspberry puree,raspberry puree/raspberries
+common,italian seasoning,italian seasoning
+common,mozzarella cheese,mozzarella
+common,powdered sugar,powdered sugar
+common,cloves,cloves
+common,plain yogurt,plain yogurt
+common,basil leaves,basil
+common,hot sauce,hot sauce
+common,grapes,grapes
+common,miniature semisweet chocolate chips,chocolate chips
+common,pecans,pecans
+common,unbleached all-purpose flour,flour
+common,jalapenos,jalapeno
+common,egg yolk,egg
+common,black peppercorns,black pepper
+common,club soda,soda
+common,pure vanilla extract,vanilla extract
+common,whole wheat flour,whole wheat flour
+common,kosher salt,salt
+common,dried tarragon,tarragon
+common,reduced-sodium worcestershire sauce,worcestershire sauce
+common,spam,spam
+common,pizza crust,pizza dough
+common,limes,lime
+common,fennel bulbs,fennel
+common,biscuit dough,dinner rolls
+common,sweetened condensed milk,sweetened condensed milk
+common,light mozzarella cheese,mozzarella
+common,eggplants,eggplant
+common,stewing beef,beef chuck
+common,maple syrup,maple syrup
+common,cannellini beans,white beans
+common,hot chili powder,chili powder
+common,fresh rosemary,rosemary
+common,yeast,yeast
+common,baking soda,baking soda
+common,bourbon,whiskey
+common,candied apricots,candied apricots/dried apricots
+common,coarse black pepper,black pepper
+common,bacon,bacon
+common,chili seasoning mix,taco seasoning
+common,treacle,molasses
+common,tabasco sauce,hot sauce
+common,avocados,avocado
+common,cooking spray,cooking spray
+common,parsley,parsley
+common,dijon mustard,mustard
+common,wild rice,wild rice
+common,kalamata olive,olives
+common,sorghum,sorghum
+common,flaked coconut,shredded coconut
+common,provolone cheese,provolone
+common,green chili pepper,hot chilies
+common,crusty bread,bread
+common,cracked black pepper,black pepper
+common,semisweet chocolate,semisweet chocolate
+common,caster sugar,sugar
+common,diced pimentos,roasted red peppers
+common,dry sherry,sherry
+common,cayenne,cayenne
+common,turmeric powder,turmeric
+common,italian-style tomatoes,canned tomatoes/tomato
+common,pizza sauce,pizza sauce
+common,brewed coffee,coffee
+common,white bread,bread
+common,mixed sprouts,bean sprouts
+common,white pepper,black pepper
+common,bacon grease,bacon grease
+common,chicken pieces,chicken
+common,butterscotch schnapps,butterscotch schnapps
+common,dark brown sugar,brown sugar
+common,shrimp,shrimp
+common,stew meat,beef chuck
+common,fish,white fish
+tail,green food coloring,food coloring
+tail,kumquat puree,kumquat puree
+tail,achute water,achiote water
+tail,hot cocoa mix,hot cocoa
+tail,rosemary oil,rosemary oil
+tail,red currant jam,jam
+tail,fat-free salad dressing,vinaigrette
+tail,nonstick spray coating,cooking spray
+tail,amchur powder,amchur
+tail,cornish hens,cornish hens
+tail,boudin sausages,boudin
+tail,prepared pumpkin,pumpkin
+tail,sandwich wrap,tortillas
+tail,collard greens,collard greens
+tail,cabbage leaf,cabbage
+tail,fresh ahi tuna,tuna
+tail,mint flavored liqueur,mint liqueur
+tail,regular margarine,butter
+tail,lime cordial,lime cordial
+tail,hamburger patty,ground beef
+tail,seville oranges,orange
+tail,black sticky rice,black rice/rice
+tail,reduced-sodium ham,ham
+tail,spirulina powder,spirulina
+tail,banana,banana
+tail,cake-and-pastry flour,flour
+tail,chanterelle mushroom,mushrooms
+tail,lime gelatin,gelatin dessert mix
+tail,karo syrup,corn syrup
+tail,lima beans,lima beans
+tail,frozen dessert topping,whipped topping
+tail,whipped topping,whipped topping
+tail,light dulce de leche ice cream,ice cream
+tail,cracklings,pork cracklings
+tail,pre-rolled puff pastry sheets,puff pastry
+tail,hellmann's light mayonnaise,mayonnaise
+tail,lemon cucumber,cucumber
+tail,fig compote,fig compote
+tail,whole canned tomatoes,canned tomatoes
+tail,pepperidge farm bordeaux cookie crumbs,cookies
+tail,mouthwash,
+tail,fresh pineapple chunks,pineapple
+tail,whole wheat crackers,crackers
+tail,thai chiles,hot chilies
+tail,tamari,soy sauce
+tail,venison loin,venison
+tail,mccormick white chicken chili seasoning mix,taco seasoning
+tail,rice krispies treats,rice krispies treats
+tail,pillsbury frozen oven baked flaky layers biscuits,dinner rolls
+tail,lemon myrtle,lemon myrtle
+tail,steamed rice,rice
+tail,multi-grain penne,pasta
+tail,cupcake liners,
+tail,mixed peppers,bell pepper
+tail,cool whip whipped topping,whipped topping
+tail,white bread cubes,bread
+tail,no-added-salt tomato paste,tomato paste
+tail,adzuki beans,adzuki beans
+tail,pecan nuts,pecans
+tail,vegan margarine,butter/vegan butter
+tail,low-carb spaghetti sauce,pasta sauce
+tail,cheddar bratwursts,bratwurst
+tail,russian salad dressing,thousand island dressing/vinaigrette
+tail,green pea soup,pea soup
+tail,palm oil shortening,shortening
+tail,rock salt,salt
+tail,sev,sev
+tail,condensed beef vegetable barley soup,beef barley soup
+tail,fish fumet,fish stock
+tail,caviar,caviar
+tail,whole wheat pita bread,pita bread
+tail,bottom round beef roast,beef chuck
+tail,biscuits,dinner rolls
+tail,gluten free breadcrumbs,breadcrumbs
+tail,dried hot red chile,hot chilies
+tail,raspberry vodka,vodka
+tail,chuck,beef chuck
+tail,pork blade steak,pork chops
+tail,macadamia nut cookie,cookies
+tail,imitation crab sticks,imitation crab
+tail,white chocolate-covered pretzels,chocolate pretzels
+tail,frozen baby carrots,carrot
+tail,sesame seed oil,sesame oil
+tail,beef cube steak,beef steak
+tail,red table wine,red wine
+tail,non-fat non-dairy creamer,coffee creamer
+tail,ground aniseed,star anise/ground aniseed
+tail,kalamansi juice,kalamansi juice
+tail,double gloucester cheese,double gloucester
+tail,ajies dulces,aji dulce peppers/hot chilies
+tail,low-sodium tomato juice,tomato juice
+tail,pinto beans,pinto beans
+tail,beef brains,beef brains
+tail,parchment paper,
+tail,cracker girl all-purpose seasoning,seasoning blend
+tail,egg noodles,egg noodles
+tail,new mexico red chili,hot chilies
+tail,bread stuffing mix,stuffing mix
+tail,sweet white onions,onion
+tail,frozen dinner rolls,dinner rolls
+tail,prosciutto rind,prosciutto rind
+tail,mango essence,mango essence
+tail,ground pork breakfast sausage,sausage
+tail,whole grain crunch cereal,breakfast cereal
+tail,taco bell home originals taco dinner kit,taco kit
+tail,german chocolate,chocolate
+tail,plastic wrap,
+tail,yellow fin potatoes,potato
+tail,fruit salad in syrup,canned fruit/fruit cocktail
+tail,strawberry berry burst cheerios,breakfast cereal
+tail,multi-grain cracker,crackers
+tail,fresh parsley sprig,parsley
+tail,pillsbury golden layers refrigerated flaky original biscuits,dinner rolls
+tail,white cranberry juice,white cranberry juice/cranberry juice
+tail,fat free pina colada yogurt,flavored yogurt
+tail,fat-free chocolate milk,chocolate milk
+tail,cooked pasta,pasta
+tail,vegan butter,butter/vegan butter
+tail,strawberry margarita mix,margarita mix
+tail,four cheese blend,cheese blend/mexican cheese blend
+tail,cappelletti pasta,pasta
+tail,strawberry sorbet,sherbet
+tail,braggs liquid aminos,soy sauce
+tail,blueberries,blueberries
+tail,regular hamburger,ground beef
+tail,low-fat graham crackers,graham cracker crumbs
+tail,hom daeng,shallots/hom daeng
+tail,arugula leaf,salad greens
+tail,kidney beans in chili sauce,canned chili beans/kidney beans
+tail,orange rind,orange
+tail,low-carb tortilla,tortillas
+tail,lifesavers five-flavor roll candy,hard candy
+tail,plain white flour,flour
+tail,martha white wild berry muffin mix,muffin mix
+tail,cream crackers,crackers
+tail,soy mozzarella cheese,soy cheese
+tail,swedish meatball seasoning,seasoning blend/meatball seasoning
+tail,pillsbury ready made pie dough,pie crust
+tail,swordfish steaks,swordfish
+tail,reduced-fat goat cheese,goat cheese
+tail,soy lecithin,soy lecithin
+tail,lawry's teriyaki marinade,teriyaki sauce
+tail,sugar-free banana cream pudding mix,pudding mix
+tail,mesquite deli turkey,turkey
+tail,puffed rice cereal,breakfast cereal
+tail,lime flavored liqueur,lime liqueur
+tail,low-fat condensed cream of chicken soup,cream of chicken soup
+tail,white pepper powder,black pepper
+tail,garlic-flavor mashed potatoes,mashed potatoes
+tail,buttermilk dressing,buttermilk dressing

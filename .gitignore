@@ -22,6 +22,7 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 .pytest_cache/
+*.egg-info/
 .ruff_cache/
 
 # Raw datasets are downloaded by scripts, never committed
