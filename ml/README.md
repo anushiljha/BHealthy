@@ -58,6 +58,10 @@ that word in its name, so "beef" is beef broth too, and the list is printed so y
 see what it missed: "fish" doesn't cover salmon. The last counts the ideas that a full
 kitchen, a normal week and half a kitchen give.
 
+Each idea has a rough number of calories and says what it counted besides the amounts
+above it, such as a spoon of oil. It's for those amounts: half the rice is another
+number.
+
 ## What's here
 
 | File | Holds |
@@ -74,7 +78,7 @@ kitchen, a normal week and half a kitchen give.
 | `meals/pairings.py` | Counting pairs, and how well two foods go together |
 | `meals/quiz.py` | Testing the pairings on meals kept aside |
 | `meals/styles.toml` | The 18 styles: what each needs, its swaps, its bases and how to cook it |
-| `meals/foods.toml` | A serving of each protein and base, and the USDA food behind its protein |
+| `meals/foods.toml` | A serving of each protein, base and rich extra, and the USDA food behind its numbers |
 | `meals/styles.py` | Reading those two, and refusing a style that names something it can't have |
 | `meals/ideas.py` | From a pantry to ideas, and the order they come in |
 | `meals/weeks.py` | How many ideas a kitchen gives |

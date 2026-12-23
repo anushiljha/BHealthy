@@ -26,8 +26,11 @@ def report(cook: Cook, pantry: Sequence[str]) -> Iterator[str]:
     meals = sum(backing.meals for backing in cook.backing.values())
     yield f"{len(cook.backing)} of {every} proteins and styles go together, by {meals:,} meals"
     ideas = cook.ideas(pantry)
-    grams = [idea.grams for idea in ideas]
-    yield f"All {len(pantry)} at home: {len(ideas)} ideas, {min(grams):.0f} to {max(grams):.0f} g of protein"
+    grams, calories = [idea.grams for idea in ideas], [idea.rough_calories for idea in ideas]
+    yield (
+        f"All {len(pantry)} at home: {len(ideas)} ideas, {min(grams):.0f} to {max(grams):.0f} g of protein, "
+        f"roughly {min(calories)} to {max(calories)} calories"
+    )
     weeks = [[*basics, *rng.sample(proteins, 2), *rng.sample(vegetables, 3)] for _ in range(DRAWS)]
     yield f"{len(basics)} basics, 2 proteins and 3 vegetables: {spread([len(cook.ideas(week)) for week in weeks])}"
     halves = [rng.sample(pantry, len(pantry) // 2) for _ in range(DRAWS)]

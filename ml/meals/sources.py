@@ -1,4 +1,4 @@
-"""The meals that pairings are counted from and the protein in foods, straight from the downloads.
+"""The meals that pairings are counted from and what's in foods, straight from the downloads.
 
 All that's kept of a recipe is which pantry items it uses and how long it says it takes.
 Its title, amounts and steps are never stored.
@@ -24,6 +24,14 @@ Row = dict[str, str]
 
 class DownloadError(Exception):
     """A download is missing, or isn't the one the counts were made from."""
+
+
+@dataclass(frozen=True)
+class Nutrition:
+    """What USDA says is in 100 g of a food."""
+
+    protein: float  # grams
+    calories: float
 
 
 @dataclass(frozen=True)
@@ -86,20 +94,20 @@ def read_meals(folder: Path, sources: dict[str, dict] | None = None, matcher: Ma
     return meals
 
 
-def read_protein(folder: Path, foods: Iterable[str], sources: dict[str, dict] | None = None) -> dict[str, float]:
-    """Grams of protein in 100 g of each of these USDA foods, by their exact names."""
+def read_nutrition(folder: Path, foods: Iterable[str], sources: dict[str, dict] | None = None) -> dict[str, Nutrition]:
+    """What's in each of these USDA foods, by their exact names."""
     sources = sources or load_sources()
     wanted = set(foods)
     names = {row["fdc_id"]: row["description"] for row in read_rows(folder, sources["usda_foods"]) if row["description"] in wanted}
     amounts = sources["usda_amounts"]
-    protein = {
-        names[row["fdc_id"]]: float(row["amount"])
-        for row in read_rows(folder, amounts)
-        if row["fdc_id"] in names and row["nutrient_id"] == amounts["protein"]
-    }
-    if missing := sorted(wanted - set(protein)):
-        raise DownloadError(f"USDA has no protein for: {'; '.join(missing)}")
-    return protein
+    asked = {amounts["protein"]: "protein", amounts["calories"]: "calories"}
+    found: dict[str, dict[str, float]] = {food: {} for food in wanted}
+    for row in read_rows(folder, amounts):
+        if row["fdc_id"] in names and row["nutrient_id"] in asked:
+            found[names[row["fdc_id"]]][asked[row["nutrient_id"]]] = float(row["amount"])
+    if missing := sorted(food for food, amount in found.items() if len(amount) < len(asked)):
+        raise DownloadError(f"USDA has no protein or calories for: {'; '.join(missing)}")
+    return {food: Nutrition(**amount) for food, amount in found.items()}
 
 
 def items_of(names: Iterable[str], matcher: Matcher) -> frozenset[str]:

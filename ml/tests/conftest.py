@@ -55,8 +55,7 @@ def indian(title: str, cuisine: str, ingredients: str) -> dict[str, str]:
 def downloads(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A folder with the downloads in small, and the checksums to match."""
     real = sources.load_sources()
-    foods = load_foods()
-    usda = sorted({card.usda for card in (*foods.proteins.values(), *foods.bases.values())})
+    usda = sorted(load_foods().usda)
     rows = {
         "food_com": [
             food_com(["boneless chicken thighs", "low sodium soy sauce", "bok choy", "salt"], "course", "main-dish"),
@@ -72,11 +71,11 @@ def downloads(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             indian("Penne Recipe", "Italian Recipes", "penne pasta,tomato"),
         ],
         "usda_foods": [{"fdc_id": str(number), "description": food} for number, food in enumerate([*usda, "Moon dust"])],
-        # Ten grams of protein in everything, and 200 of something else
+        # Ten grams of protein and 200 calories in everything, and salt, which nobody asked for
         "usda_amounts": [
             {"fdc_id": str(number), "nutrient_id": nutrient, "amount": amount}
             for number in range(len(usda))
-            for nutrient, amount in (("1003", "10.0"), ("1008", "200"))
+            for nutrient, amount in (("1003", "10.0"), ("1008", "200"), ("1093", "5"))
         ],
     }
     for name, source in real.items():

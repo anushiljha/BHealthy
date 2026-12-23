@@ -1,4 +1,4 @@
-"""The hand-written half of an idea: the styles, and a serving of each protein and base."""
+"""The hand-written half of an idea: the styles, and a serving of each food they're made of."""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ class Style:
     bases: tuple[str, ...]
     how: str
     title: str = TITLE
+    oil: bool = True  # whether it's cooked in a spoon of oil that `needs` doesn't mention
     adds: dict[str, int] = field(default_factory=dict)  # grams of a protein the style brings
     alone_how: str = ""  # when what it brings is the only protein
     alone_title: str = ""
@@ -68,8 +69,14 @@ class Serving:
 class Foods:
     proteins: dict[str, Serving]
     bases: dict[str, Serving]
+    extras: dict[str, Serving]  # what else carries calories worth counting
     families: dict[str, tuple[str, ...]]
     binds: dict[str, frozenset[str]]  # a food, and what it only holds together
+
+    @property
+    def usda(self) -> set[str]:
+        """Every USDA food the servings are read from."""
+        return {food.usda for kind in (self.proteins, self.bases, self.extras) for food in kind.values()}
 
     def family_of(self, protein: str) -> tuple[str, ...]:
         return next((family for family in self.families.values() if protein in family), (protein,))
@@ -84,7 +91,7 @@ def load_foods(table: ItemTable | None = None, path: Path = HERE / "foods.toml")
     table = table or load_items()
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     kinds = {}
-    for kind in ("proteins", "bases"):
+    for kind in ("proteins", "bases", "extras"):
         _known(data[kind], table, f"{path.name}, {kind}")
         kinds[kind] = {
             item: Serving(**{"item": item, "name": item, **card}) for item, card in data[kind].items()
@@ -93,7 +100,7 @@ def load_foods(table: ItemTable | None = None, path: Path = HERE / "foods.toml")
         _known((item for members in data[kind].values() for item in members), table, f"{path.name}, {kind}")
     families = {name: tuple(members) for name, members in data["families"].items()}
     binds = {item: frozenset(others) for item, others in data["binds"].items()}
-    return Foods(kinds["proteins"], kinds["bases"], families, binds)
+    return Foods(**kinds, families=families, binds=binds)
 
 
 def load_styles(foods: Foods | None = None, table: ItemTable | None = None, path: Path = HERE / "styles.toml") -> tuple[Style, ...]:

@@ -19,7 +19,7 @@ from .items import ItemTable, load_items
 from .matcher import Matcher
 from .names import plain
 from .pairings import Pairings, count, load_roles
-from .sources import Meal, read_meals, read_protein
+from .sources import Meal, Nutrition, read_meals, read_nutrition
 from .styles import Foods, Serving, Style, fill, load_foods, load_styles
 
 # Always at home, so nobody has to list them: whole shelves, and three more.
@@ -33,6 +33,11 @@ ENOUGH_NEEDS = 0.75
 VEGETABLES_SHOWN = 3
 # Minutes past this are a party or a slow cooker, not what the idea takes.
 LONGEST = 90
+
+# Calories in what isn't counted one by one: the vegetables, onion, tomato and thin sauces.
+THE_REST = 50
+# Closer than this would claim more than anyone knows about a home-cooked plate.
+NEAREST = 50
 
 # The order, in the units of fit. Set by hand: only your own choices could tune them.
 SAME_PROTEIN, SAME_STYLE = 0.45, 0.6  # off for each time the list already has it
@@ -59,7 +64,9 @@ class Idea:
     missing: tuple[str, ...]  # those of `uses` that aren't at home
     nice: tuple[str, ...]  # what's at home of the style's extras
     fit: float  # how well it all goes together; 0 is chance
+    extras: tuple[Serving, ...]  # what else is counted for the calories
     grams: float  # of protein, from `servings` alone
+    calories: float
     backing: Backing
 
     @property
@@ -77,6 +84,10 @@ class Idea:
         return " ".join(part for part in (self.protein.before, how, self.protein.after) if part)
 
     @property
+    def rough_calories(self) -> int:
+        return NEAREST * round(self.calories / NEAREST)
+
+    @property
     def points(self) -> float:
         slow = max(self.backing.minutes - 30, 0)
         return self.fit + PER_GRAM * (self.grams - 25) - PER_MINUTE * slow
@@ -85,13 +96,13 @@ class Idea:
 class Cook:
     """Everything an idea is made from, apart from the pantry."""
 
-    def __init__(self, meals: Sequence[Meal], protein: dict[str, float], table: ItemTable | None = None) -> None:
+    def __init__(self, meals: Sequence[Meal], nutrition: dict[str, Nutrition], table: ItemTable | None = None) -> None:
         self.table = table or load_items()
         self.foods: Foods = load_foods(self.table)
         self.styles = load_styles(self.foods, self.table)
         self.known: Pairings = count(meals, self.table).without_rare()
         self.fit = self.known.fit()
-        self.protein = protein  # grams in 100 g, by USDA's name
+        self.nutrition = nutrition  # by USDA's name
         self.roles = load_roles(self.table)
         self.backing = self._count_backing(meals)
 
@@ -162,6 +173,10 @@ class Cook:
         pairs = [self._fits(one, [other]) for one, other in combinations([*rest, best[0]], 2)]
         added = [(self.foods.proteins[item], grams) for item, grams in style.adds.items() if item != protein.item]
         servings = ((protein, protein.grams), *added, (base, base.grams))
+        carriers = [*(["vegetable oil"] if style.oil else []), *dict.fromkeys(uses)]
+        extras = tuple(self.foods.extras[item] for item in carriers if item in self.foods.extras)
+        eaten = [(self.nutrition[food.usda], grams / 100) for food, grams in servings]
+        more = [(self.nutrition[food.usda], food.grams / 100) for food in extras]
         return Idea(
             protein=protein,
             style=style,
@@ -172,7 +187,9 @@ class Cook:
             missing=tuple(item for item in dict.fromkeys(uses) if item not in home),
             nice=tuple(item for item in style.nice if item in home and item not in uses and item not in best),
             fit=sum(pairs) / len(pairs),
-            grams=sum(grams * self.protein[food.usda] / 100 for food, grams in servings),
+            extras=extras,
+            grams=sum(food.protein * hundreds for food, hundreds in eaten),
+            calories=THE_REST + sum(food.calories * hundreds for food, hundreds in (*eaten, *more)),
             backing=backing,
         )
 
@@ -224,6 +241,8 @@ def lines(ideas: Sequence[Idea], start: int = 1) -> Iterator[str]:
         if others:
             yield f"     or with {', or '.join(others)}"
         yield f"     {', '.join(amounts)} · about {idea.grams:.0f} g protein{time} · {idea.backing.meals:,} real meals like it"
+        counted = f", counting {' and '.join(food.say() for food in idea.extras)}" if idea.extras else ""
+        yield f"     Roughly {idea.rough_calories} calories{counted}"
         yield f"     {idea.how}"
         if idea.nice:
             yield f"     Nice with {', '.join(idea.nice)}."
@@ -231,6 +250,4 @@ def lines(ideas: Sequence[Idea], start: int = 1) -> Iterator[str]:
 
 
 def load_cook(folder: Path) -> Cook:
-    foods = load_foods()
-    cards = (*foods.proteins.values(), *foods.bases.values())
-    return Cook(read_meals(folder), read_protein(folder, {card.usda for card in cards}))
+    return Cook(read_meals(folder), read_nutrition(folder, load_foods().usda))

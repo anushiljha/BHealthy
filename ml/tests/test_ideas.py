@@ -8,7 +8,7 @@ from meals.__main__ import SAMPLE_PANTRY, main
 from meals.ideas import Cook, covered_by, in_order, is_in_style, lines, read_pantry
 from meals.matcher import default_matcher
 from meals.names import plain
-from meals.sources import Meal, items_of
+from meals.sources import Meal, Nutrition, items_of
 from meals.styles import load_foods, load_styles
 from meals.weeks import report
 
@@ -38,9 +38,7 @@ HOME = ["tofu", "soy sauce", "garlic", "ginger", "broccoli", "cabbage", "corn", 
 
 @pytest.fixture(scope="module")
 def cook() -> Cook:
-    foods = load_foods()
-    protein = {card.usda: 10.0 for card in (*foods.proteins.values(), *foods.bases.values())}
-    return Cook(MEALS, protein)
+    return Cook(MEALS, {food: Nutrition(protein=10, calories=200) for food in load_foods().usda})
 
 
 def test_a_style_needs_most_of_its_needs() -> None:
@@ -139,6 +137,16 @@ def test_eggs_alone_and_eggs_with_something(cook: Cook) -> None:
     assert both["shrimp"].title == "Scrambled eggs with shrimp and tomato, on bread"
     assert both["shrimp"].grams == pytest.approx(36)  # the two eggs count too
     assert "200 g shrimp, 2 eggs (100 g), 2 slices of bread (60 g)" in "\n".join(lines([both["shrimp"]]))
+
+
+def test_calories_count_the_oil_and_the_rest(cook: Cook) -> None:
+    (tofu,) = cook.ideas(HOME)
+    assert tofu.calories == pytest.approx(2 * (250 + 75 + 14) + 50)
+    assert "Roughly 750 calories, counting 1 tbsp of oil" in "\n".join(lines([tofu]))
+    (shrimp,) = cook.ideas(["shrimp", "lemon", "garlic", "peas", "pasta"])
+    assert [extra.item for extra in shrimp.extras] == ["butter"]  # its own fat, so no oil on top
+    both = {idea.protein.item: idea for idea in cook.ideas(["egg", "shrimp", "onion", "tomato", "bread"])}
+    assert both["shrimp"].calories - both["egg"].calories == pytest.approx(2 * (200 + 100 - 200))
 
 
 def test_the_list_mixes_proteins_and_styles(cook: Cook) -> None:
