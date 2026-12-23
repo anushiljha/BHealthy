@@ -49,16 +49,7 @@ struct HomeSheet: View {
                 section("Body weight") { WeightTile(model: model, words: words, log: logWeight) }
             }
         }
-        .foregroundStyle(.ink)
-        .padding(.horizontal, Space.inset)
-        .padding(.vertical, Space.inset)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            .sheet,
-            in: UnevenRoundedRectangle(
-                topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet, style: .continuous
-            )
-        )
+        .sceneSheet()
     }
 
     private func isAssisted(_ exercise: String) -> Bool {

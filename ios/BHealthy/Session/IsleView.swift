@@ -15,6 +15,16 @@ struct IsleView: View {
         let id: Int
         let spot: IsleSpot
         let growth: Growth
+        /// How tall a plant is, 1 being full grown.
+        var height = 1.0
+        /// A plant that grows as it appears, and how.
+        var grows: Grows?
+    }
+
+    /// From what height a plant grows, and how many seconds after it appears.
+    struct Grows: Equatable {
+        var from = 0.0
+        var after = 0.0
     }
 
     let patches: [Patch]
@@ -54,10 +64,10 @@ struct IsleView: View {
         let spot = patch.spot
         switch patch.growth {
         case .plant(let plant):
-            let size = Plant.canvas * spot.scale * scale
-            GrowingPlant(plant: plant, isFresh: patch.id == fresh)
+            let size = Plant.canvas * spot.scale * patch.height * scale
+            GrowingPlant(plant: plant, height: patch.height, grows: patch.grows ?? (patch.id == fresh ? Grows() : nil))
                 .frame(width: size, height: size)
-                .offset(x: spot.x * scale - size / 2, y: (spot.y - Plant.root * spot.scale) * scale)
+                .offset(x: spot.x * scale - size / 2, y: spot.y * scale - size * Plant.root / Plant.canvas)
         case .soil:
             oval(.soil, at: spot, x: 0, y: 1, halfWidth: 12, halfHeight: 4)
         case .stone:
@@ -127,7 +137,8 @@ struct IsleView: View {
 /// it isn't.
 private struct GrowingPlant: View {
     let plant: Plant
-    let isFresh: Bool
+    let height: Double
+    let grows: IsleView.Grows?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isGrown = false
@@ -136,11 +147,12 @@ private struct GrowingPlant: View {
         Image("plant-\(plant.rawValue)")
             .resizable()
             .scaleEffect(
-                isGrown || !isFresh || reduceMotion ? 1 : 0.01,
+                isGrown || reduceMotion ? 1 : grows.map { max(0.01, $0.from / height) } ?? 1,
                 anchor: UnitPoint(x: 0.5, y: Plant.root / Plant.canvas)
             )
             .onAppear {
-                withAnimation(Motion.allowed(Motion.grow, reduceMotion: reduceMotion)) { isGrown = true }
+                let grow = Motion.grow.delay(grows?.after ?? 0)
+                withAnimation(Motion.allowed(grow, reduceMotion: reduceMotion)) { isGrown = true }
             }
     }
 }

@@ -32,7 +32,7 @@ struct TrainWords {
     func spoken(_ row: ExerciseRow) -> String {
         guard let latest = row.latest else { return "\(row.name), not done yet." }
         let now = row.history.isUnloaded
-            ? spokenCount(latest.finalCount, row.target.kind) : spokenWeight(latest.weight, row.history)
+            ? spokenCount(latest.finalCount, row.target.kind) : spokenPounds(latest.weight, load: row.history.load, loadedWith: row.history.loadedWith)
         let gain: String? = switch row.gain {
         case nil: nil
         case .weight(let lb):
@@ -40,17 +40,6 @@ struct TrainWords {
         case .count(let more): "up \(spokenCount(more, row.target.kind))"
         }
         return [row.name, now, gain].compactMap { $0 }.joined(separator: ", ") + "."
-    }
-
-    private func spokenWeight(_ weight: Double, _ history: ExerciseHistory) -> String {
-        let lb = "\(pounds(weight)) pounds"
-        return switch (history.load, history.loadedWith) {
-        case (.assistance, _): "\(lb) of help"
-        case (.bodyweight, _): "\(lb) added"
-        case (.perHand, _): "\(lb) each hand"
-        case (.total, .plates): "\(lb) one side"
-        case (.total, _): lb
-        }
     }
 
     private func spokenCount(_ count: Int, _ kind: TargetKind) -> String {

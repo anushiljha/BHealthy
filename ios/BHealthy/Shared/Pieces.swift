@@ -68,6 +68,18 @@ func pounds(_ value: Double) -> String {
     value.formatted(.number.precision(.fractionLength(0...2)))
 }
 
+/// What a lift's weight counts, for VoiceOver: "90 pounds one side".
+func spokenPounds(_ weight: Double, load: Exercise.Load, loadedWith: Exercise.LoadedWith?) -> String {
+    let lb = "\(pounds(weight)) pounds"
+    return switch (load, loadedWith) {
+    case (.assistance, _): "\(lb) of help"
+    case (.bodyweight, _): "\(lb) added"
+    case (.perHand, _): "\(lb) each hand"
+    case (.total, .plates): "\(lb) one side"
+    case (.total, _): lb
+    }
+}
+
 extension BodyWeightUnit {
     /// A stored body weight as it's shown and typed: "175", "79.4".
     func number(_ pounds: Double) -> String {

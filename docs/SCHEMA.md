@@ -188,7 +188,7 @@ session starts; they are ids inside the session's plan version's document.
 
 One row per slot of the session's workout, written when the session starts, so
 an open session knows how many sets it has planned ("5 of 14 sets logged") and a
-past one can be drawn as a braid. `block` and `slot` say where it sits: block 0
+past one can be drawn as its own islands. `block` and `slot` say where it sits: block 0
 is superset A, and slot 1 in it is A2.
 
 The slot's target and planned sets that day are copied in, as the rules engine
@@ -280,7 +280,7 @@ little on every write:
 | Sessions, newest first, skipping deleted ones | The Train tab's Sessions, the rotation's last session | `session_by_day`, on `day` for rows where `deleted_at IS NULL` |
 | The open session | Today's Resume, the live session | `session_open` |
 | An exercise's sessions | Exercise history, "last time", the Train tab's weights | `session_exercise_by_exercise`, on `exercise_id` |
-| A session's slots, a slot's sets, a set's drops | Drawing any braid, loading history for the engine | The unique keys `(session_id, block, slot)`, `(session_exercise_id, number)` and `set_drop`'s primary key, which double as indexes |
+| A session's slots, a slot's sets, a set's drops | Drawing any workout, loading history for the engine | The unique keys `(session_id, block, slot)`, `(session_exercise_id, number)` and `set_drop`'s primary key, which double as indexes |
 
 `session.plan_version_id`, `exercise.last_plan_version_id` and the exercises in
 `weight_step`, `machine_load` and `kept_swap` get no index of their own: no screen looks them up that

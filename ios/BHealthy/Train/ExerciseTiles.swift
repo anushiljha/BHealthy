@@ -77,7 +77,7 @@ struct ExerciseTiles: View {
         HStack(spacing: Space.m) {
             Text(program.workout(workout)?.letter ?? "?")
                 .typeStyle(TypeScale.body)
-                .frame(minWidth: Sizes.previewMedallion, minHeight: Sizes.previewMedallion)
+                .frame(minWidth: Sizes.letterMedallion, minHeight: Sizes.letterMedallion)
                 .background(.surface, in: Circle())
                 .overlay { Circle().strokeBorder(.accent, lineWidth: Sizes.buttonRing) }
                 .accessibilityHidden(true)

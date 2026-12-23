@@ -86,6 +86,15 @@ public struct LiveSession: Sendable, Equatable {
     public var loggedSetCount: Int {
         slots.reduce(0) { $0 + $1.sets.count }
     }
+
+    /// The set logged last, by the clock.
+    public var lastLogged: SetPosition? {
+        slots.flatMap { slot in
+            slot.sets.map { (at: $0.loggedAt, position: SetPosition(block: slot.block, slot: slot.slot, set: $0.number)) }
+        }
+        .max { $0.at < $1.at }?
+        .position
+    }
 }
 
 extension LiveSession {

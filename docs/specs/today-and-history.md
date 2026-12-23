@@ -2,49 +2,133 @@
 
 The two screens around the live session: Today, which says what to train next,
 and one exercise's history, which shows how it has climbed. This is how they
-behave as wireframed; the high-fidelity pass may refine the look but not the
-behavior. Colors, sizes and motion come from [the design tokens](../design-tokens.md),
+behave. Colors, sizes and motion come from [the design tokens](../design-tokens.md),
 and every number either screen shows comes from [the rules engine](rules-engine.md).
 
 Names here follow the sample plan: Workout A, the main gym and the backup gym.
 
 ## Today
 
-The second tab, after [Home](home.md), which took over the last-session note and
-body weight. One card says what's next.
+The second tab, after [Home](home.md). It answers two questions: what is today's
+workout, and what do I load?
 
-From top to bottom:
+**Today's workout is one floating island.** It starts as bare soil and grows a plant
+for each lift. Finished, it joins the trail of past sessions on [the Train
+tab](train.md), drawn smaller there with one plant per superset. Below it is each lift
+with its weight for today.
 
-1. **Date and title.**
-2. **The workout card** (`surface`, `radius.card`):
-   - a `NEXT UP` tag and the plan week, with the week type when it isn't the
-     default (`WEEK 1 · EASING IN`);
-   - the workout's name, and a line with its supersets and minutes;
-   - **the gym switch**, main or backup. At a gym with a substitute, the card
-     shows the substitute, which still counts as the rotation entry it replaces;
-   - **the preview braid:** the workout's superset medallions on a ribbon, with
-     each exercise's name either side. Tapping a name opens its history;
-   - **Start**, a main button carrying the workout's letter;
-   - **the lighter-week toggle**, which starts a picked lighter week.
-3. **Tab bar:** Home, Today, Train, You.
+### The scene
+
+Edge to edge behind the status bar, under a sheet that rounds up over it, as on Home.
+
+- **The words,** top left: the day and the plan week ("Wed, Dec 23, week 3", with the
+  week type after it when it isn't the default), the workout's name as the headline,
+  and one line under it.
+- **The sky** follows the clock, exactly as Home's does, over its hills. In dark mode
+  it is always the night.
+- **The island,** low in the middle, with a place for each lift in the workout's order,
+  in two rows. Each lift has the plant it has in the live session.
+
+| On the island | The lift is |
+| --- | --- |
+| Bare soil | To do |
+| A small plant | Under way. It gets taller with each logged set |
+| A full plant | Finished |
+| A stone | Skipped |
+
+- **The cat** stands on the island's left end, where nothing grows. It waits before a
+  workout and while one is open, waves after a break, and sleeps once you're done.
+
+### The sheet
+
+1. **One button,** Home's kind with a second line, always in the same place.
+2. **The lifts,** in the workout's order with a thin line between supersets. Each row
+   has what you load, drawn as in the live session (a plate, a dumbbell, a pin stack, or
+   a paw print for no weight), then the lift's name, its sets and reps, and **today's
+   weight**. A lift that goes up today says by how much under its weight, "+5 lb".
+   Tapping a row opens the lift's history.
+3. **The lighter week,** a quiet switch after the last lift.
+
+As in the live session, a plate's number is one side and a pin's is the full number.
+A lift with no history reads "find a weight". Rows use the live session's words once
+a workout is under way: "2 sets left" in bold, "Later", "Skipped today" with the name
+struck through. A finished lift lists its sets, and **its drawing turns into its
+plant.**
 
 ### States
 
-| State | When | The card shows |
-| --- | --- | --- |
-| Ready | The usual case | As above |
-| Lighter week | A lighter week is running | `LIGHTER WEEK · 3 LEFT`, "2 sets each, about 10% lighter", and the toggle reads "End the lighter week" |
-| After a break | More than `restart_after_days_off` days since the last session, and the first workout isn't next anyway | "Restart the rotation?", two buttons ("Start over at Workout A" and "Carry on with Workout C") and the line "Your weights pick up from last time either way". No Start until you answer |
-| Done today | A session was finished today | The braid drawn complete in `accent`, the session's minutes, sets and failed sets, a "Going up next time" list, and "See today's session" |
+| State | Headline and line | Button | Under it |
+| --- | --- | --- | --- |
+| Ready | "Workout A", then "Main gym" and "50 min" | **Start Workout A**, "The warm-up first, 4 moves" | Every lift |
+| Lighter week | The same, with "Lighter week, 3 left" for the minutes | The same | Fewer sets and lighter weights, and the switch reads "End the lighter week" |
+| Session open | "Workout A", "9 of 26 sets done" | **Resume Workout A**, "Dumbbell bench press is next" | Every lift, as far as it is |
+| After a break | "Restart the rotation?", "It's been 12 days." | **Start over at Workout A**, and **Carry on with Workout C** | "Your weights pick up from last time either way." No lifts until you answer |
+| Done today | "Workout A, done", "52 min, 26 sets" | **See today's session** (quiet) | **Going up next time:** the lifts whose next suggestion adds a step, with the new weight |
+| No plan | "Let's get your plan in", over a bare island | The choices for bringing one in | Nothing |
 
-"Going up next time" lists the exercises whose next suggestion adds a step, with
-the step ("Leg press +2.5 lb"). Each name opens its history.
+- **The gym:** its name has two small arrows and switches when tapped, as on the whole
+  workout's list. With one gym it is plain text. At a gym with a substitute the island
+  and the lifts are the substitute's, which still counts as the rotation entry it
+  replaces, and "Stands in for Workout A" takes the place of the minutes.
+- **After a break** means more than `restart_after_days_off` days since the last
+  session, when the first workout isn't next anyway.
+- **Failed sets** join the line on a finished day: "52 min, 26 sets, 1 below target".
+- **The backup line** stays where it was, under the finished day's button.
 
-### What it reads from the engine
+### Start goes straight to the warm-up
 
-The next workout and the restart question; the plan week and its week type; how
-many sessions a picked week has left; and, once a session is done, the next
-suggestion for each exercise.
+Today already shows the workout, so its Start skips
+[the whole-workout list](live-session.md#the-whole-workout) and opens the warm-up, or
+the first lift when there's no warm-up. Back opens the list, for a swap or another
+first lift. Leaving with no set logged saves nothing. Home's Start still opens the
+list, since Home doesn't show the lifts.
+
+### Motion
+
+- **Back from a finished workout,** the plants that are new since you last looked grow
+  one after another, front to back, within a second. Then the cat lies down. It
+  happens once.
+- **Another gym** crossfades the island and the lifts.
+- The cat blinks as on Home. Nothing else moves.
+
+With Reduce Motion the plants are simply there. Today adds no haptics.
+
+### What it needs
+
+**In `CoreEngine`:** one function that gives each lift of the next workout, by
+superset, with its sets, target, weight for today and change since last time. Today's
+card gives only the workout, and Home gives only one lift that goes up. `StepUp` gains
+the new weight.
+
+**In `DesignTokens`:** where a whole workout's plants stand on one island, and how tall a
+plant is at a share of its sets.
+
+**The database doesn't change.** Everything comes from the read Today already does, and
+is worked out when that, the plan or the gym changes, not on every frame.
+
+The preview ribbon and its three sizes go.
+
+### Accessibility
+
+- The scene is one element: "Workout A at Main gym, about 50 minutes, 9 lifts" or
+  "Workout A, 9 of 26 sets done". The cat and the plants are skipped. The gym switch is
+  a button of its own.
+- A row reads "Barbell back squat, 3 sets of 6 to 8, 95 pounds one side, up 5 pounds.
+  Opens its history."
+- Soil, plant and stone differ by shape, and the rows say the same in words.
+- At the accessibility text sizes the island is half as high and a row's weight goes
+  under its name.
+
+### Done when
+
+- Every state can be seen on the debug page, in light and dark mode and with larger
+  text, and simulator screenshots of them look right.
+- The engine's tests cover the lifts in an ordinary and a lighter week, at the backup
+  gym, with a kept swap, with no history, and on an assist machine.
+- The token tests place 1 to 14 lifts on the island with none behind the cat or off the
+  grass, and check the words on every sky at 4.5 : 1.
+- Start from Today opens the warm-up, and leaving it with no set logged saves nothing.
+- On the iPhone 17 Pro, Today opens as fast as it does now.
 
 ## Exercise history
 
@@ -144,17 +228,23 @@ Buttons in the design tokens.
 
 "All 13" opens every session at the target as the same rows, newest first.
 
-## Not wireframed yet
-
-- The Train tab's list of exercises
-- Today before any plan is imported, which needs its own empty state
-- Mascot art; both screens have slots only
-
 ## How these were chosen
 
-**The restart question sits inline, in the card.** It appears right where Start
-would be, with nothing popping up. A sheet shown on opening the app was the other
-option.
+**Today is one island, and what to load.** Its first look, a white card with the
+supersets on a ribbon, was drawn before the live session had islands, and next to it
+looked like another app. It also listed names without a single weight. Rejected:
+
+- **A trail with an island per superset.** The whole-workout list and the Train tab are
+  both trails already, and a third would say nothing new.
+- **The old card in new colors.** Quicker, but still a list of names.
+- **A plant for every set.** A workout has about 26, too many to read on one island.
+- **Tiles with the weight on its stairs.** That is the Train tab's picture, and it shows
+  the climb so far, not today.
+- **The live session's sunset at any hour.** There the sun times the rest. Here the sky
+  matches Home's, so moving between the two tabs doesn't change the time of day.
+
+**The restart question sits inline.** It appears right where Start would be, with
+nothing popping up. A sheet shown on opening the app was the other option.
 
 **History took four rounds:**
 1. A staircase chart with a number over every dot and a full list. The idea was

@@ -35,14 +35,18 @@ public struct DoneToday: Sendable, Equatable {
     public let next: NextWorkout
 }
 
-/// "Leg press +2.5 lb": an exercise that goes up next time, and by how much.
-/// The change is negative on an assist machine, where going up means less help.
+/// "Leg press 92.5 lb, +2.5 lb": an exercise that goes up next time, to what and by
+/// how much. The change is negative on an assist machine, where going up means less
+/// help.
 public struct StepUp: Sendable, Equatable {
     public let exercise: String
+    /// Next time's weight.
+    public let weight: Double
     public let change: Double
 
-    public init(exercise: String, change: Double) {
+    public init(exercise: String, weight: Double, change: Double) {
         self.exercise = exercise
+        self.weight = weight
         self.change = change
     }
 }
@@ -159,7 +163,7 @@ extension RulesEngine {
                 history: history
             )
             guard suggestion.reason == .addStep, let weight = suggestion.weight else { continue }
-            result.append(StepUp(exercise: exercise.id, change: weight - Weights.working(entry.sets)))
+            result.append(StepUp(exercise: exercise.id, weight: weight, change: weight - Weights.working(entry.sets)))
         }
         return result
     }
@@ -196,18 +200,8 @@ extension Workout {
         return name.first.map { String($0).uppercased() } ?? "?"
     }
 
-    /// The letter of the block at `index`: A, B, C… as on the braid.
+    /// The letter of the block at `index`: A, B, C…
     public static func blockLetter(_ index: Int) -> String {
         Place.blockLetter(index)
-    }
-
-    /// Blocks of two or more exercises.
-    public var supersetCount: Int {
-        blocks.filter { $0.slots.count > 1 }.count
-    }
-
-    /// Blocks of one exercise done as straight sets.
-    public var singleCount: Int {
-        blocks.filter { $0.slots.count == 1 }.count
     }
 }

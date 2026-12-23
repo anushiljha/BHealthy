@@ -13,7 +13,6 @@ struct HomeView: View {
     @Environment(TodayStore.self) private var store
     @Environment(AutomaticBackupStore.self) private var copies
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
     @State private var session: SessionStore?
     @State private var history: HistoryLink?
     @State private var isLoggingWeight = false
@@ -23,8 +22,6 @@ struct HomeView: View {
     @State private var shown: Shown?
     @State private var isHopping = false
     @State private var hops = 0
-    /// The sheet has scrolled up to the clock, which then needs a plain ground.
-    @State private var isUnderClock = false
 
     /// What the hop animates between.
     private struct Shown: Equatable {
@@ -79,25 +76,14 @@ struct HomeView: View {
     private func page(_ model: HomeModel) -> some View {
         let actual = Shown(lifts: model.lifts, flowers: model.garden.earned.count)
         let shown = self.shown ?? actual
-        return GeometryReader { proxy in
-            // The greeting and the sky follow the clock.
-            TimelineView(.everyMinute) { context in
-                let hour = Calendar.current.component(.hour, from: context.date)
-                ScrollView {
-                    VStack(spacing: -StepLayout.underSheet) {
-                        HomeScene(
-                            model: model, hour: hour, width: proxy.size.width,
-                            topInset: proxy.safeAreaInsets.top,
-                            lifts: shown.lifts, flowersOpen: shown.flowers, hops: hops
-                        )
-                        sheet(model)
-                            .coversClock(topInset: proxy.safeAreaInsets.top, $isUnderClock)
-                    }
-                }
-                .ignoresSafeArea(edges: .top)
-                .clockShade(isShown: isUnderClock, height: proxy.safeAreaInsets.top)
-                .background { backdrop(model.sky(hour: hour)) }
-            }
+        // The greeting and the sky follow the clock.
+        return ScenePage(sky: model.sky(hour:)) { place in
+            HomeScene(
+                model: model, hour: place.hour, width: place.width, topInset: place.topInset,
+                lifts: shown.lifts, flowersOpen: shown.flowers, hops: hops
+            )
+        } sheet: {
+            sheet(model)
         }
         .onAppear { isVisible = true }
         .onDisappear { isVisible = false }
@@ -143,16 +129,6 @@ struct HomeView: View {
         }
     }
 
-    /// The sky's top color over the sheet's, for when the page is pulled past
-    /// either end.
-    private func backdrop(_ sky: SkyToken) -> some View {
-        VStack(spacing: 0) {
-            Color(sky.colors(in: colorScheme == .dark ? .dark : .light).top)
-            Color.sheet
-        }
-        .ignoresSafeArea()
-    }
-
     private func start(_ model: HomeModel) {
         guard let program = plans.program, let card = model.card else { return }
         Task {
@@ -180,31 +156,6 @@ struct HomeView: View {
             }
             if model.isMilestone { Haptics.play(.milestone) }
             isHopping = false
-        }
-    }
-}
-
-extension View {
-    /// Says when this view, scrolling up, reaches the clock.
-    func coversClock(topInset: CGFloat, _ covers: Binding<Bool>) -> some View {
-        onGeometryChange(for: Bool.self) { proxy in
-            proxy.frame(in: .global).minY < topInset / 2
-        } action: { isCovering in
-            covers.wrappedValue = isCovering
-        }
-    }
-
-    /// A strip of the sheet's color behind the clock, so what scrolls under it
-    /// never runs into the time.
-    func clockShade(isShown: Bool, height: CGFloat) -> some View {
-        overlay(alignment: .top) {
-            Color.sheet
-                .frame(height: height)
-                .ignoresSafeArea(edges: .top)
-                .opacity(isShown ? 1 : 0)
-                .animation(Motion.crossfade, value: isShown)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
         }
     }
 }

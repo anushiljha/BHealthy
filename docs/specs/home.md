@@ -80,7 +80,7 @@ From top to bottom:
    - **The garden**, with "6 weeks steady" on the ground beneath it.
 2. **One button**, on a sheet that rounds up over the scene. It is Today's main
    button with a second line: "Start Workout A" and "Main gym, about 55 min". It
-   starts the live session at today's gym, exactly as Today's Start does.
+   opens the live session at today's gym, on the whole-workout list.
 3. **Going up:** up to two lifts that have climbed.
 4. **Could use a nudge:** one lift that has stalled.
 5. **Body weight.**
@@ -297,8 +297,8 @@ The hop comes with the milestone haptic in moments 4 to 6, once.
 
 - **Tabs:** Home, Today, Train, You. The app opens on Home. Home's icon is
   Phosphor's house.
-- **Today** loses its mascot note and its body-weight row. Its lighter-week card
-  reads "LIGHTER · 1 LEFT" for a single lighter workout.
+- **Today** loses its body-weight row. For a single lighter workout it says "Lighter
+  workout" where a lighter week says how many are left.
 - **You** gains a card with two optional fields, your name and your goal weight,
   and the lb and kg switch beside the goal.
 - **Finish** returns to the tab the session was started from.
@@ -410,7 +410,7 @@ a total, so a missed week costs the count and leaves everything else standing.
 every workout, and the log already says when a session was hard or a while ago.
 
 **Start opens the workout, not Today.** Opening Today first was the other option; it
-adds a screen before the thing done most. The preview and the
+adds a screen before the thing done most. What to load and the
 lighter week stay on Today; the gym can be switched there and on the workout's
 list.
 

@@ -29,8 +29,10 @@ Nothing on the screen is only decoration.
 
 ## The whole workout
 
-**Start** opens this list every time, so you see the session before you're in it.
-**Resume** goes to the lift you were on; the list is one tap back.
+**Start** on Home opens this list, so you see the session before you're in it.
+[Today](today-and-history.md#today) shows the lifts itself, so Start there goes straight
+to the warm-up. **Resume** goes to the lift you were on. The list is one tap back from
+either.
 
 - **Header:** the workout's name, the gym and the minutes. Until the session
   starts, tapping the gym switches it, the same pick as Today's, for the day. The
@@ -466,7 +468,8 @@ counted.
 - **Past sessions** open in the whole-workout list, finished: the same islands and
   rows, with **Change set** and, at the foot, **Delete session**.
 - **An exercise's history** opens from the lift's menu, too.
-- **Today** keeps its card and its preview braid until it gets a pass of its own.
+- **Today** is [one island](today-and-history.md#today), with the plants its lifts have
+  here.
 - **Plan updates** drop a kept swap that no longer fits, as
   [their spec](plan-updates.md) says.
 - **Body weight** can be shown in kilograms; see [Home](home.md#body-weight).

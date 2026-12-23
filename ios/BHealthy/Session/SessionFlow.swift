@@ -8,7 +8,7 @@ import Persistence
 /// It lasts as long as the screen does. After a relaunch the logged sets say
 /// where you were, and the warm-up starts over.
 @Observable
-final class SessionFlow {
+final class SessionFlow: Identifiable {
     enum Screen {
         case list, warmup, lift
     }
