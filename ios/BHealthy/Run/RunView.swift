@@ -378,7 +378,7 @@ struct RunAfter: View {
     }
 }
 
-/// Manageable, Hard or It hurt, with none picked to start with.
+/// Fine, Hard or It hurt, with none picked to start with.
 private struct FeelSwitch: View {
     let feel: RunFeel?
     let setFeel: (RunFeel) -> Void
@@ -448,6 +448,7 @@ struct PastRuns: View {
                     .multilineTextAlignment(.leading)
             }
             .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Space.s)
             .frame(maxWidth: .infinity, minHeight: Sizes.todayRow, alignment: .leading)
         }
         .buttonStyle(JellyButtonStyle())

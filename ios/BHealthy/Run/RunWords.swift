@@ -94,7 +94,7 @@ struct RunWords {
 
     static func feel(_ feel: RunFeel) -> String {
         switch feel {
-        case .manageable: "Manageable"
+        case .manageable: "Fine"
         case .hard: "Hard"
         case .hurt: "It hurt"
         }
@@ -116,7 +116,7 @@ struct RunWords {
     /// "Tue, Dec 29".
     func date(_ run: LoggedRun) -> String { TodayWords.date(run.day) }
 
-    /// "Stage 1, 5 min of jogging, manageable". A stage the plan has dropped goes unnamed.
+    /// "Stage 1, 5 min of jogging, fine". A stage the plan has dropped goes unnamed.
     func line(_ run: LoggedRun) -> String {
         [
             plan.stages.firstIndex { $0.id == run.stage.id }.map { "Stage \($0 + 1)" },

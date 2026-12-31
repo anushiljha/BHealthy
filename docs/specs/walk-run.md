@@ -86,7 +86,7 @@ Each round's plant grows as its jogging gets done.
 ### After
 
 It finishes by itself when the cool-down is over and is saved right then. One question
-follows, **How did it feel?**: Manageable, Hard, or It hurt. Under it is what that means
+follows, **How did it feel?**: Fine, Hard, or It hurt. Under it is what that means
 for the next run: "Next time, stage 3". Leaving it out is fine; the stage then stays.
 
 ## The cues
