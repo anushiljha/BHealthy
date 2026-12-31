@@ -16,6 +16,8 @@ struct HomeModel {
     let lastLift: Day?
     let steady: SteadyWeeks
     let garden: Garden
+    /// A real first from this week, which the cat wears until Sunday.
+    let laurel: Laurel?
     let rise: NextRise?
     let lighter: LighterOne?
     let climbs: [Climb]
@@ -40,6 +42,7 @@ struct HomeModel {
         lastLift = nil
         steady = SteadyWeeks(count: 0, repairs: nil)
         garden = Garden(earned: [])
+        laurel = nil
         rise = nil
         lighter = nil
         climbs = []
@@ -71,6 +74,7 @@ struct HomeModel {
         lastLift = history.last(where: \.counts)?.day
         steady = engine.steadyWeeks(history: history, today: input.today, target: target)
         garden = engine.garden(history: history, target: target)
+        laurel = engine.laurel(history: history, today: input.today)
         if case .ready(let next) = card, let workout = program.workout(next.workout) {
             rise = engine.nextRise(in: workout, week: next.week, history: history, steps: input.steps)
         } else {
@@ -108,11 +112,16 @@ struct HomeModel {
         }
     }
 
+    /// The first that today's workout was, which the scene's line gives to it.
+    var laurelToday: Laurel? {
+        moment.isDoneToday && laurel?.day == today ? laurel : nil
+    }
+
     /// The moments the milestone haptic marks.
     var isMilestone: Bool {
         switch moment {
         case .firstOneBack, .weekMade, .fullWeekMade: true
-        default: false
+        default: laurelToday != nil
         }
     }
 }

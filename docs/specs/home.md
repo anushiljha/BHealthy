@@ -59,6 +59,8 @@ Everything earned, drawn as flowers on the steps:
 - one **gold flower** for each comeback: the first session after a break longer
   than the plan's `restart_after_days_off`.
 
+Tap one and [it says which week it was](easter-eggs.md#asking-a-flower).
+
 The garden never shrinks for a missed week. It holds nine flowers; past that,
 every ten become a tree on the hills behind, so a year is a small wood. It is
 worked out from the history each time, so there is nothing to store or repair.
@@ -76,7 +78,8 @@ From top to bottom:
      rest are pale. Flags mark the good week and the full week, and turn `flag`
      coral when reached. With more than three steps, only the two marked ones
      are labelled.
-   - **The cat** stands on the step reached, or on the ground.
+   - **The cat** stands on the step reached, or on the ground. She can be petted, and wears
+     [a laurel](easter-eggs.md#a-laurel-for-a-real-first) in the week of a real first.
    - **The garden**, with "6 weeks steady" on the ground beneath it.
 2. **One button**, on a sheet that rounds up over the scene. It is Today's main
    button with a second line: "Start Workout A" and "Main gym, about 55 min". It
@@ -186,6 +189,8 @@ The first row that fits is the one shown.
 - Where a moment has no line of its own, and in moments 11 and 14, the line can
   carry news instead: first the repair offer ("A full week brings back your 6"),
   then a lift that goes up today ("Leg press goes up to 227.5 lb today").
+- On the day of a real first, the line gives it to the lift whatever the moment:
+  "Barbell back squat: your first 45 a side."
 - Nothing is offered that the days left can't hold: no "one more" on a Sunday
   evening after that day's lift, and no repair offer once a full week won't fit.
 
@@ -221,7 +226,8 @@ night never lights up the room.
 
 ## The cat
 
-The poses are idle, cheering, waving, umbrella, asleep and peeking. Each is a
+The poses are idle, cheering, waving, umbrella, asleep, peeking and, for petting, on
+her back. Each is a
 flat vector in the app's asset catalog, in a body layer and an eyes layer, behind
 one `Mascot` view that takes a pose. Swapping the drawings later touches no
 screen.
@@ -292,7 +298,8 @@ Home holds still, so the few things that move mean something:
 Nothing else moves: no drifting clouds, falling rain or turning rays. With Reduce
 Motion the cat doesn't blink, wave or hop, and the new step crossfades.
 
-The hop comes with the milestone haptic in moments 4 to 6, once.
+The hop comes with the milestone haptic in moments 4 to 6 and on the day of a real first,
+once.
 
 ## What changes elsewhere
 
@@ -319,7 +326,8 @@ always.
 | `Day.startOfWeek` | The Monday of a day's week |
 | `weekSoFar(history:today:target:)` | Lifts this week, the days left, and whether the floor or full is reached |
 | `steadyWeeks(history:today:target:)` | The count, and the count a full week would bring back |
-| `garden(history:target:)` | Good weeks and comebacks, ever |
+| `garden(history:target:)` | Good weeks and comebacks, ever, each with its date |
+| `laurel(history:today:)` | A real first from this week, for the cat to wear |
 | `homeMoment(_:)` | The moment, from the same inputs as Today's card |
 | `climbs(history:today:)` and `stall(history:today:)` | The two sections' lifts, over sessions that counted the weight the same way |
 | `nextRise(in:week:history:)` | The lift that goes up today, for the news |

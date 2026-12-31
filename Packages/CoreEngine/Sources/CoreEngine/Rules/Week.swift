@@ -80,11 +80,16 @@ public struct SteadyWeeks: Sendable, Equatable {
 /// Everything earned, in the order it was. Worked out from the history each
 /// time, so there is nothing to store or repair.
 public struct Garden: Sendable, Equatable {
+    /// Each remembers what earned it, so it can say so when it's asked.
     public enum Flower: Sendable, Equatable {
-        /// A good week.
-        case week
+        /// A good week, by its Monday, and the lifts it held in the end.
+        case week(of: Day, lifts: Int)
         /// The first session after a break: a gold one.
-        case comeback
+        case comeback(on: Day)
+
+        public var isGold: Bool {
+            if case .comeback = self { true } else { false }
+        }
     }
 
     public let earned: [Flower]
@@ -159,16 +164,22 @@ extension RulesEngine {
     public func garden(history: [LoggedSession], target: WeeklyTarget) -> Garden {
         var earned: [Garden.Flower] = []
         var liftsIn: [Day: Int] = [:]
+        /// Where each good week's flower is, for the lifts still to come in it.
+        var planted: [Day: Int] = [:]
         var lastDay: Day?
         for session in history where session.counts {
             if let lastDay, isBreak(from: lastDay, to: session.day) {
-                earned.append(.comeback)
+                earned.append(.comeback(on: session.day))
             }
             lastDay = session.day
             let monday = session.day.startOfWeek
-            liftsIn[monday, default: 0] += 1
-            if liftsIn[monday] == target.floor {
-                earned.append(.week)
+            let lifts = liftsIn[monday, default: 0] + 1
+            liftsIn[monday] = lifts
+            if let index = planted[monday] {
+                earned[index] = .week(of: monday, lifts: lifts)
+            } else if lifts >= target.floor {
+                planted[monday] = earned.count
+                earned.append(.week(of: monday, lifts: lifts))
             }
         }
         return Garden(earned: earned)

@@ -54,6 +54,7 @@ struct HomeWords {
 
     /// One supporting line, or nil when the headline says it all.
     var line: String? {
+        if let laurel = model.laurelToday { return first(laurel) }
         let own: String? = switch model.moment {
         case .sessionOpen: openLine
         case .noPlan: "BHealthy trains from your own plan file."
@@ -77,6 +78,36 @@ struct HomeWords {
         case .nearlyThere, .anyOtherDay, .newWeek, .goodWeek: return news ?? own
         default: return own
         }
+    }
+
+    /// "Barbell back squat: your first 45 a side."
+    private func first(_ laurel: Laurel) -> String {
+        let what = switch laurel.first {
+        case .plateASide: "your first \(pounds(Laurel.plate)) a side"
+        case .noHelp: "your first with no help"
+        }
+        return "\(exerciseName(laurel.exercise)): \(what)."
+    }
+
+    /// What a flower says when it's asked: "Week of Nov 16", "Three lifts".
+    func flowerNote(_ flower: Garden.Flower) -> (when: String, what: String) {
+        switch flower {
+        case .week(let monday, let lifts):
+            let when = switch monday.days(until: today.startOfWeek) {
+            case 0: "This week"
+            case 7: "Last week"
+            default: "Week of \(dated(monday))"
+            }
+            return (when, self.lifts(lifts))
+        case .comeback(let day):
+            return (day == today ? "Today" : dated(day), "The day you came back")
+        }
+    }
+
+    /// "Nov 16", with its year once it's long enough ago to be mistaken for this one.
+    private func dated(_ day: Day) -> String {
+        let style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        return day.date.formatted(day.days(until: today) < 300 ? style : style.year())
     }
 
     /// The repair offer first, then a lift that goes up today.
@@ -129,6 +160,7 @@ struct HomeWords {
             parts.append("A full week.")
         }
         if let groundNote { parts.append(groundNote + ".") }
+        if model.laurel != nil { parts.append("The cat is wearing a laurel.") }
         return parts.joined(separator: " ")
     }
 

@@ -56,6 +56,16 @@ public enum Motion {
     public static let turningScale = 0.965
     /// The cat blinks about this often, in seconds.
     public static let blinkEvery = 7.0
+    /// A slow blink, which is how a cat says she trusts you: shut, a moment, and
+    /// open again.
+    public static let slowBlink = (shut: 0.35, held: 0.4, open: 0.45)
+    /// Petted for long enough, she rolls onto her back, and up again.
+    public static var roll: Animation { .bouncy(duration: 0.55, extraBounce: 0.08) }
+    public static let rollDegrees = 50.0
+    /// A flower bends when it's asked, this far either way.
+    public static let nodDegrees = 9.0
+    /// Peeking over a page, she sniffs twice, about this often, in seconds.
+    public static let sniffEvery = 1.7
 
     /// The history staircase draws itself in, its fill rising under it.
     public static var climbDraw: Animation { .easeOut(duration: 1.2) }

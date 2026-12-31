@@ -151,7 +151,7 @@ struct GardenTests {
     @Test func aFlowerForEachGoodWeekAndNoneTakenBack() throws {
         let engine = try TestPlan.engine()
         #expect(engine.garden(history: [], target: target).earned.isEmpty)
-        #expect(engine.garden(history: weeks("gfm"), target: target).earned == [.week, .week])
+        #expect(engine.garden(history: weeks("gfm"), target: target).earned == [.week(of: monday, lifts: 2), .week(of: monday.adding(days: 7), lifts: 3)])
     }
 
     @Test func aComebackIsMoreThanThePlansDaysOff() throws {
@@ -160,16 +160,17 @@ struct GardenTests {
         let exactly = engine.garden(history: [first, session(monday.adding(days: 7))], target: target)
         #expect(exactly.earned.isEmpty)
         let oneMore = engine.garden(history: [first, session(monday.adding(days: 8))], target: target)
-        #expect(oneMore.earned == [.comeback])
+        #expect(oneMore.earned == [.comeback(on: monday.adding(days: 8))])
     }
 
     @Test func everyTenFlowersBecomeATree() throws {
-        let nine = Garden(earned: Array(repeating: .week, count: 9))
+        let week = Garden.Flower.week(of: monday, lifts: 2), comeback = Garden.Flower.comeback(on: monday)
+        let nine = Garden(earned: Array(repeating: week, count: 9))
         #expect(nine.trees == 0 && nine.flowers.count == 9)
-        let ten = Garden(earned: Array(repeating: .week, count: 10))
+        let ten = Garden(earned: Array(repeating: week, count: 10))
         #expect(ten.trees == 1 && ten.flowers.isEmpty)
-        let more = Garden(earned: Array(repeating: .week, count: 21) + [.comeback])
+        let more = Garden(earned: Array(repeating: week, count: 21) + [comeback])
         #expect(more.trees == 2)
-        #expect(more.flowers == [.week, .comeback])
+        #expect(more.flowers == [week, comeback])
     }
 }

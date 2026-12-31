@@ -357,6 +357,10 @@ specific to one element.
 | `thud` | A plate as its weight lands | 4 pt down and back, 0.38 s | None |
 | `rock` | A dumbbell as its weight lands | 3.5° one way, 2° the other, 0.46 s | None |
 | `blink` | The cat's eyes, about every 7 s | Closed and open again in 0.2 s | None |
+| `slowBlink` | The cat's eyes when she's tapped | Shut over 0.35 s, held 0.4 s, open over 0.45 s | Unchanged: you asked |
+| `roll` | The cat going onto her back, and getting up | `.bouncy(duration: 0.55, extraBounce: 0.08)`, 50° about the ground | Crossfade |
+| `nod` | A flower that's asked | 9° one way and 5° the other over 0.6 s | None |
+| `sniff` | The cat peeking over a page | Two bobs of 3 pt, every 1.7 s | None |
 | `wave` | The cat's arm, twice, as Home opens on a hello | 8° back and 9° forward, 0.5 s each way | A still arm |
 | `launch` | The icon's circle turning into the cat's eye, and the cat hopping back to its step | 1.48 s on one clock, beat by beat in `LaunchSequence.swift` and [the Home spec](specs/home.md#launch) | The mark holds 0.28 s, then crossfades |
 
@@ -378,6 +382,11 @@ of them go through one haptics module.
 | A walk starts or a hold ends | The same three, falling | Core Haptics: 1, 0.7 and 0.4 |
 | Workout saved: the hold completes, or a run or the last hold ends | Success | `.success` |
 | Milestone: the cat lands on the step that made the week or filled it, or the first one after a break | Success, once | `.success` |
+
+One haptic isn't about training: the cat purring while she's
+[petted](specs/easter-eggs.md#petting-the-cat). It's a flutter of soft taps 25 times a second
+(Core Haptics, sharpness 0.12) that swells to 0.5 over a 1.15 s breath in and to 0.34 over a
+0.95 s breath out, and it stops 2.5 s after your finger does.
 
 A failed set gets the same tap as any other: the screen marks it calmly in
 orange, and the phone doesn't scold.
