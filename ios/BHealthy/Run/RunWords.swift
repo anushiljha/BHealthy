@@ -128,31 +128,26 @@ struct RunWords {
     }
 }
 
-/// The walk-run as Today shows it: a small island and two lines.
-struct RunGlance {
-    let title: String
-    let line: String
-    let patches: [IsleView.Patch]
-    var pose: Mascot.Pose?
-
+/// The walk-run as Today shows it.
+extension IsleGlance {
     init(plan: WalkRun, runs: [LoggedRun], underWay: RunStore.UnderWay?, today: Day, now: Double) {
         if let underWay {
-            title = "Back to your run"
-            line = "On now"
-            patches = RunIsle.patches(underWay, at: now)
-            pose = .idle
+            self.init(
+                title: "Back to your run", line: "On now", patches: RunIsle.patches(underWay, at: now), pose: .idle
+            )
         } else if let done = runs.last(where: { $0.day == today }) {
-            title = "Walk-run"
-            line = "Done, \(RunWords.jogging(done))"
-            patches = RunIsle.patches(done)
-            pose = .asleep
+            self.init(
+                title: "Walk-run", line: "Done, \(RunWords.jogging(done))", patches: RunIsle.patches(done),
+                pose: .asleep
+            )
         } else {
             let words = RunWords(plan: plan)
             let next = plan.nextRun(after: runs, on: today)
             let minutes = Int((Double(plan.timeline(for: next.stage).seconds) / 60).rounded())
-            title = "Walk-run"
-            line = "\(words.stage(next.index)), about \(minutes) min"
-            patches = RunIsle.bare(next.stage)
+            self.init(
+                title: "Walk-run", line: "\(words.stage(next.index)), about \(minutes) min",
+                patches: RunIsle.bare(next.stage)
+            )
         }
     }
 }

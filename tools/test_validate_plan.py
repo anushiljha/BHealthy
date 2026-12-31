@@ -187,6 +187,21 @@ def test_broken_walk_runs_fail(plan: dict[str, Any]) -> None:
     assert len(errors_for(plan)) == 1
 
 
+def test_broken_routines_fail(plan: dict[str, Any]) -> None:
+    moves = plan["routine"]["moves"]
+    plan["routine"]["moves"] = [{**moves[2], "hold": {"seconds": 30, "times": 0}}]
+    assert len(errors_for(plan)) == 1
+    plan["routine"]["moves"] = []
+    assert len(errors_for(plan)) == 1
+    plan["routine"]["moves"] = [{"dose": "10"}]
+    assert len(errors_for(plan)) == 1
+
+
+def test_a_plan_without_a_routine_is_fine(plan: dict[str, Any]) -> None:
+    del plan["routine"]
+    assert errors_for(plan) == []
+
+
 def test_a_plan_without_a_walk_run_is_fine(plan: dict[str, Any]) -> None:
     del plan["walk_run"]
     assert errors_for(plan) == []

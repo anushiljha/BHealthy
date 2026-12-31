@@ -191,6 +191,7 @@ struct BackupTests {
             lastSessionDay: Day(year: 2026, month: 12, day: 16),
             bodyWeights: 1,
             runs: 0,
+            routines: 0,
             planName: "Plan",
             lastBackupAt: nil
         ))
@@ -198,7 +199,7 @@ struct BackupTests {
 
     @Test func anEmptyDatabaseHoldsNothing() async throws {
         let contents = try await AppDatabase.inMemory().contents()
-        #expect(contents == BackupContents(sessions: 0, lastSessionDay: nil, bodyWeights: 0, runs: 0, planName: nil, lastBackupAt: nil))
+        #expect(contents == BackupContents(sessions: 0, lastSessionDay: nil, bodyWeights: 0, runs: 0, routines: 0, planName: nil, lastBackupAt: nil))
     }
 
     // MARK: Checks
@@ -284,6 +285,7 @@ struct BackupTests {
             lastSessionDay: Day(year: 2026, month: 12, day: 16),
             bodyWeights: 1,
             runs: 0,
+            routines: 0,
             planName: "Backup plan",
             lastBackupAt: madeAt
         ))

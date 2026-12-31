@@ -374,9 +374,9 @@ of them go through one haptics module.
 | A pin lands | One sharp click | Core Haptics: a tap at intensity 0.8, sharpness 1 |
 | Superset done | Two light taps, in place of the set-logged tap | Core Haptics: two taps 0.1 s apart at half strength |
 | Rest over: the sun turns Go | A firm double tap | Core Haptics: two taps 0.12 s apart at full strength |
-| A jog starts | Three taps, rising | Core Haptics: taps 0.12 s apart at 0.4, 0.7 and 1 |
-| A walk starts | The same three, falling | Core Haptics: 1, 0.7 and 0.4 |
-| Workout saved: the hold completes, or a run ends | Success | `.success` |
+| A jog or a hold starts | Three taps, rising | Core Haptics: taps 0.12 s apart at 0.4, 0.7 and 1 |
+| A walk starts or a hold ends | The same three, falling | Core Haptics: 1, 0.7 and 0.4 |
+| Workout saved: the hold completes, or a run or the last hold ends | Success | `.success` |
 | Milestone: the cat lands on the step that made the week or filled it, or the first one after a break | Success, once | `.success` |
 
 A failed set gets the same tap as any other: the screen marks it calmly in
@@ -394,10 +394,12 @@ line can't be read.
 
 ## Sounds
 
-The app is silent but for [a walk-run](specs/walk-run.md#the-cues), which you do with the
-phone in a pocket: two notes going up into a jog, two going down into a walk, three at
-the end. They are made by `tools/make_run_notes.py`, so there is no recording to license,
-and play as notification sounds, so the silent switch mutes them.
+The app is silent but for the two things you do without looking at it:
+[a walk-run](specs/walk-run.md#the-cues), with the phone in a pocket, and
+[a move you hold](specs/home-routine.md#the-routine), with the phone on the floor. Two
+notes go up into a jog or a hold, two go down out of it, and three say that was the last.
+They are made by `tools/make_run_notes.py`, so there is no recording to license. The
+silent switch mutes them, and lifting has none.
 
 ## How these were chosen
 

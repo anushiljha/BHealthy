@@ -5,8 +5,8 @@ rest, cues, swaps, drop-set rules, gyms, warm-ups and how effort changes week by
 week. A plan is written once as a JSON file, checked, and imported on the phone.
 The app never parses a plan from prose.
 
-This is version 1.3. It covers lifting, and [walk-runs](#walk-runs) for a plan that has
-them.
+This is version 1.4. It covers lifting, and [walk-runs](#walk-runs) and a
+[home routine](#the-home-routine) for a plan that has them.
 
 | File | What it is |
 | --- | --- |
@@ -20,7 +20,7 @@ them.
 
 | Key | Holds | Needed |
 | --- | --- | --- |
-| `spec_version` | `"1.3"`; `"1.2"` for a file without `walk_run`, `"1.1"` for one without `loaded_with` either, `"1.0"` for one without `weekly_target` as well | Yes |
+| `spec_version` | `"1.4"`; `"1.3"` for a file without `routine`, `"1.2"` for one without `walk_run` either, `"1.1"` without `loaded_with`, `"1.0"` without `weekly_target` as well | Yes |
 | `name`, `notes` | The plan's name, and anything to show but not compute | Name |
 | `units` | `"lb"`; pounds are the only unit for now | Yes |
 | `restart_after_days_off` | Days off before the app asks to restart the rotation; 7 if left out | No |
@@ -32,6 +32,7 @@ them.
 | `gyms` | Where you train, and which workout each gym runs instead | Yes |
 | `warmups` | Warm-up checklists | No |
 | `walk_run` | A running plan in stages | No |
+| `routine` | A short routine for home | No |
 | `workouts` | Blocks of exercises, in order | Yes |
 | `exercises` | Every exercise once, including swaps | Yes |
 
@@ -201,6 +202,26 @@ uses it is in [the walk-run spec](walk-run.md).
 Times are whole seconds, as rest is. Logged runs keep a copy of their stage, so changing
 one never rewrites a run.
 
+## The home routine
+
+`routine` is a short list of moves for home, on any day. How the app uses it is in
+[its spec](home-routine.md).
+
+```json
+"routine": {
+  "name": "Core and back",
+  "minutes": 7,
+  "moves": [
+    { "name": "Superman", "dose": "2 × 12", "cue": "Chest and thighs up, eyes on the floor." },
+    { "name": "Plank", "dose": "2 × 35 s", "hold": { "seconds": 35, "times": 2 } }
+  ]
+}
+```
+
+A move has a `name`, and optionally a `dose` as written and a `cue`. `hold` is for a move
+you hold still: the app times each one, `times` of them in a row. Two rounds on both
+sides is 4 times. Nothing here is logged as a set, so moves need no id.
+
 ## Phases and the rotation
 
 A phase has an `id`, a `name`, a `rotation` and optional `notes`. Workouts in the
@@ -233,8 +254,9 @@ These were decided for the app, so no plan file can change them:
 ## Versions
 
 `spec_version` is major.minor. A minor version only adds optional fields, so
-older files stay valid; 1.1 added `weekly_target`, 1.2 `loaded_with` and 1.3 `walk_run`. A major
-version may change or remove fields, and the app refuses a major version it doesn't know, saying why.
+older files stay valid; 1.1 added `weekly_target`, 1.2 `loaded_with`, 1.3 `walk_run` and
+1.4 `routine`. A major version may change or remove fields, and the app refuses a major
+version it doesn't know, saying why.
 
 Unknown keys are errors, so a typo such as `"repz"` fails loudly instead of being
 ignored. The cost is that an app older than the file refuses it and asks to be
@@ -306,5 +328,5 @@ adding it needs no change to the format.
   optional fields.
 - *A rules language for progression.* A few named settings the rules engine reads
   are easier to test than a language for writing rules.
-- *The core progression and daily steps.* v0.1 is lifts only; a later minor version
-  adds them as optional sections, as 1.3 did walk-runs.
+- *The core progression and daily steps.* A later minor version can add them as optional
+  sections, as 1.3 did walk-runs and 1.4 the home routine.

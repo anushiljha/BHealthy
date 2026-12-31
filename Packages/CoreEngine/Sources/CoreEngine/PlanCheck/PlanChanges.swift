@@ -33,6 +33,8 @@ public struct PlanChanges: Sendable {
     public let droppedWorkouts: [String]
     /// Whether the running plan is new, gone or written differently.
     public let changesWalkRun: Bool
+    /// Whether the home routine is.
+    public let changesRoutine: Bool
 
     public init(from old: Program, to new: Program) {
         let oldByID = Dictionary(old.exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -52,6 +54,7 @@ public struct PlanChanges: Sendable {
         changedWorkouts = new.workouts.filter { old.workout($0.id) != $0 }.map(\.name)
         droppedWorkouts = old.workouts.filter { new.workout($0.id) == nil }.map(\.name)
         changesWalkRun = old.walkRun != new.walkRun
+        changesRoutine = old.routine != new.routine
     }
 
     private static func plain(_ name: String) -> String {

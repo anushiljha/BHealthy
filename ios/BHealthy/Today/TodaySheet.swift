@@ -19,8 +19,11 @@ struct TodaySheet: View {
     /// Opens the choice of any workout for any day.
     var pickAnother: () -> Void = {}
     /// The walk-run, for a plan that has one.
-    var run: RunGlance?
+    var run: IsleGlance?
     var openRun: () -> Void = {}
+    /// The home routine, for a plan that has one.
+    var routine: IsleGlance?
+    var openRoutine: () -> Void = {}
     /// Shown once the workout is done and a backup is overdue.
     var backupReminder: BackupReminder?
     var backUp: () -> Void = {}
@@ -41,7 +44,10 @@ struct TodaySheet: View {
                     anotherLine(card)
                 }
                 if let run {
-                    RunRow(run: run, open: openRun)
+                    SideIsleRow(glance: run, open: openRun)
+                }
+                if let routine {
+                    SideIsleRow(glance: routine, open: openRoutine)
                 }
                 ZStack(alignment: .top) {
                     under(card, words)

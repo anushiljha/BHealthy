@@ -1,6 +1,6 @@
 {
   "$schema": "../docs/specs/program.schema.json",
-  "spec_version": "1.3",
+  "spec_version": "1.4",
   "name": "Sample plan: three-day full body",
   "notes": "An invented plan for trying out BHealthy's importer. It isn't written for anyone in particular, so pick weights you can lift with clean form.",
   "units": "lb",
@@ -74,6 +74,18 @@
       "walk": "Keep moving, let your breath settle.",
       "cooldown": "Easy pace, shoulders loose."
     }
+  },
+
+  "routine": {
+    "name": "Core and back",
+    "minutes": 7,
+    "moves": [
+      { "name": "Cat-cow", "dose": "10", "cue": "Slow, one breath each way." },
+      { "name": "Superman", "dose": "2 × 12", "cue": "Chest and thighs up, eyes on the floor." },
+      { "name": "Plank", "dose": "2 × 35 s", "cue": "Squeeze your glutes.", "hold": { "seconds": 35, "times": 2 } },
+      { "name": "Heel taps", "dose": "2 × 16", "cue": "Lower back flat." },
+      { "name": "Child's pose", "dose": "45 s", "cue": "Reach far, breathe out long.", "hold": { "seconds": 45, "times": 1 } }
+    ]
   },
 
   "workouts": [
