@@ -394,10 +394,12 @@ line can't be read.
 
 ## Sounds
 
-The app is silent but for [a walk-run](specs/walk-run.md#the-cues), which you do with the
-phone in a pocket: two notes going up into a jog, two going down into a walk, three at
-the end. They are made by `tools/make_run_notes.py`, so there is no recording to license,
-and play as notification sounds, so the silent switch mutes them.
+The app is silent but for the two things you do without looking at it:
+[a walk-run](specs/walk-run.md#the-cues), with the phone in a pocket, and
+[a move you hold](specs/home-routine.md#the-routine), with the phone on the floor. Two
+notes go up into a jog or a hold, two go down out of it, and three say that was the last.
+They are made by `tools/make_run_notes.py`, so there is no recording to license. The
+silent switch mutes them, and lifting has none.
 
 ## How these were chosen
 
