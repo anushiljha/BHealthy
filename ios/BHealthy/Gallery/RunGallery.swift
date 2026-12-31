@@ -41,9 +41,9 @@ struct RunGallery: View {
         let first = plan.stages[0], last = plan.stages[plan.stages.count - 1]
         example("On Today") {
             VStack(spacing: Space.m) {
-                IsleRow(glance: glance(plan, []), open: {})
-                IsleRow(glance: glance(plan, [], underWay: going(first, in: plan, for: 420)), open: {})
-                IsleRow(glance: glance(plan, [logged(first, daysAgo: 0)]), open: {})
+                SideIsleRow(glance: glance(plan, []), open: {})
+                SideIsleRow(glance: glance(plan, [], underWay: going(first, in: plan, for: 420)), open: {})
+                SideIsleRow(glance: glance(plan, [logged(first, daysAgo: 0)]), open: {})
             }
             .padding(Space.inset)
             .background(.sheet)

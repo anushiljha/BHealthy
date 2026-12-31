@@ -44,10 +44,10 @@ struct TodaySheet: View {
                     anotherLine(card)
                 }
                 if let run {
-                    IsleRow(glance: run, open: openRun)
+                    SideIsleRow(glance: run, open: openRun)
                 }
                 if let routine {
-                    IsleRow(glance: routine, open: openRoutine)
+                    SideIsleRow(glance: routine, open: openRoutine)
                 }
                 ZStack(alignment: .top) {
                     under(card, words)

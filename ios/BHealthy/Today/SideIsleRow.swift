@@ -11,7 +11,7 @@ struct IsleGlance {
 }
 
 /// Something to do besides the workout, on its own small island under the button.
-struct IsleRow: View {
+struct SideIsleRow: View {
     let glance: IsleGlance
     let open: () -> Void
 

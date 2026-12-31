@@ -43,12 +43,12 @@ struct RoutineGallery: View {
         let done = StoredRoutine(id: 2, day: today, moves: count, movesDone: count - 1)
         example("On Today") {
             VStack(spacing: Space.m) {
-                IsleRow(glance: IsleGlance(routine: routine, underWay: nil, last: before, today: today), open: {})
-                IsleRow(
+                SideIsleRow(glance: IsleGlance(routine: routine, underWay: nil, last: before, today: today), open: {})
+                SideIsleRow(
                     glance: IsleGlance(routine: routine, underWay: run([true, false], of: count), last: before, today: today),
                     open: {}
                 )
-                IsleRow(glance: IsleGlance(routine: routine, underWay: nil, last: done, today: today), open: {})
+                SideIsleRow(glance: IsleGlance(routine: routine, underWay: nil, last: done, today: today), open: {})
             }
             .padding(Space.inset)
             .background(.sheet)
