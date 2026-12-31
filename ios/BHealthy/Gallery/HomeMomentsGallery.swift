@@ -64,15 +64,17 @@ private struct Example: Identifiable {
         // Four good weeks behind each example, but the first day.
         let earlier = [-28, -25, -21, -18, -14, -11, -7, -5]
 
-        func session(_ index: Int, on day: Day, isHard: Bool = false, setsDone: Int? = nil) -> LoggedSession {
+        func session(
+            _ index: Int, on day: Day, isHard: Bool = false, setsDone: Int? = nil, side: Double? = nil
+        ) -> LoggedSession {
             let entry = phase.rotation[index % phase.rotation.count]
             let exercises = (program.workout(entry)?.blocks.flatMap(\.slots) ?? []).enumerated().map { place, slot in
                 // The first two lifts climb and the third stands still.
                 let count = isHard ? max(1, slot.target.failsBelow - 1) : slot.target.failsBelow
-                let weight = 50 + (place < 2 ? 5 * Double(index / phase.rotation.count) : 0)
+                let climbing = 50 + (place < 2 ? 5 * Double(index / phase.rotation.count) : 0)
                 return LoggedExercise(
                     exercise: slot.exercise, target: slot.target, plannedSets: slot.sets,
-                    sets: Array(repeating: LoggedSet(weight: weight, count: count), count: setsDone ?? slot.sets.low)
+                    sets: Array(repeating: LoggedSet(weight: side ?? climbing, count: count), count: setsDone ?? slot.sets.low)
                 )
             }
             return LoggedSession(
@@ -82,12 +84,16 @@ private struct Example: Identifiable {
         }
 
         func example(
-            _ id: String, on offset: Int, lifts: [Int], isHard: Bool = false, isOpen: Bool = false, isFirst: Bool = false
+            _ id: String, on offset: Int, lifts: [Int], isHard: Bool = false, isOpen: Bool = false, isFirst: Bool = false,
+            hasFirstPlate: Bool = false
         ) -> Example {
             let days = (isFirst ? [] : earlier) + lifts
             let today = monday.adding(days: offset)
             let history = days.enumerated().map { index, day in
-                session(index, on: monday.adding(days: day), isHard: isHard && index == days.count - 1)
+                session(
+                    index, on: monday.adding(days: day), isHard: isHard && index == days.count - 1,
+                    side: hasFirstPlate ? (index == days.count - 1 ? 45 : 25) : nil
+                )
             }
             let input = TodayInput(
                 phase: phase, gym: gym, history: history,
@@ -118,6 +124,8 @@ private struct Example: Identifiable {
             example("14 · Good week, going on", on: 4, lifts: [0, 2]),
             example("15 · Full week, going on", on: 6, lifts: [0, 2, 4]),
             example("16 · Any other day", on: 2, lifts: [-3]),
+            example("A first plate a side", on: 2, lifts: [0, 2], hasFirstPlate: true),
+            example("The day after it", on: 3, lifts: [0, 2], hasFirstPlate: true),
         ]
     }
 

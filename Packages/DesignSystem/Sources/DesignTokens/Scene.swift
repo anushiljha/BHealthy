@@ -209,6 +209,30 @@ public struct StepLayout: Sendable, Equatable {
         return Array(spots.prefix(count))
     }
 
+    /// How tall a flower stands: heights that keep neighbors from lining up, and
+    /// a gold one over them all.
+    public static func flowerHeight(_ index: Int, isGold: Bool) -> Double {
+        isGold ? 44 : [22.0, 32, 20, 29, 19, 24, 18, 30, 21][index % 9]
+    }
+
+    /// The flower a tap at `touch` asks: the nearest one across, if the tap is
+    /// about as high as it stands. They grow closer together than a fingertip.
+    public func flower(at touch: Place, heights: [Double]) -> Int? {
+        let near = zip(flowerSpots(heights.count), heights).enumerated().compactMap { index, flower -> (Int, Double)? in
+            let (root, height) = flower
+            let across = abs(touch.x - root.x)
+            guard across <= Sizes.touch / 2, touch.y <= root.y + 12, touch.y >= root.y - height - 20 else { return nil }
+            return (index, across)
+        }
+        return near.min { $0.1 < $1.1 }?.0
+    }
+
+    /// The top left corner of what a flower says, over its head and kept on the screen.
+    public func note(over head: Place, width: Double, height: Double) -> Place {
+        let most = max(Space.m, self.width - Space.m - width)
+        return Place(x: min(max(head.x - width / 2, Space.m), most), y: head.y - height - Space.m)
+    }
+
     /// A pole's height: the good week's stands tall enough to be seen past the
     /// cat, and the full week's fits under the headline.
     public static let goodPole = 116.0

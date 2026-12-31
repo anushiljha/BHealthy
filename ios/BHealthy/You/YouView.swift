@@ -34,7 +34,8 @@ struct YouView: View {
                 .pageInsets()
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(.page)
+            // Without a plan she's already on the page, waving.
+            .catBehindPage(isThere: plans.program != nil)
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
         .sheet(isPresented: $isPickingPhase) {

@@ -31,6 +31,58 @@ public enum Haptics {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
     }
+
+    /// The cat purring under your finger, until it's called with false. The one
+    /// haptic that isn't about training, which is why it isn't a moment.
+    public static func purr(_ isPurring: Bool) {
+        isPurring ? Purr.shared.start() : Purr.shared.stop()
+    }
+}
+
+/// A purr is a flutter about 25 times a second that swells on the breath in and
+/// is softer on the breath out, over and over.
+@MainActor
+private final class Purr {
+    static let shared = Purr()
+
+    private var engine: CHHapticEngine?
+    private var player: CHHapticAdvancedPatternPlayer?
+
+    func start() {
+        guard player == nil, CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
+        do {
+            let engine = try CHHapticEngine()
+            // Leaving the app stops the engine, and the next petting starts afresh.
+            try engine.start()
+            let pattern = try CHHapticPattern(events: Self.breath.map(\.event), parameters: [])
+            let player = try engine.makeAdvancedPlayer(with: pattern)
+            player.loopEnabled = true
+            player.loopEnd = Self.breathLasts
+            try player.start(atTime: CHHapticTimeImmediate)
+            self.engine = engine
+            self.player = player
+        } catch {
+            // Her eyes still close.
+            stop()
+        }
+    }
+
+    func stop() {
+        try? player?.stop(atTime: CHHapticTimeImmediate)
+        engine?.stop()
+        player = nil
+        engine = nil
+    }
+
+    private static let breathLasts = 2.4
+    private static let flutter = 0.04
+
+    /// One breath in and one out, with a short rest after each.
+    private static let breath: [Beat] = [(0.0, 1.15, Float(0.5)), (1.3, 0.95, 0.34)].flatMap { start, lasts, peak in
+        stride(from: 0.0, to: lasts, by: flutter).map { time in
+            Beat.tap(peak * Float(sin(time / lasts * .pi)), sharpness: 0.12, at: start + time)
+        }
+    }
 }
 
 /// One beat of a haptic: a tap, or a rumble that lasts.

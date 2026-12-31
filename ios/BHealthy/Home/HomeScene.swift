@@ -60,6 +60,7 @@ struct HomeScene: View {
         .frame(width: layout.width, alignment: .leading)
         .frame(minHeight: Sizes.scene + StepLayout.underSheet)
         .background { SkyView(sky: sky, trees: model.garden.trees) }
+        .unsaid(sky: sky)
     }
 }
 
@@ -74,6 +75,13 @@ private struct WeekSteps: View {
     let hops: Int
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The flower that was asked last, while its note shows.
+    @State private var asked: Int?
+    /// Counts the questions, so asking the same flower again starts over.
+    @State private var questions = 0
+    /// How often each flower has nodded.
+    @State private var nods: [Int: Int] = [:]
+    @State private var noteSize = CGSize.zero
 
     /// Steps this wide hold their label beside the medallion.
     private var isRoomy: Bool { layout.steps <= 3 }
@@ -99,8 +107,15 @@ private struct WeekSteps: View {
                     .offset(x: 9, y: layout.top(0) + 15)
             }
             cat
+            note
         }
         .frame(width: layout.width, height: layout.height, alignment: .topLeading)
+        .contentShape(Rectangle())
+        .onTapGesture { ask(at: $0) }
+        .task(id: questions) {
+            guard asked != nil, (try? await Task.sleep(for: .seconds(Self.noteLasts))) != nil else { return }
+            withAnimation(Motion.crossfade) { asked = nil }
+        }
         // The words above carry the meaning at any size; these are captions.
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
@@ -183,15 +198,77 @@ private struct WeekSteps: View {
 
     // MARK: The garden
 
+    /// The flowers already open.
+    private var openFlowers: Int {
+        model.garden.flowers.count - max(0, model.garden.earned.count - flowersOpen)
+    }
+
     private var flowers: some View {
         let shown = model.garden.flowers
-        let waiting = max(0, model.garden.earned.count - flowersOpen)
         let spots = layout.flowerSpots(shown.count)
         return ForEach(shown.indices, id: \.self) { index in
-            let isOpen = index < shown.count - waiting
             FlowerView(flower: shown[index], index: index, stem: ground.stem)
-                .scaleEffect(isOpen ? 1 : 0.01, anchor: .bottom)
+                .keyframeAnimator(initialValue: Double.zero, trigger: nods[index, default: 0]) { flower, degrees in
+                    flower.rotationEffect(.degrees(degrees), anchor: .bottom)
+                } keyframes: { _ in
+                    KeyframeTrack {
+                        CubicKeyframe(Motion.nodDegrees, duration: 0.16)
+                        CubicKeyframe(-Motion.nodDegrees * 0.6, duration: 0.2)
+                        CubicKeyframe(0, duration: 0.24)
+                    }
+                }
+                .scaleEffect(index < openFlowers ? 1 : 0.01, anchor: .bottom)
                 .position(x: spots[index].x, y: spots[index].y + 2 - FlowerView.size.height / 2)
+        }
+    }
+
+    // MARK: Asking a flower
+
+    /// How long a flower's note stays, in seconds.
+    private static let noteLasts = 3.0
+
+    private func height(_ index: Int) -> Double {
+        StepLayout.flowerHeight(index, isGold: model.garden.flowers[index].isGold)
+    }
+
+    /// Asks the flower under the finger, or puts the last one's note away.
+    private func ask(at touch: CGPoint) {
+        let heights = (0..<max(0, openFlowers)).map(height)
+        let flower = layout.flower(at: StepLayout.Place(x: touch.x, y: touch.y), heights: heights)
+        withAnimation(Motion.crossfade) { asked = flower }
+        questions += 1
+        if let flower, !reduceMotion { nods[flower, default: 0] += 1 }
+    }
+
+    /// Which week the flower grew in, over its head.
+    @ViewBuilder
+    private var note: some View {
+        if let asked, model.garden.flowers.indices.contains(asked) {
+            let root = layout.flowerSpots(asked + 1)[asked]
+            let said = words.flowerNote(model.garden.flowers[asked])
+            let origin = layout.note(
+                over: StepLayout.Place(x: root.x, y: root.y - height(asked)),
+                width: noteSize.width, height: noteSize.height
+            )
+            VStack(alignment: .leading, spacing: 0) {
+                Text(said.when)
+                    .typeStyle(TypeScale.caption.weighted(.heavy))
+                Text(said.what)
+                    .typeStyle(TypeScale.caption)
+            }
+            .foregroundStyle(.inkOnFill)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .background(.ink, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+            .fixedSize()
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { noteSize = $0 }
+            .lift()
+            // Unplaced until it has been measured once.
+            .opacity(noteSize == .zero ? 0 : 1)
+            .offset(x: origin.x, y: origin.y)
+            .allowsHitTesting(false)
+            .transition(.opacity)
+            .id(questions)
         }
     }
 
@@ -201,7 +278,7 @@ private struct WeekSteps: View {
         let feet = layout.feet(on: reached)
         let scale = Sizes.sceneCat / Mascot.catUnits
         let canvas = model.pose.canvas
-        return SceneCat(pose: model.pose)
+        return SceneCat(pose: model.pose, isCrowned: model.laurel != nil)
             .keyframeAnimator(initialValue: Hop(), trigger: hops) { cat, hop in
                 cat
                     .scaleEffect(x: hop.wide, y: hop.tall, anchor: .bottom)
@@ -238,31 +315,6 @@ private struct WeekSteps: View {
         var lift = 0.0
         var wide = 1.0
         var tall = 1.0
-    }
-}
-
-/// The cat on its step. A cold start's launch brings a cat of its own, which
-/// lands exactly here; this one takes over then, so its wave and its blinks
-/// start on the step.
-private struct SceneCat: View {
-    let pose: Mascot.Pose
-
-    @Environment(LaunchState.self) private var launch: LaunchState?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let scale = Sizes.sceneCat / Mascot.catUnits
-        ZStack {
-            if reduceMotion || launch?.isPlaying != true {
-                Mascot(pose: pose, width: Sizes.sceneCat)
-            }
-        }
-        .frame(width: pose.canvas.width * scale, height: pose.canvas.height * scale)
-        .onGeometryChange(for: CGRect.self) { proxy in
-            proxy.frame(in: .global)
-        } action: { frame in
-            launch?.place(pose, in: frame)
-        }
     }
 }
 
@@ -385,12 +437,10 @@ private struct FlowerView: View {
     let stem: RGBA
 
     static let size = CGSize(width: 32, height: 60)
-    /// Heights that keep neighbors from lining up.
-    private static let heights = [22.0, 32, 20, 29, 19, 24, 18, 30, 21]
 
     var body: some View {
-        let isGold = flower == .comeback
-        let height = isGold ? 44 : Self.heights[index % Self.heights.count]
+        let isGold = flower.isGold
+        let height = StepLayout.flowerHeight(index, isGold: isGold)
         let radius = isGold ? 7.0 : 4.4
         let petals = isGold ? FlowerColors.gold : (index.isMultiple(of: 2) ? FlowerColors.coral : FlowerColors.white)
         Canvas { context, size in

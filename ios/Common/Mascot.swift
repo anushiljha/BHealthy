@@ -8,8 +8,10 @@ import SwiftUI
 struct Mascot: View {
     enum Pose: String {
         case idle, cheering, waving, umbrella, asleep, peeking
+        /// On her back, after a good while of petting.
+        case belly
 
-        var hasOpenEyes: Bool { self != .cheering && self != .asleep }
+        var hasOpenEyes: Bool { self != .cheering && self != .asleep && self != .belly }
         /// The canvas the art is drawn on, in the art's own units. The cat is
         /// 140 of them wide; most poses leave room over it for an umbrella.
         var canvas: CGSize { self == .peeking ? CGSize(width: 140, height: 110) : CGSize(width: 176, height: 184) }
@@ -34,6 +36,14 @@ struct Mascot: View {
         /// Where the cat touches the ground, on the canvas.
         var feet: CGPoint { CGPoint(x: Mascot.catUnits / 2, y: canvas.height - 4) }
 
+        /// The laurel on this pose's head. It's drawn for a head held up, on the same
+        /// canvas; a sleeping cat's rests on her paws.
+        func laurel(scale: Double) -> some View {
+            let isLow = self == .asleep
+            return Image("cat-laurel").resizable()
+                .offset(x: isLow ? -12 * scale : 0, y: isLow ? 34 * scale : 0)
+        }
+
         /// What the eyes close toward.
         var eyeLine: UnitPoint { anchor(x: 70, y: 70) }
     }
@@ -43,6 +53,14 @@ struct Mascot: View {
     let pose: Pose
     /// The cat's own width, without the canvas's spare room.
     let width: Double
+    /// Wearing the laurel of a real first.
+    var isCrowned = false
+    /// Her eyes shut with pleasure, whatever they'd do otherwise.
+    var isPetted = false
+    /// Counts up for a slow blink.
+    var slowBlinks = 0
+    /// Where her eyes look, in the art's units away from straight ahead.
+    var look = CGSize.zero
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var blinks = 0
@@ -56,7 +74,10 @@ struct Mascot: View {
             // A template, so its Zs take the color of the text around them.
             if pose == .asleep { pose.layer("-zs") }
             if pose == .waving { arm }
-            if pose.hasOpenEyes { eyes }
+            if pose.hasOpenEyes {
+                if isPetted { Image("cat-petted-eyes").resizable() } else { eyes }
+            }
+            if isCrowned { pose.laurel(scale: scale) }
         }
         .frame(width: pose.canvas.width * scale, height: pose.canvas.height * scale)
         .accessibilityHidden(true)
@@ -81,6 +102,16 @@ struct Mascot: View {
                     CubicKeyframe(1, duration: 0.11)
                 }
             }
+            .keyframeAnimator(initialValue: CGFloat(1), trigger: slowBlinks) { eyes, open in
+                eyes.scaleEffect(y: open, anchor: pivot)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    CubicKeyframe(0.08, duration: Motion.slowBlink.shut)
+                    LinearKeyframe(0.08, duration: Motion.slowBlink.held)
+                    CubicKeyframe(1, duration: Motion.slowBlink.open)
+                }
+            }
+            .offset(x: look.width * scale, y: look.height * scale)
     }
 
     /// Waves twice when the pose appears.

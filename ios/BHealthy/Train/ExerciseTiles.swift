@@ -65,6 +65,7 @@ struct ExerciseTiles: View {
             .padding(.horizontal, Space.inset)
             .padding(.bottom, Space.xl)
         }
+        .catBehindPage()
     }
 
     private func name(_ workout: String) -> String {

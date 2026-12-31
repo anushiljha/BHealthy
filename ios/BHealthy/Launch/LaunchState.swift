@@ -8,6 +8,7 @@ final class LaunchState {
     struct Spot {
         let pose: Mascot.Pose
         let frame: CGRect
+        var isCrowned = false
     }
 
     private(set) var isPlaying = true
@@ -15,9 +16,9 @@ final class LaunchState {
     private(set) var spot: Spot?
 
     /// Home says where its cat goes, again whenever the page moves it.
-    func place(_ pose: Mascot.Pose, in frame: CGRect) {
+    func place(_ pose: Mascot.Pose, isCrowned: Bool, in frame: CGRect) {
         guard isPlaying, !frame.isEmpty else { return }
-        spot = Spot(pose: pose, frame: frame)
+        spot = Spot(pose: pose, frame: frame, isCrowned: isCrowned)
     }
 
     func finish() {

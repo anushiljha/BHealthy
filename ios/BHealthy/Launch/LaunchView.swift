@@ -83,7 +83,7 @@ struct LaunchScene: View {
             // There from the start, behind the green: drawing it for the first
             // time takes a moment, which nobody sees while the mark is still.
             if self.spot != nil {
-                LaunchCat(pose: spot.pose, frame: frame, drawnScale: sequence.faceScale)
+                LaunchCat(pose: spot.pose, isCrowned: spot.isCrowned, frame: frame, drawnScale: sequence.faceScale)
             }
             if frame.isWideAwake {
                 Canvas { context, size in
@@ -120,6 +120,7 @@ struct LaunchScene: View {
 /// it holds still and costs one image to move.
 private struct LaunchCat: View {
     let pose: Mascot.Pose
+    let isCrowned: Bool
     let frame: LaunchFrame
     let drawnScale: Double
 
@@ -136,6 +137,7 @@ private struct LaunchCat: View {
                 pose.layer("-eyes")
                     .scaleEffect(y: frame.lid, anchor: pose.eyeLine)
             }
+            if isCrowned { pose.laurel(scale: drawnScale) }
         }
         .frame(width: width, height: height)
         .scaleEffect(
