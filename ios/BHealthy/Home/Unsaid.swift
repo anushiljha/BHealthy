@@ -45,7 +45,8 @@ private struct WishingSky: ViewModifier {
     }
 
     private var star: some View {
-        Capsule()
+        let isStill = reduceMotion
+        return Capsule()
             .fill(LinearGradient(
                 colors: [Color(FlowerColors.star), Color(FlowerColors.star).opacity(0)],
                 startPoint: .leading, endPoint: .trailing
@@ -53,7 +54,7 @@ private struct WishingSky: ViewModifier {
             .frame(width: 74, height: 2.5)
             .keyframeAnimator(initialValue: Fall(), trigger: wishes) { star, fall in
                 star
-                    .offset(x: reduceMotion ? -90 : fall.along)
+                    .offset(x: isStill ? -90 : fall.along)
                     .rotationEffect(.degrees(-24))
                     .opacity(fall.light)
             } keyframes: { _ in
