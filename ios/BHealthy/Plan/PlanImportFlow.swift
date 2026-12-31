@@ -143,8 +143,9 @@ struct ChangesCard: View {
             if !changes.changedWorkouts.isEmpty || !changes.droppedWorkouts.isEmpty {
                 group("Workouts changed", changes.changedWorkouts + changes.droppedWorkouts.map { "\($0), dropped" }, color: .ink)
             }
-            if changes.changesWalkRun {
-                group("Also changed", ["Walk-runs"], color: .ink)
+            let others = (changes.changesWalkRun ? ["Walk-runs"] : []) + (changes.changesRoutine ? ["Home routine"] : [])
+            if !others.isEmpty {
+                group("Also changed", others, color: .ink)
             }
         }
         .card()

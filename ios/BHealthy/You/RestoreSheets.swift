@@ -79,6 +79,7 @@ private struct ContentsCard: View {
         }
         parts.append(counted(contents.bodyWeights, "weigh-in", "weigh-ins"))
         if contents.runs > 0 { parts.append(counted(contents.runs, "run", "runs")) }
+        if contents.routines > 0 { parts.append(counted(contents.routines, "routine", "routines")) }
         parts.append(contents.planName ?? "No plan")
         if let made = contents.lastBackupAt {
             let day = made.formatted(.dateTime.month(.wide).day().year())

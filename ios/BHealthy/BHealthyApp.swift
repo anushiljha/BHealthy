@@ -13,6 +13,7 @@ struct BHealthyApp: App {
     @State private var copies: AutomaticBackupStore
     @State private var lockScreen: LockScreen
     @State private var runs: RunStore
+    @State private var routines: RoutineStore
     /// Made once per cold start, so the launch never plays between sets.
     @State private var launch = LaunchState()
 
@@ -31,6 +32,7 @@ struct BHealthyApp: App {
         // Here, since the Lock Screen's button can start the app without a screen.
         _lockScreen = State(initialValue: LockScreen(database: database))
         _runs = State(initialValue: RunStore(database: database, today: today))
+        _routines = State(initialValue: RoutineStore(database: database, plans: plans, today: today))
         // Before the app has finished opening, or an alert that opens it is missed.
         UNUserNotificationCenter.current().delegate = AlertsWhileOpen.shared
         _copies = State(initialValue: AutomaticBackupStore(database: database, backup: backup, plans: plans, today: today))
@@ -48,6 +50,7 @@ struct BHealthyApp: App {
                 .environment(copies)
                 .environment(lockScreen)
                 .environment(runs)
+                .environment(routines)
                 .environment(launch)
                 .task {
                     await plans.load()

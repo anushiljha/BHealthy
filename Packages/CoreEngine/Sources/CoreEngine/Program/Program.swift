@@ -20,6 +20,8 @@ public struct Program: Decodable, Sendable {
     public let warmups: [Warmup]?
     /// The running plan, from version 1.3 on.
     public let walkRun: WalkRun?
+    /// The home routine, from version 1.4 on.
+    public let routine: Routine?
     public internal(set) var workouts: [Workout]
     public let exercises: [Exercise]
 

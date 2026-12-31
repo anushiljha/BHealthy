@@ -1,17 +1,17 @@
 # Database schema
 
 Everything the app keeps lives in one SQLite file: the plans you imported, every
-session with its sets and drops, every run, body weight and your settings. Only
+session with its sets and drops, every run and home routine, body weight and your settings. Only
 `Packages/Persistence` opens it (see [decision record 2](adr/0002-sqlite-with-grdb.md)).
 The tables are written by hand in SQL, in numbered migrations that are never
-edited once shipped. This page describes migrations 1 to 7, in
+edited once shipped. This page describes migrations 1 to 8, in
 `Packages/Persistence/Sources/Persistence/Migrations/`. Migrations 2 and 3 only add
 columns to `settings`: `your_name` and `goal_weight`, then `plan_url`,
 `plan_checked_at` and `plan_digest`. Migration 4 is for the new live session: three
 columns on `session_exercise`, and the tables `machine_load` and `kept_swap`.
 Migration 5 adds `body_weight_unit` to `settings`. Migration 6 gives `body_weight` an
 `id`, so a day can hold several, and adds `added_later` to `session`. Migration 7 adds
-the table `run`.
+the table `run`, and migration 8 the table `routine`.
 
 ## The tables at a glance
 
@@ -117,6 +117,15 @@ erDiagram
         TEXT finished_at
         TEXT saved_at "when the row last changed"
     }
+    routine {
+        INTEGER id PK
+        TEXT day "YYYY-MM-DD"
+        INTEGER moves
+        INTEGER moves_done
+        TEXT started_at
+        TEXT finished_at
+        TEXT saved_at
+    }
     body_weight {
         INTEGER id PK
         TEXT day "any number a day"
@@ -140,7 +149,7 @@ erDiagram
     }
 ```
 
-`run`, `body_weight` and `settings` stand alone: nothing points at them and they point
+`run`, `routine`, `body_weight` and `settings` stand alone: nothing points at them and they point
 at nothing.
 
 ## Conventions
@@ -270,6 +279,12 @@ without any isn't saved. `saved_at` moves when `feel` is set or changed, so the 
 reaches [the next automatic copy](specs/automatic-backups.md). A run under way isn't
 here: it's kept in the app's preferences until it's finished.
 
+### `routine`
+
+One row per [home routine](specs/home-routine.md) done: the day, how many moves it had and
+how many of them were done, at least one. The moves themselves aren't kept, since nothing
+compares them.
+
 ### `body_weight`
 
 One row per weigh-in, any number a day. `logged_at` keeps the time of day, since
@@ -317,6 +332,7 @@ little on every write:
 | An exercise's sessions | Exercise history, "last time", the Train tab's weights | `session_exercise_by_exercise`, on `exercise_id` |
 | Weigh-ins, by day and then in the order they were logged | Home's tile and the weigh-in sheet | `body_weight_by_day`, on `(day, logged_at)` |
 | Runs, by day | Today's walk-run, the next stage | `run_by_day`, on `(day, started_at)` |
+| The last routine | Today's home routine | `routine_by_day`, on `(day, started_at)` |
 | A session's slots, a slot's sets, a set's drops | Drawing any workout, loading history for the engine | The unique keys `(session_id, block, slot)`, `(session_exercise_id, number)` and `set_drop`'s primary key, which double as indexes |
 
 `session.plan_version_id`, `exercise.last_plan_version_id` and the exercises in
@@ -369,7 +385,7 @@ each query path's index. Another test runs migration 2 on a version 1 database a
 checks that its rows are unchanged, and another does the same for migration 4 on a
 version 3 database with a session in it, migration 5 on a version 4 one, and
 migration 6 on a version 5 one with a session and weigh-ins, and migration 7 on a version
-6 one with the same.
+6 one with the same, and migration 8 on a version 7 one with a run.
 Switching the unit back and forth is checked to change no stored weight. These
 tests need Apple's SQLite build of GRDB, so they run in the macOS CI job.
 

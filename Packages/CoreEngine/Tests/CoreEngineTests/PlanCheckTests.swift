@@ -196,7 +196,7 @@ struct PlanCheckTests {
 
     @Test func anUnknownMinorVersionFails() throws {
         let problems = try Sample.problems { $0.set([.key("spec_version")], to: .string("1.9")) }
-        #expect(problems == ["spec_version: should be one of “1.0”, “1.1”, “1.2”, “1.3”"])
+        #expect(problems == ["spec_version: should be one of “1.0”, “1.1”, “1.2”, “1.3”, “1.4”"])
     }
 
     @Test func aWeeklyTargetIsOptionalAndItsFloorStaysUnderFull() throws {
@@ -233,6 +233,20 @@ struct PlanCheckTests {
         #expect(try Sample.problems { $0.set(stages, to: .array([])) }.count == 1)
         #expect(try Sample.problems { $0.set(stages + [.index(0), .key("jog_seconds")], to: try json("0")) }.count == 1)
         #expect(try Sample.problems { $0.set([.key("walk_run"), .key("runs_per_stage")], to: nil) }.count == 1)
+    }
+
+    @Test func aBrokenRoutineFails() throws {
+        let moves: [PathKey] = [.key("routine"), .key("moves")]
+        #expect(try Sample.problems { $0.set(moves + [.index(2), .key("hold"), .key("times")], to: try json("0")) }
+            == ["Routine, move “Plank”, hold, times: 0 is below the lowest allowed, 1"])
+        #expect(try Sample.problems { $0.set(moves, to: .array([])) }.count == 1)
+        #expect(try Sample.problems { $0.set(moves + [.index(0), .key("name")], to: nil) }.count == 1)
+    }
+
+    @Test func aPlanWithoutARoutineIsFine() throws {
+        let plan = try Sample.check { $0.set([.key("routine")], to: nil) }.get()
+        #expect(plan.program.routine == nil)
+        #expect(plan.program.walkRun != nil)
     }
 
     @Test func aPlanWithoutAWalkRunIsFine() throws {

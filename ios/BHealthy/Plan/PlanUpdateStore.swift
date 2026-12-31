@@ -252,6 +252,7 @@ final class PlanUpdateStore {
                 parts = [workouts.count == 1 ? "\(first) changed" : "\(workouts.count) workouts changed"]
             }
             if parts.isEmpty, changes.changesWalkRun { parts = ["walk-runs changed"] }
+            if parts.isEmpty, changes.changesRoutine { parts = ["home routine changed"] }
             return parts.isEmpty ? "Plan updated" : "Plan updated · \(parts.joined(separator: ", "))"
         }
     }

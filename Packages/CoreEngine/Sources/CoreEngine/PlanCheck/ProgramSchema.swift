@@ -7,7 +7,7 @@ enum ProgramSchema {
         {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "$id": "https://github.com/anushiljha/BHealthy/blob/main/docs/specs/program.schema.json",
-          "title": "BHealthy program spec 1.3",
+          "title": "BHealthy program spec 1.4",
           "description": "A training plan the app can import. The rules are explained in program-spec.md next to this file. Checks that need the whole file, such as ids that must exist, live in tools/validate_plan.py.",
           "type": "object",
           "additionalProperties": false,
@@ -20,7 +20,7 @@ enum ProgramSchema {
             },
             "spec_version": {
               "description": "The version of this format the file is written in.",
-              "enum": ["1.0", "1.1", "1.2", "1.3"]
+              "enum": ["1.0", "1.1", "1.2", "1.3", "1.4"]
             },
             "name": { "$ref": "#/$defs/name" },
             "notes": { "$ref": "#/$defs/notes" },
@@ -70,6 +70,7 @@ enum ProgramSchema {
               "items": { "$ref": "#/$defs/warmup" }
             },
             "walk_run": { "$ref": "#/$defs/walk_run" },
+            "routine": { "$ref": "#/$defs/routine" },
             "workouts": {
               "type": "array",
               "minItems": 1,
@@ -391,6 +392,49 @@ enum ProgramSchema {
               }
             },
 
+            "routine": {
+              "description": "A short routine for home or a day off, one move at a time. Left out, the app shows none.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "moves"],
+              "properties": {
+                "name": { "$ref": "#/$defs/name" },
+                "minutes": { "type": "integer", "minimum": 1, "maximum": 60 },
+                "moves": {
+                  "description": "In the order you do them. None of them is logged as a set.",
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "items": { "$ref": "#/$defs/routine_move" }
+                },
+                "notes": { "$ref": "#/$defs/notes" }
+              }
+            },
+            "routine_move": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name"],
+              "properties": {
+                "name": { "$ref": "#/$defs/name" },
+                "dose": {
+                  "description": "How much, as written: '2 × 10', '8 per side'.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "cue": { "$ref": "#/$defs/text" },
+                "hold": {
+                  "description": "For a move you hold: the app times each one. Two rounds on both sides is 4 times.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["seconds", "times"],
+                  "properties": {
+                    "seconds": { "type": "integer", "minimum": 5, "maximum": 300 },
+                    "times": { "type": "integer", "minimum": 1, "maximum": 20 }
+                  }
+                }
+              }
+            },
             "run_stage": {
               "description": "Rounds of a jog and then a walk. The last round's walk counts too.",
               "type": "object",

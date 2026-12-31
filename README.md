@@ -26,6 +26,7 @@ debug builds. Each piece gets a spec before it gets built.
 - Shows the rest and the next set on the Lock Screen, where one button logs it
 - Coaches a beginner's [walk-run](docs/specs/walk-run.md), with two notes at every change
   between jogging and walking
+- Walks you through a short [home routine](docs/specs/home-routine.md) and times its holds
 - Shows each exercise's climb at a glance
 - Works offline: no account, no ads, no analytics, plus a backup file you keep
 

@@ -112,3 +112,15 @@ manageable.
 | 4 | 3 | 6 min | 2 min |
 | 5 | 2 | 10 min | 1½ min |
 | 6 | 1 | 25 min | None |
+
+## Core and back
+
+About 7 min at home, on any day.
+
+| Move | How much | Cue |
+| --- | --- | --- |
+| Cat-cow | 10 | Slow, one breath each way |
+| Superman | 2 × 12 | Chest and thighs up, eyes on the floor |
+| Plank | 2 × 35 s | Squeeze your glutes |
+| Heel taps | 2 × 16 | Lower back flat |
+| Child's pose | 45 s | Reach far, breathe out long |

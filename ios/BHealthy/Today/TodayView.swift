@@ -13,6 +13,7 @@ struct TodayView: View {
     @Environment(AutomaticBackupStore.self) private var copies
     @Environment(LockScreen.self) private var lockScreen
     @Environment(RunStore.self) private var runs
+    @Environment(RoutineStore.self) private var routines
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var session: SessionFlow?
     @State private var history: HistoryLink?
@@ -126,6 +127,8 @@ struct TodayView: View {
                 pickAnother: { isPicking = true },
                 run: runGlance,
                 openRun: { runs.open() },
+                routine: routineGlance,
+                openRoutine: { routines.open() },
                 backupReminder: BackupReminder.due(
                     lastBackup: backup.lastBackupAt.map { Day.on($0) },
                     firstSession: store.snapshot?.finished.first?.logged.day,
@@ -148,11 +151,21 @@ struct TodayView: View {
     }
 
     /// Nil for a plan without a running half.
-    private var runGlance: RunGlance? {
+    private var runGlance: IsleGlance? {
         plans.program?.walkRun.map { plan in
-            RunGlance(
+            IsleGlance(
                 plan: plan, runs: store.snapshot?.runs.map(\.logged) ?? [], underWay: runs.underWay,
                 today: store.today, now: Date.now.seconds
+            )
+        }
+    }
+
+    /// Nil for a plan without a home routine.
+    private var routineGlance: IsleGlance? {
+        plans.program?.routine.map { routine in
+            IsleGlance(
+                routine: routine, underWay: routines.underWay?.run, last: store.snapshot?.lastRoutine,
+                today: store.today
             )
         }
     }

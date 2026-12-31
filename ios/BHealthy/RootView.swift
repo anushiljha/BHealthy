@@ -15,6 +15,7 @@ struct RootView: View {
     @Environment(TodayStore.self) private var today
     @Environment(LockScreen.self) private var lockScreen
     @Environment(RunStore.self) private var runs
+    @Environment(RoutineStore.self) private var routines
     @Environment(LaunchState.self) private var launch
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = TabName.home
@@ -105,6 +106,7 @@ struct RootView: View {
                 }
             }
             .fullScreenCover(isPresented: Bindable(runs).isOpen) { RunView() }
+            .fullScreenCover(isPresented: Bindable(routines).isOpen) { RoutineView() }
             .planImportFlow()
             .automaticBackupFlow()
         }
