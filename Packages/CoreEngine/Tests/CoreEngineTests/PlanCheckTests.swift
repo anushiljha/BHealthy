@@ -61,6 +61,7 @@ struct PlanCheckTests {
         #expect(plan.warnings.isEmpty)
         #expect(plan.program.workouts.count == 4)
         #expect(plan.program.exercises.count == 48)
+        #expect(plan.program.walkRun?.stages.count == 6)
         #expect(plan.document.hasPrefix("{"))
     }
 
@@ -195,7 +196,7 @@ struct PlanCheckTests {
 
     @Test func anUnknownMinorVersionFails() throws {
         let problems = try Sample.problems { $0.set([.key("spec_version")], to: .string("1.9")) }
-        #expect(problems == ["spec_version: should be one of “1.0”, “1.1”, “1.2”"])
+        #expect(problems == ["spec_version: should be one of “1.0”, “1.1”, “1.2”, “1.3”"])
     }
 
     @Test func aWeeklyTargetIsOptionalAndItsFloorStaysUnderFull() throws {
@@ -222,6 +223,22 @@ struct PlanCheckTests {
     }
 
     // MARK: Reading the file
+
+    @Test func aBrokenWalkRunFails() throws {
+        let stages: [PathKey] = [.key("walk_run"), .key("stages")]
+        #expect(try Sample.problems { $0.set(stages + [.index(1), .key("id")], to: .string("run-1")) }
+            == ["Walk-run, stage 2: the id “run-1” is used twice"])
+        #expect(try Sample.problems { $0.set(stages + [.index(0), .key("walk_seconds")], to: nil) }
+            == ["Walk-run, stage 1: more than one round needs “walk_seconds” between them"])
+        #expect(try Sample.problems { $0.set(stages, to: .array([])) }.count == 1)
+        #expect(try Sample.problems { $0.set(stages + [.index(0), .key("jog_seconds")], to: try json("0")) }.count == 1)
+        #expect(try Sample.problems { $0.set([.key("walk_run"), .key("runs_per_stage")], to: nil) }.count == 1)
+    }
+
+    @Test func aPlanWithoutAWalkRunIsFine() throws {
+        let plan = try Sample.check { $0.set([.key("walk_run")], to: nil) }.get()
+        #expect(plan.program.walkRun == nil)
+    }
 
     @Test(arguments: [
         (#"{"name": "a", "name": "b"}"#, "the key “name” appears twice in one object"),

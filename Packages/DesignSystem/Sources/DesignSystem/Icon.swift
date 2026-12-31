@@ -25,6 +25,10 @@ public enum Icon: String, Sendable, CaseIterable {
     case restoreBackup = "download-simple"
     case delete = "trash"
     case importPlan = "file-arrow-down"
+    case run = "person-simple-run"
+    case walk = "person-simple-walk"
+    case pause
+    case resume = "play"
     case train = "barbell"
     case home = "house"
     case today = "calendar-check"

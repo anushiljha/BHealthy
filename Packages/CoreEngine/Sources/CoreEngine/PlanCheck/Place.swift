@@ -5,7 +5,7 @@ enum Place {
     /// key adds nothing.
     private static let namedLists: Set<String> = [
         "phases", "types", "calendar", "gyms", "warmups", "items", "ramp_up",
-        "workouts", "blocks", "slots", "swaps", "rotation", "exercises",
+        "workouts", "blocks", "slots", "swaps", "rotation", "exercises", "stages",
     ]
 
     static func describe(_ path: [PathKey], in plan: JSONValue) -> String {
@@ -29,6 +29,8 @@ enum Place {
                     parts.append("substitute for “\(key)”")
                 } else if key == "substitutes" && position + 1 < path.count {
                     // The substitute's own label says it.
+                } else if key == "walk_run" {
+                    parts.append("walk-run")
                 } else if !(nextIsIndex && namedLists.contains(key)) {
                     startsWithKey = startsWithKey || parts.isEmpty
                     parts.append(key)
@@ -60,6 +62,7 @@ enum Place {
                 case "swaps": parts.append("swap \(index + 1)")
                 case "rotation": parts.append("rotation item \(index + 1)")
                 case "exercises": parts.append(named("exercise", name, index))
+                case "stages": parts.append("stage \(index + 1)")
                 default: parts.append("item \(index + 1)")
                 }
                 listKey = nil

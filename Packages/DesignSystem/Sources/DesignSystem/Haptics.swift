@@ -23,6 +23,10 @@ public enum Haptics {
             HapticPattern.shared.play([.tap(0.8, sharpness: 0.4), .tap(0.45, sharpness: 0.4, at: 0.09)])
         case .pinLanded:
             HapticPattern.shared.play([.tap(0.8, sharpness: 1)])
+        case .jogStarts:
+            HapticPattern.shared.play([.tap(0.4), .tap(0.7, at: 0.12), .tap(1, at: 0.24)])
+        case .walkStarts:
+            HapticPattern.shared.play([.tap(1), .tap(0.7, at: 0.12), .tap(0.4, at: 0.24)])
         case .workoutSaved, .milestone:
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }

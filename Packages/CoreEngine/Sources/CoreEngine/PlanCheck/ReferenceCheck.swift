@@ -42,6 +42,13 @@ struct ReferenceCheck {
             error([.key("weekly_target")], "floor \(floor) is above full \(full)")
         }
 
+        let stagesPath: [PathKey] = [.key("walk_run"), .key("stages")]
+        let stages = plan["walk_run"]?["stages"]?.array ?? []
+        _ = ids(stages, under: stagesPath)
+        for (s, stage) in stages.enumerated() where (stage["rounds"]?.int ?? 1) > 1 && stage["walk_seconds"] == nil {
+            error(stagesPath + [.index(s)], "more than one round needs “walk_seconds” between them")
+        }
+
         // Phases and the rotation.
         var inRotation: Set<String> = []
         for (p, phase) in list("phases").enumerated() {

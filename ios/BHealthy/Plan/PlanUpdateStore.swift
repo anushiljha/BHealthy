@@ -251,6 +251,7 @@ final class PlanUpdateStore {
             if parts.isEmpty, let first = workouts.first {
                 parts = [workouts.count == 1 ? "\(first) changed" : "\(workouts.count) workouts changed"]
             }
+            if parts.isEmpty, changes.changesWalkRun { parts = ["walk-runs changed"] }
             return parts.isEmpty ? "Plan updated" : "Plan updated · \(parts.joined(separator: ", "))"
         }
     }

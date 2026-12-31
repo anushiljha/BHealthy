@@ -1,6 +1,7 @@
 import DesignSystem
 import Persistence
 import SwiftUI
+import UserNotifications
 
 @main
 struct BHealthyApp: App {
@@ -11,6 +12,7 @@ struct BHealthyApp: App {
     @State private var backup: BackupStore
     @State private var copies: AutomaticBackupStore
     @State private var lockScreen: LockScreen
+    @State private var runs: RunStore
     /// Made once per cold start, so the launch never plays between sets.
     @State private var launch = LaunchState()
 
@@ -28,6 +30,9 @@ struct BHealthyApp: App {
         _backup = State(initialValue: backup)
         // Here, since the Lock Screen's button can start the app without a screen.
         _lockScreen = State(initialValue: LockScreen(database: database))
+        _runs = State(initialValue: RunStore(database: database, today: today))
+        // Before the app has finished opening, or an alert that opens it is missed.
+        UNUserNotificationCenter.current().delegate = AlertsWhileOpen.shared
         _copies = State(initialValue: AutomaticBackupStore(database: database, backup: backup, plans: plans, today: today))
     }
 
@@ -42,6 +47,7 @@ struct BHealthyApp: App {
                 .environment(backup)
                 .environment(copies)
                 .environment(lockScreen)
+                .environment(runs)
                 .environment(launch)
                 .task {
                     await plans.load()

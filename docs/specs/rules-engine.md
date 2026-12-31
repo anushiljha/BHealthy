@@ -260,7 +260,8 @@ Specified now, built after v0.1 is in use at the gym (question 116):
 
 - Spotting when a lighter week would help, such as strength dropping two
   sessions in a row.
-- Walk-runs, core progressions and daily steps (not in plan files yet).
+- Core progressions and daily steps (not in plan files yet). Walk-runs have rules of
+  their own, in [the walk-run spec](walk-run.md).
 - Checking the plan file in Swift; the importer does that in phase 2.
 
 ## How it's checked

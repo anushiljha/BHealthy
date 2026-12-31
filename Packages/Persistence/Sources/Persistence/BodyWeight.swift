@@ -57,6 +57,8 @@ public struct TodaySnapshot: Sendable, Equatable {
     public let keptSwaps: [KeptSwap]
     /// Every weigh-in, by day and then in the order they were logged.
     public let bodyWeights: [BodyWeightEntry]
+    /// Every finished walk-run, oldest first.
+    public let runs: [StoredRun]
 
     /// The newest day's last weigh-in, which the ruler opens at.
     public var latestBodyWeight: BodyWeightEntry? { bodyWeights.last }
@@ -79,7 +81,8 @@ extension AppDatabase {
                 weightSteps: try Self.weightSteps(db),
                 machineLoads: try Self.machineLoads(db),
                 keptSwaps: try Self.keptSwaps(db),
-                bodyWeights: try Self.bodyWeights(db)
+                bodyWeights: try Self.bodyWeights(db),
+                runs: try Self.runs(db)
             )
         }
     }

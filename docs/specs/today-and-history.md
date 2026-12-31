@@ -50,7 +50,8 @@ Edge to edge behind the status bar, under a sheet that rounds up over it, as on 
 3. **The lighter week,** a quiet switch after the last lift.
 
 Right under the button, unless a session is open, the line **Another workout or day**
-leads to [any workout, for any day](log-anytime.md).
+leads to [any workout, for any day](log-anytime.md). For a plan that has one, the
+[walk-run](walk-run.md) follows as a small island of its own, over the lifts.
 
 As in the live session, a plate's number is one side and a pin's is the full number.
 A lift with no history reads "find a weight". Rows use the live session's words once

@@ -163,6 +163,7 @@ first, bold (700) for secondary labels, semibold (600) for subtitles and cues.
 
 | Token | Face | Size / line | Weight | Scales with | Used for |
 | --- | --- | --- | --- | --- | --- |
+| `runTimer` | Display | 88 / 92 | heavy | largeTitle | The time left in a part of a run |
 | `number` | Display | 48 / 52 | heavy | largeTitle | Weight and reps being set |
 | `numberFraction` | Display | 28 / 30 | heavy | title | The decimal part, smaller on purpose |
 | `numberTyping` | Display | 40 / 52 | heavy | largeTitle | A number while it is typed, so the field fits |
@@ -373,7 +374,9 @@ of them go through one haptics module.
 | A pin lands | One sharp click | Core Haptics: a tap at intensity 0.8, sharpness 1 |
 | Superset done | Two light taps, in place of the set-logged tap | Core Haptics: two taps 0.1 s apart at half strength |
 | Rest over: the sun turns Go | A firm double tap | Core Haptics: two taps 0.12 s apart at full strength |
-| Workout saved: the hold completes | Success | `.success` |
+| A jog starts | Three taps, rising | Core Haptics: taps 0.12 s apart at 0.4, 0.7 and 1 |
+| A walk starts | The same three, falling | Core Haptics: 1, 0.7 and 0.4 |
+| Workout saved: the hold completes, or a run ends | Success | `.success` |
 | Milestone: the cat lands on the step that made the week or filled it, or the first one after a break | Success, once | `.success` |
 
 A failed set gets the same tap as any other: the screen marks it calmly in
@@ -386,8 +389,15 @@ No haptic for scrolling, moving between screens or lifts, opening a set, reps le
 Skip, or typing.
 
 Later phases add the rest of the vocabulary: a short celebration with the mascot
-for a personal record, rising and falling patterns for walk-run intervals, a soft
-tick for a checked pantry item, and a soft thud when a log line can't be read.
+for a personal record, a soft tick for a checked pantry item, and a soft thud when a log
+line can't be read.
+
+## Sounds
+
+The app is silent but for [a walk-run](specs/walk-run.md#the-cues), which you do with the
+phone in a pocket: two notes going up into a jog, two going down into a walk, three at
+the end. They are made by `tools/make_run_notes.py`, so there is no recording to license,
+and play as notification sounds, so the silent switch mutes them.
 
 ## How these were chosen
 

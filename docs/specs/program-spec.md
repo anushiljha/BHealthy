@@ -5,7 +5,8 @@ rest, cues, swaps, drop-set rules, gyms, warm-ups and how effort changes week by
 week. A plan is written once as a JSON file, checked, and imported on the phone.
 The app never parses a plan from prose.
 
-This is version 1.2. It covers lifting only, which is all v0.1 needs.
+This is version 1.3. It covers lifting, and [walk-runs](#walk-runs) for a plan that has
+them.
 
 | File | What it is |
 | --- | --- |
@@ -19,7 +20,7 @@ This is version 1.2. It covers lifting only, which is all v0.1 needs.
 
 | Key | Holds | Needed |
 | --- | --- | --- |
-| `spec_version` | `"1.2"`; `"1.1"` for a file without `loaded_with`, `"1.0"` for one without `weekly_target` either | Yes |
+| `spec_version` | `"1.3"`; `"1.2"` for a file without `walk_run`, `"1.1"` for one without `loaded_with` either, `"1.0"` for one without `weekly_target` as well | Yes |
 | `name`, `notes` | The plan's name, and anything to show but not compute | Name |
 | `units` | `"lb"`; pounds are the only unit for now | Yes |
 | `restart_after_days_off` | Days off before the app asks to restart the rotation; 7 if left out | No |
@@ -30,6 +31,7 @@ This is version 1.2. It covers lifting only, which is all v0.1 needs.
 | `rest` | Default rest between exercises and rounds | Yes |
 | `gyms` | Where you train, and which workout each gym runs instead | Yes |
 | `warmups` | Warm-up checklists | No |
+| `walk_run` | A running plan in stages | No |
 | `workouts` | Blocks of exercises, in order | Yes |
 | `exercises` | Every exercise once, including swaps | Yes |
 
@@ -170,6 +172,35 @@ an optional `cue`. `ramp_up` adds lighter sets on the workout's first exercise a
 a percent of its working weight, such as 50% × 8 then 75% × 4. The app works out
 the weights from last session's working weight, rounded to the exercise's step.
 
+## Walk-runs
+
+`walk_run` is a running plan that starts with a little jogging between walks. How the app
+uses it is in [the walk-run spec](walk-run.md).
+
+```json
+"walk_run": {
+  "warmup_seconds": 240,
+  "cooldown_seconds": 240,
+  "runs_per_stage": 3,
+  "stages": [
+    { "id": "run-1", "rounds": 5, "jog_seconds": 60, "walk_seconds": 150 },
+    { "id": "run-6", "rounds": 1, "jog_seconds": 1500 }
+  ],
+  "cues": { "jog": "Slow enough to talk." }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `warmup_seconds`, `cooldown_seconds` | Walking before the first jog and after the last round; 0 for none |
+| `runs_per_stage` | Whole runs at a stage before the next one is suggested. A plan that says "a week, three times" means 3 |
+| `stages` | In the order you go through them, each with an `id` that logged runs point at |
+| `rounds`, `jog_seconds`, `walk_seconds` | A jog and then a walk, this many times. The last round's walk counts too. One round without a walk leaves `walk_seconds` out; more than one round needs it |
+| `cues` | A line shown while you `warmup`, `jog`, `walk` or `cooldown`, each optional |
+
+Times are whole seconds, as rest is. Logged runs keep a copy of their stage, so changing
+one never rewrites a run.
+
 ## Phases and the rotation
 
 A phase has an `id`, a `name`, a `rotation` and optional `notes`. Workouts in the
@@ -202,7 +233,7 @@ These were decided for the app, so no plan file can change them:
 ## Versions
 
 `spec_version` is major.minor. A minor version only adds optional fields, so
-older files stay valid; 1.1 added `weekly_target` and 1.2 `loaded_with`. A major
+older files stay valid; 1.1 added `weekly_target`, 1.2 `loaded_with` and 1.3 `walk_run`. A major
 version may change or remove fields, and the app refuses a major version it doesn't know, saying why.
 
 Unknown keys are errors, so a typo such as `"repz"` fails loudly instead of being
@@ -220,7 +251,8 @@ python -m pytest tools
 The validator runs the schema, then checks that every id a file points at exists,
 that ids are unique, that no pair has its min above its max, that exactly one gym
 is the default, that substitutes name rotation workouts, that calendar weeks don't
-overlap, and the drop-set rules above. It warns about exercises, warm-ups and
+overlap, that a stage with several rounds has walks between them, and the drop-set
+rules above. It warns about exercises, warm-ups and
 workouts nothing uses. It refuses files over 1 MB, a key written twice
 in one object, `NaN` or `Infinity`, and a whole number written with a point
 (`3.0` where `3` belongs), which JSON Schema would let through.
@@ -274,5 +306,5 @@ adding it needs no change to the format.
   optional fields.
 - *A rules language for progression.* A few named settings the rules engine reads
   are easier to test than a language for writing rules.
-- *Walk-runs, the core progression and daily steps.* v0.1 is lifts only; a later
-  minor version adds them as optional sections.
+- *The core progression and daily steps.* v0.1 is lifts only; a later minor version
+  adds them as optional sections, as 1.3 did walk-runs.

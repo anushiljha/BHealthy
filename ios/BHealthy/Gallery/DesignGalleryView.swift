@@ -137,6 +137,8 @@ private extension HapticMoment {
         case .pinLanded: "Pin landed"
         case .supersetDone: "Superset done"
         case .restOver: "Rest over"
+        case .jogStarts: "Jog starts"
+        case .walkStarts: "Walk starts"
         case .workoutSaved: "Workout saved"
         case .milestone: "Milestone"
         }

@@ -244,6 +244,11 @@ struct YouView: View {
                 linkRow("Live session", icon: .rest)
             }
             NavigationLink {
+                RunGallery()
+            } label: {
+                linkRow("Walk-run", icon: .run)
+            }
+            NavigationLink {
                 LaunchGallery()
             } label: {
                 linkRow("Launch", icon: .home)

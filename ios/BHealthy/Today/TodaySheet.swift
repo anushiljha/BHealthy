@@ -18,6 +18,9 @@ struct TodaySheet: View {
     var seeSession: () -> Void = {}
     /// Opens the choice of any workout for any day.
     var pickAnother: () -> Void = {}
+    /// The walk-run, for a plan that has one.
+    var run: RunGlance?
+    var openRun: () -> Void = {}
     /// Shown once the workout is done and a backup is overdue.
     var backupReminder: BackupReminder?
     var backUp: () -> Void = {}
@@ -36,6 +39,9 @@ struct TodaySheet: View {
                 VStack(alignment: .leading, spacing: Space.s) {
                     button(card, words)
                     anotherLine(card)
+                }
+                if let run {
+                    RunRow(run: run, open: openRun)
                 }
                 ZStack(alignment: .top) {
                     under(card, words)

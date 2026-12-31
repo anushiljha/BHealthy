@@ -16,7 +16,11 @@ public enum HapticMoment: String, Sendable, CaseIterable {
     case supersetDone
     /// A firm double tap as the sun turns Go.
     case restOver
-    /// Success, as the hold to finish completes.
+    /// Three taps, each firmer than the last, as a jog starts.
+    case jogStarts
+    /// Three taps, each softer than the last, as a walk starts.
+    case walkStarts
+    /// Success, as the hold to finish completes or a run ends.
     case workoutSaved
     /// Success, as the cat lands on a step that made the week, or the first
     /// one after a break.
