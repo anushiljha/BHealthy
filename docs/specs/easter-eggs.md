@@ -37,8 +37,8 @@ Tap a flower in the garden and it bends, and says what grew it: "Week of Nov 16"
 lifts". A gold one says the day and "The day you came back". It goes away after 3 s, or when
 you tap somewhere else.
 
-- This week's and last week's flowers say so instead of a date. A date from another year has
-  its year.
+- This week's and last week's flowers say so instead of a date. A date has its
+  year once it's 300 days back, not from New Year's Day on.
 - They stand 14 points apart, closer than a fingertip, so a tap asks the nearest one. The cat
   stands in front of some of them until the week's first lift, and there a tap is hers.
 - How long the break was isn't said, as nowhere on Home.

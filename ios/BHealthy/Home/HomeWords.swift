@@ -104,10 +104,10 @@ struct HomeWords {
         }
     }
 
-    /// "Nov 16", with its year once that isn't this one.
+    /// "Nov 16", with its year once it's long enough ago to be mistaken for this one.
     private func dated(_ day: Day) -> String {
         let style = Date.FormatStyle.dateTime.month(.abbreviated).day()
-        return day.date.formatted(day.year == today.year ? style : style.year())
+        return day.date.formatted(day.days(until: today) < 300 ? style : style.year())
     }
 
     /// The repair offer first, then a lift that goes up today.
