@@ -24,6 +24,8 @@ debug builds. Each piece gets a spec before it gets built.
 - Handles supersets and drop sets
 - Starts a rest timer when a set is logged, with a notification when rest ends
 - Shows the rest and the next set on the Lock Screen, where one button logs it
+- Coaches a beginner's [walk-run](docs/specs/walk-run.md), with two notes at every change
+  between jogging and walking
 - Shows each exercise's climb at a glance
 - Works offline: no account, no ads, no analytics, plus a backup file you keep
 

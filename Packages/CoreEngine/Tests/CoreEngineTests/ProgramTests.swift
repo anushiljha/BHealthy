@@ -14,7 +14,7 @@ struct ProgramTests {
         let data = try Data(contentsOf: repoRoot.appendingPathComponent("samples/sample-plan.json"))
         let program = try Program.decode(from: data)
 
-        #expect(program.specVersion == "1.2")
+        #expect(program.specVersion == "1.3")
         #expect(program.weeklyTarget == WeeklyTarget(floor: 2, full: 3))
         // Written in the file, then filled in from the load.
         #expect(program.exercise("barbell-back-squat")?.defaultLoadedWith == .plates)

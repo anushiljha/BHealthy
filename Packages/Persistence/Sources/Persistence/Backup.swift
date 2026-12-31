@@ -9,6 +9,7 @@ public struct BackupContents: Sendable, Equatable {
     public let sessions: Int
     public let lastSessionDay: Day?
     public let bodyWeights: Int
+    public let runs: Int
     /// The newest plan version's name, if a plan was imported.
     public let planName: String?
     /// In a backup, when it was made; on the phone, when the last backup
@@ -19,8 +20,8 @@ public struct BackupContents: Sendable, Equatable {
 /// What decides whether an automatic copy is due
 /// (docs/specs/automatic-backups.md).
 public struct LogState: Sendable, Equatable {
-    /// When the newest finished session or weigh-in was saved. Nil when there
-    /// are none.
+    /// When the newest finished session, weigh-in or run was saved, or a run last
+    /// changed. Nil when there are none.
     public let newestEntry: Date?
     /// Finished sessions, not counting Recently deleted.
     public let sessions: Int
@@ -144,6 +145,8 @@ extension AppDatabase {
                         WHERE finished_at IS NOT NULL AND deleted_at IS NULL
                     UNION ALL
                     SELECT logged_at, NULL FROM body_weight
+                    UNION ALL
+                    SELECT saved_at, NULL FROM run
                 )
                 """)
             else { return LogState(newestEntry: nil, sessions: 0) }
@@ -182,6 +185,7 @@ extension AppDatabase {
             sessions: try Int.fetchOne(db, sql: "SELECT count(*) \(counted)") ?? 0,
             lastSessionDay: lastDay.flatMap(Day.init(isoText:)),
             bodyWeights: try Int.fetchOne(db, sql: "SELECT count(*) FROM body_weight") ?? 0,
+            runs: try Int.fetchOne(db, sql: "SELECT count(*) FROM run") ?? 0,
             planName: try String.fetchOne(db, sql: "SELECT name FROM plan_version ORDER BY id DESC LIMIT 1"),
             lastBackupAt: try settings(db).lastBackupAt
         )

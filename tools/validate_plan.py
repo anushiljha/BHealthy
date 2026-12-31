@@ -169,6 +169,13 @@ def check_references(plan: dict[str, Any], report: Report) -> None:
     if weekly and weekly["floor"] > weekly["full"]:
         report.error("$.weekly_target", f"floor {weekly['floor']} is above full {weekly['full']}")
 
+    walk_run = plan.get("walk_run")
+    if walk_run:
+        _ids(walk_run["stages"], "$.walk_run.stages", report)
+        for s_index, stage in enumerate(walk_run["stages"]):
+            if stage["rounds"] > 1 and "walk_seconds" not in stage:
+                report.error(f"$.walk_run.stages[{s_index}]", "more than one round needs walk_seconds between them")
+
     # Phases and the rotation.
     in_rotation: set[str] = set()
     for p_index, phase in enumerate(plan["phases"]):

@@ -74,6 +74,8 @@ public struct TypeToken: Sendable, Equatable {
 
 /// The type scale, largest first.
 public enum TypeScale {
+    /// The time left in a run's part, read from a treadmill away.
+    public static let runTimer = TypeToken(face: .display, size: 88, lineHeight: 92, weight: .heavy, scalesWith: .largeTitle)
     public static let number = TypeToken(face: .display, size: 48, lineHeight: 52, weight: .heavy, scalesWith: .largeTitle)
     /// Home's headline: two lines at most.
     public static let display = TypeToken(face: .display, size: 30, lineHeight: 33, weight: .heavy, scalesWith: .title)
@@ -91,7 +93,7 @@ public enum TypeScale {
 
     /// Every token with its name, largest first.
     public static let all: [(name: String, token: TypeToken)] = [
-        ("number", number), ("numberTyping", numberTyping), ("display", display), ("numberFraction", numberFraction),
+        ("runTimer", runTimer), ("number", number), ("numberTyping", numberTyping), ("display", display), ("numberFraction", numberFraction),
         ("title", title), ("timer", timer), ("headline", headline), ("body", body),
         ("callout", callout), ("footnote", footnote), ("caption", caption), ("tag", tag), ("micro", micro),
     ]

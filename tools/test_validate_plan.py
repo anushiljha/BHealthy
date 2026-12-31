@@ -172,6 +172,26 @@ def test_weekly_floor_above_full_fails(plan: dict[str, Any]) -> None:
     assert errors_for(plan) == ["$.weekly_target: floor 3 is above full 2"]
 
 
+def test_broken_walk_runs_fail(plan: dict[str, Any]) -> None:
+    good = plan["walk_run"]["stages"]
+    plan["walk_run"]["stages"] = [good[0], {**good[1], "id": good[0]["id"]}]
+    assert errors_for(plan) == ["$.walk_run.stages[1].id: 'run-1' is used twice"]
+    plan["walk_run"]["stages"] = [{"id": "run-1", "rounds": 5, "jog_seconds": 60}]
+    assert errors_for(plan) == ["$.walk_run.stages[0]: more than one round needs walk_seconds between them"]
+    plan["walk_run"]["stages"] = []
+    assert len(errors_for(plan)) == 1
+    plan["walk_run"]["stages"] = [{**good[0], "jog_seconds": 0}]
+    assert len(errors_for(plan)) == 1
+    plan["walk_run"]["stages"] = good
+    del plan["walk_run"]["runs_per_stage"]
+    assert len(errors_for(plan)) == 1
+
+
+def test_a_plan_without_a_walk_run_is_fine(plan: dict[str, Any]) -> None:
+    del plan["walk_run"]
+    assert errors_for(plan) == []
+
+
 def test_newer_spec_version_fails(plan: dict[str, Any]) -> None:
     plan["spec_version"] = "2.0"
     assert errors_for(plan)

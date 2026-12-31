@@ -12,6 +12,7 @@ struct TodayView: View {
     @Environment(BackupStore.self) private var backup
     @Environment(AutomaticBackupStore.self) private var copies
     @Environment(LockScreen.self) private var lockScreen
+    @Environment(RunStore.self) private var runs
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var session: SessionFlow?
     @State private var history: HistoryLink?
@@ -123,6 +124,8 @@ struct TodayView: View {
                 openHistory: { history = $0 },
                 seeSession: { pastSession = store.finishedToday.map { PastSessionLink(id: $0.id) } },
                 pickAnother: { isPicking = true },
+                run: runGlance,
+                openRun: { runs.open() },
                 backupReminder: BackupReminder.due(
                     lastBackup: backup.lastBackupAt.map { Day.on($0) },
                     firstSession: store.snapshot?.finished.first?.logged.day,
@@ -141,6 +144,16 @@ struct TodayView: View {
             of: Cue(island: model.island, isInView: isVisible && session == nil, isGrowing: isGrowing), initial: true
         ) { _, cue in
             settle(cue)
+        }
+    }
+
+    /// Nil for a plan without a running half.
+    private var runGlance: RunGlance? {
+        plans.program?.walkRun.map { plan in
+            RunGlance(
+                plan: plan, runs: store.snapshot?.runs.map(\.logged) ?? [], underWay: runs.underWay,
+                today: store.today, now: Date.now.seconds
+            )
         }
     }
 

@@ -1,6 +1,6 @@
 {
   "$schema": "../docs/specs/program.schema.json",
-  "spec_version": "1.2",
+  "spec_version": "1.3",
   "name": "Sample plan: three-day full body",
   "notes": "An invented plan for trying out BHealthy's importer. It isn't written for anyone in particular, so pick weights you can lift with clean form.",
   "units": "lb",
@@ -55,6 +55,26 @@
       ]
     }
   ],
+
+  "walk_run": {
+    "warmup_seconds": 240,
+    "cooldown_seconds": 240,
+    "runs_per_stage": 3,
+    "stages": [
+      { "id": "run-1", "rounds": 5, "jog_seconds": 60, "walk_seconds": 150 },
+      { "id": "run-2", "rounds": 6, "jog_seconds": 90, "walk_seconds": 120 },
+      { "id": "run-3", "rounds": 5, "jog_seconds": 180, "walk_seconds": 120 },
+      { "id": "run-4", "rounds": 3, "jog_seconds": 360, "walk_seconds": 120 },
+      { "id": "run-5", "rounds": 2, "jog_seconds": 600, "walk_seconds": 90 },
+      { "id": "run-6", "rounds": 1, "jog_seconds": 1500 }
+    ],
+    "cues": {
+      "warmup": "Quick steps, arms swinging.",
+      "jog": "Slow enough to talk.",
+      "walk": "Keep moving, let your breath settle.",
+      "cooldown": "Easy pace, shoulders loose."
+    }
+  },
 
   "workouts": [
     {

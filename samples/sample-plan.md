@@ -97,3 +97,18 @@ When the main gym is out of reach, run any workout as this shorter version.
 | B1 | Dumbbell floor press | 3 × 8–12 | Pause with your elbows on the floor |
 | B2 | Single-leg hip thrust | 3 × 10 per side | Shoulders on the bench, pause at the top |
 | C | Plank | 2 × 30–45 s | Squeeze your glutes |
+
+## Walk-runs
+
+On days without lifting, with a day between runs. Start with 4 min of brisk walking and
+end with 4 min of easy walking. Do each stage three times, and move on once it feels
+manageable.
+
+| Stage | Rounds | Jog | Walk |
+| --- | --- | --- | --- |
+| 1 | 5 | 1 min | 2½ min |
+| 2 | 6 | 1½ min | 2 min |
+| 3 | 5 | 3 min | 2 min |
+| 4 | 3 | 6 min | 2 min |
+| 5 | 2 | 10 min | 1½ min |
+| 6 | 1 | 25 min | None |

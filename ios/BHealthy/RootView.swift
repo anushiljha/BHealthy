@@ -14,6 +14,7 @@ struct RootView: View {
     @Environment(AutomaticBackupStore.self) private var copies
     @Environment(TodayStore.self) private var today
     @Environment(LockScreen.self) private var lockScreen
+    @Environment(RunStore.self) private var runs
     @Environment(LaunchState.self) private var launch
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = TabName.home
@@ -78,6 +79,9 @@ struct RootView: View {
             // Home and Today share one read, again whenever a new plan version
             // arrives, since it can reset settings.
             .task(id: store.stored?.id) { await today.refresh() }
+            // A run still going, or one that ended while the app was closed.
+            .task { await showRun() }
+            .task(id: runs.underWay?.clock) { await runs.waitForEnd() }
             // Never waited for: the app opens on the plan it has.
             .task { await updates.check() }
             .onChange(of: updates.noticeLine) { _, line in
@@ -96,12 +100,22 @@ struct RootView: View {
                 // Back from the background: the day may have turned over.
                 Task {
                     await today.refresh()
+                    await showRun()
                     await updates.check()
                 }
             }
+            .fullScreenCover(isPresented: Bindable(runs).isOpen) { RunView() }
             .planImportFlow()
             .automaticBackupFlow()
         }
+    }
+
+    /// Goes back to a run there's something to say about, unless a workout is open.
+    private func showRun() async {
+        if today.snapshot == nil { await today.refresh() }
+        guard today.snapshot?.open == nil, await runs.wake() else { return }
+        launch.finish()
+        tab = .today
     }
 
     /// The selected tab's icon is filled.

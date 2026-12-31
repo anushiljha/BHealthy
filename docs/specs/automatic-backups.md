@@ -65,15 +65,16 @@ are on, the field already holds the same computer's `/backups/`.
 
 A copy is **due** when either is true:
 
-- a finished session or a weigh-in was saved after the last copy that arrived;
+- a finished session, a weigh-in or [a run](walk-run.md) was saved after the last copy
+  that arrived;
 - the phone holds more finished sessions than that copy did.
 
 The second catches a session left open. It's finished the next day at the time of its
 last set, which can be earlier than a copy a weigh-in made that evening.
 
-The app looks when a session is finished, when a weigh-in is saved, and when it opens
-or comes back to the front. So a copy that couldn't go is caught the next time, and a
-crash between Finish and the copy costs nothing.
+The app looks when a session is finished, when a weigh-in or a run is saved, and when it
+opens or comes back to the front. So a copy that couldn't go is caught the next time, and
+a crash between Finish and the copy costs nothing.
 
 One copy is sent at a time, off the main thread, and it gives up after 30 seconds. The
 app asks iOS for a few more seconds if you lock the phone right after Finish. Plans,
@@ -150,7 +151,7 @@ arrives also sets `last_backup_at`, as an export does.
 
 - **`CoreEngine`:** pure functions for whether a copy is due, a copy's name, reading a
   name back, and which copy to offer.
-- **`Persistence`:** the time of the newest finished session or weigh-in and the count
+- **`Persistence`:** the time of the newest finished session, weigh-in or run and the count
   of sessions, in one query, and a check that a finished copy is whole.
   `exportBackup` and `recordBackup` are reused.
 - **The app:** sending, listing and reading copies (`URLSession`), the sheet, the third
