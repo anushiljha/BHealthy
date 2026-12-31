@@ -9,12 +9,13 @@ struct RunWords {
 
     // MARK: Times
 
-    /// "45 s", "1 min", "2½ min", or "3:07" for anything between.
+    /// "45 s", "1 min", "2½ min", or "3:07" for anything between. The space never breaks,
+    /// so a number stays with its unit.
     static func length(_ seconds: Int) -> String {
         let halves = seconds / 30
-        guard seconds >= 60 else { return "\(seconds) s" }
+        guard seconds >= 60 else { return "\(seconds)\u{A0}s" }
         guard seconds.isMultiple(of: 30) else { return SessionWords.clock(seconds) }
-        return "\(halves / 2)\(halves.isMultiple(of: 2) ? "" : "½") min"
+        return "\(halves / 2)\(halves.isMultiple(of: 2) ? "" : "½")\u{A0}min"
     }
 
     // MARK: A stage
