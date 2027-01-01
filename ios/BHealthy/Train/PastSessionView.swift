@@ -48,6 +48,7 @@ struct PastSessionView: View {
                     Spacer()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .swipesBack { dismiss() }
             }
         }
         .foregroundStyle(.ink)
@@ -117,6 +118,7 @@ private struct PastSessionList: View {
             .scrollIndicators(.hidden)
             .fadedEdges(overButton: false)
         }
+        .swipesBack(back)
     }
 
     private var header: some View {

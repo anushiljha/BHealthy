@@ -63,7 +63,7 @@ rotation stay about lifting.
 
 It takes the whole screen, over the tabs, and keeps it awake. The sun crosses the sky once
 from the start of the warm-up to the end of the cool-down, so how far you are can be read
-from across the room.
+from across the room. Swiping in from the left edge does what the back button does.
 
 ### Before
 

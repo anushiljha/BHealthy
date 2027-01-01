@@ -50,6 +50,7 @@ struct LiftView: View {
             .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion), value: lastSet)
             .animation(Motion.allowed(Motion.gentle, reduceMotion: reduceMotion), value: store.typing)
         }
+        .swipesBack(flow.showList)
         .sheet(isPresented: $isMenuOpen, onDismiss: {
             guard let picked else { return }
             self.picked = nil

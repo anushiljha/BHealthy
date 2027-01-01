@@ -40,6 +40,7 @@ struct WorkoutListView: View {
             footer
         }
         .foregroundStyle(.ink)
+        .swipesBack(leave)
         .sheet(isPresented: $isAskingToFinish) {
             FinishQuestion(
                 lifts: store.slots.filter { !$0.live.lift.isFinished }, words: words,
@@ -62,13 +63,15 @@ struct WorkoutListView: View {
         }
     }
 
+    private func leave() {
+        Task { await store.leave() }
+    }
+
     // MARK: The header
 
     private var header: some View {
         HStack(alignment: .top, spacing: Space.xs) {
-            Button {
-                Task { await store.leave() }
-            } label: {
+            Button(action: leave) {
                 Icon.back.image()
                     .resizable()
                     .frame(width: Sizes.icon, height: Sizes.icon)

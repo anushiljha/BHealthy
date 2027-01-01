@@ -31,6 +31,8 @@ public enum Radius {
 public enum Sizes {
     /// The smallest tap target, invisible padding included.
     public static let touch = 44.0
+    /// How far a finger comes in from the left edge before the page goes back.
+    public static let backSwipe = 60.0
     public static let mainButton = 60.0
     public static let secondaryButton = 52.0
     public static let smallButton = 44.0
