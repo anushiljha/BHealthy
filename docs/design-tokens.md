@@ -241,6 +241,7 @@ SwiftUI's shadow radius is about half a design tool's blur, so blur 20 starts as
 | Token | Points | Notes |
 | --- | --- | --- |
 | `size.touch` | 44 | The smallest tap target, invisible padding included |
+| `size.backSwipe` | 60 | How far a finger comes in from the left edge before the page goes back |
 | `size.mainButton` | 60 high | Full width, `radius.button` |
 | `size.ring` | 4 | Line width of every ring: medallions and the rest timer |
 | `size.ruler` | 48 high | Body weight's ruler: 12 pt per step; marker 3 × 24 |

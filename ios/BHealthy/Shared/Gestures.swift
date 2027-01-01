@@ -1,3 +1,4 @@
+import DesignTokens
 import SwiftUI
 import UIKit
 
@@ -38,6 +39,53 @@ struct StrokeGesture: UIGestureRecognizerRepresentable {
         }
 
         /// The page waits to hear which way the finger went.
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
+        ) -> Bool {
+            otherGestureRecognizer is UIPanGestureRecognizer
+        }
+    }
+}
+
+extension View {
+    /// Swiping in from the left edge does what the page's back button does. iOS gives
+    /// that only to pages it slides in itself, not to one that covers the whole screen.
+    func swipesBack(_ back: @escaping () -> Void) -> some View {
+        contentShape(Rectangle())
+            .gesture(BackSwipe(back: back))
+    }
+}
+
+/// A finger coming in from the left edge, far enough to mean it.
+private struct BackSwipe: UIGestureRecognizerRepresentable {
+    let back: () -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Edge { Edge() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIScreenEdgePanGestureRecognizer {
+        let swipe = UIScreenEdgePanGestureRecognizer()
+        swipe.edges = .left
+        swipe.delegate = context.coordinator
+        return swipe
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIScreenEdgePanGestureRecognizer, context: Context) {
+        let edge = context.coordinator
+        if recognizer.state == .began { edge.wentBack = false }
+        // A quick flick can be over before it reports a change.
+        guard [.began, .changed, .ended].contains(recognizer.state), !edge.wentBack,
+              recognizer.translation(in: recognizer.view).x >= Sizes.backSwipe
+        else { return }
+        edge.wentBack = true
+        back()
+    }
+
+    final class Edge: NSObject, UIGestureRecognizerDelegate {
+        /// One swipe goes back once, however far it runs on.
+        var wentBack = false
+
+        /// The page, and anything on it that slides, waits to hear it isn't this.
         func gestureRecognizer(
             _ gestureRecognizer: UIGestureRecognizer,
             shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer

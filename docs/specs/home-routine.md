@@ -27,7 +27,7 @@ It grows a plant for each move done and a stone for one passed over.
 
 It takes the whole screen and looks like the warm-up: the move's name, how much of it, a
 cue, and **Done**. **Skip** passes over one move, and **Skip the rest** ends it there. The
-sun moves on with every move.
+sun moves on with every move. Swiping in from the left edge does what the back button does.
 
 **A move you hold gets a timer.** One tap starts it: 5 seconds to get into position, the
 hold, and 5 seconds to change over before the next. Two notes going up start a hold, two

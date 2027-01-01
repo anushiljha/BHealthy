@@ -105,6 +105,7 @@ struct RunPage<Card: View>: View {
                 }
             }
         }
+        .swipesBack(back)
     }
 }
 

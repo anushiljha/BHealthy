@@ -28,6 +28,7 @@ struct WarmupView: View {
                 SheetCard { cardContent }
             }
         }
+        .swipesBack(flow.showList)
         .task(id: cheers) {
             guard cheers > 0 else { return }
             isCheering = true

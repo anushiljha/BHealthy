@@ -315,6 +315,8 @@ weight.
   saved, and leaving the list forgets them, except a kept swap.
 - **Leaving the list** goes back to Home or Today and keeps the session open. With
   no set logged, it's dropped.
+- **Swiping in from the left edge** does what the back button on that screen does: from a
+  lift or the warm-up to the list, and from the list out of the workout.
 - **Finish** opens a sheet that names what isn't done, with **Finish workout** and
   **Keep going**. When nothing is left, the list's main button finishes straight
   away. Either way you land on the tab you started from.
