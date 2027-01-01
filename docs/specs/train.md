@@ -62,7 +62,8 @@ each month.
   mark on the island, since a stone already means skipped.
 - **The cat** sits on the newest island, awake.
 
-Names come from the plan the session was logged under. Tapping a session opens it.
+Names come from the plan the session was logged under. Tapping a session opens it,
+and its back button or a swipe in from the left edge closes it again.
 
 At the foot, **Recently deleted** and a count lead to the deleted sessions, when
 there are any.
