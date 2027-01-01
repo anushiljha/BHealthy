@@ -49,8 +49,9 @@ struct StrokeGesture: UIGestureRecognizerRepresentable {
 }
 
 extension View {
-    /// Swiping in from the left edge does what the page's back button does. iOS gives
-    /// that only to pages it slides in itself, not to one that covers the whole screen.
+    /// Swiping in from the left edge does what the page's back button does. iOS has its
+    /// own for pages it slides in, but not for one that covers the whole screen or hides
+    /// the navigation bar.
     func swipesBack(_ back: @escaping () -> Void) -> some View {
         contentShape(Rectangle())
             .gesture(BackSwipe(back: back))
